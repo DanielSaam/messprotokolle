@@ -126,6 +126,13 @@ textarea.in{min-height:140px;resize:vertical;line-height:1.4}
 .fl{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer;min-height:46px;font-size:16px;flex:1}.fl input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0;width:100%}
 .lnk{border:0;background:none;color:var(--acc);font-size:14px;padding:8px 0;min-height:44px;text-decoration:underline;text-align:left}
 .iml{margin:0;padding-left:20px;line-height:1.7}
+.lim{display:block;font-size:12.5px;line-height:1.3;margin-top:4px;color:var(--mut)}.lim.ok{color:light-dark(#1d6b3a,#7fd49a)}.lim.warn{color:light-dark(#a35200,#ffb86b);font-weight:600}.lim.bad{color:var(--bad);font-weight:700}
+.fi:has(.lim.bad) .in{border-color:var(--bad)}.fi:has(.lim.warn) .in{border-color:light-dark(#d98a2b,#ffb86b)}
+.tag.wn{background:light-dark(#d98a2b,#ffb86b);color:#111}
+.sug{border:2px solid var(--sig);border-radius:14px;padding:12px 14px;margin:0 0 14px;background:var(--card)}.sug.bad{border-color:var(--bad);margin:18px 0 0}
+.sgr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.sgr .pill{min-width:46px;font-size:20px}
+.mg{grid-column:1/-1;display:none;justify-self:start;border:0;background:none;color:var(--acc);font-weight:700;font-size:15px;min-height:40px;padding:0}.mg:disabled{color:var(--mut);font-weight:400}.ior.nio .mg{display:block}
+.px{font-size:13px;font-weight:700;color:var(--bad)}
 .tpr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.tpr>span{min-width:0}
 .bk.warn{border:2px solid var(--sig);border-radius:16px;padding:14px;margin:18px 0}
 .upd{position:fixed;left:12px;right:12px;bottom:84px;z-index:20;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}.upd .b{min-height:44px}
@@ -201,7 +208,7 @@ async function flush(){
   }
   const s=$('syncL'); if(s) s.textContent=syncTxt();
 }
-const syncTxt=()=>'Offline-Version 20261127-1015 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
+const syncTxt=()=>'Offline-Version 20261127-1031 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
 
 /* ---------- helpers ---------- */
 const val=id=>cur.v[id];
@@ -370,13 +377,14 @@ function importText(t,fname){
 function partInfo(p,x){const T=tp(p);const rs=T.steps.filter(s=>s.part===x.id&&s.type==='records');
   if(rs.length){const n=recs(p,rs[0].id).length,per=rs[0].rows.length;return n?`${n} ${n===1?rs[0].unit:(rs[0].unit==='Mangel'?'Mängel':rs[0].unit+'e')} · ${Math.max(1,Math.ceil(n/per))} Blatt`:'Noch keine Einträge'}
   return Math.round(prog(p,x.id)*100)+' % ausgefüllt'}
+function partExtra(p,x){if(x.id==='mess'){const n=(p.v.kreise||[]).filter(r=>recBad(r)).length;return n?`✗ ${n} Stromkreis${n>1?'e':''} mit Grenzwertüberschreitung`:''}if(x.id==='maengel'){const n=suggestions(p).length;return n?`${n} Vorschl${n>1?'äge':'ag'} aus n.i.O./Grenzwerten offen`:''}return ''}
 function hub(id){
   cur=P[id];part=null;recEd=null;bars(false);const p=cur,T=tp(p);
   $('view').className='hub';
   $('view').innerHTML=`<div class="top"><button class="b" id="bkB">← Liste</button><span style="flex:1"></span><button class="b p2" id="shB">Anzeigen</button><button class="b y" id="pdB">PDF</button></div>
   <p class="cnt">${esc(T.name)} · Projekt</p><h1>${esc(pname(p))}</h1><p class="hint">${esc([p.v.platz,p.v.ort,fmtD(p.v.datum)].filter(Boolean).join(' · ')||'Wähle aus, was du ausfüllen möchtest.')}</p>
   <div class="parts">${T.parts.map((x,i)=>{const f=x.id==='ort'||T.steps.some(s=>s.part===x.id&&s.type==='records')?null:prog(p,x.id);
-    return `<button class="pc" data-pt="${esc(x.id)}"><span class="pn">${i+1}</span><span class="pb"><b>${esc(x.name)}</b><span class="sm">${esc(x.desc)}</span><span class="pi">${esc(x.id==='ort'?Math.round(prog(p,'ort')*100)+' % ausgefüllt':partInfo(p,x))}</span></span><span class="go">›</span></button>`}).join('')}</div>
+    return `<button class="pc" data-pt="${esc(x.id)}"><span class="pn">${i+1}</span><span class="pb"><b>${esc(x.name)}</b><span class="sm">${esc(x.desc)}</span><span class="pi">${esc(x.id==='ort'?Math.round(prog(p,'ort')*100)+' % ausgefüllt':partInfo(p,x))}</span>${partExtra(p,x)?`<span class="px">${esc(partExtra(p,x))}</span>`:''}</span><span class="go">›</span></button>`}).join('')}</div>
   <p class="msg" id="smsg" hidden></p><p class="sync" id="syncL">${esc(syncTxt())}</p>`;
   window.scrollTo(0,0);
   $('bkB').onclick=()=>{flush();home()};$('shB').onclick=()=>show(p.id);$('pdB').onclick=()=>pdfStart(p,$('smsg'));
@@ -452,7 +460,7 @@ function render(){
     <button class="b add" id="addR"${rows.length>=maxT(s)?' disabled':''}>+ Trennstelle</button>${s.copyN?'<button class="b add" id="cpN">Nummern aus vorheriger Messung übernehmen</button>':''}<p class="sm">Bis zu ${maxT(s)} Trennstellen passen in den Vordruck.</p>`}
   else if(t==='sig')h+=`<canvas class="pad" id="pad"></canvas><p class="sm" style="display:flex;justify-content:space-between;align-items:center">Mit dem Finger unterschreiben<button class="b" id="clrS" style="min-height:44px">Löschen</button></p>`;
   else if(t==='multi')h+=s.fields.map((f,i)=>`<label class="lbl" for="m${i}" style="margin-top:${i?14:0}px">${esc(f.l)}</label><input class="in mi" id="m${i}" data-k="${esc(f.k)}" type="text" autocomplete="off" enterkeyhint="next" value="${esc((v||{})[f.k])}">`).join('');
-  else if(t==='ioGroup'){const o=v||{};h+=`<div class="ioh"><button class="b" id="allOk">Alle i.O.</button><button class="b" id="allClr">Leeren</button></div><div class="iol">${s.items.map(it=>`<div class="ior${o[it.id]?'':' off'}"><span class="iot">${it.r?`<input class="in sm2" data-t="${esc(it.id)}" placeholder="Sonstiges (optional) …" value="${esc(o[it.id+'_t'])}">`:esc(it.l)}</span><span class="iob"><button class="pill${o[it.id]==='i'?' on':''}" data-io="${esc(it.id)}" data-w="i">i.O.</button><button class="pill no${o[it.id]==='n'?' on':''}" data-io="${esc(it.id)}" data-w="n">n.i.O.</button></span></div>`).join('')}</div>`}
+  else if(t==='ioGroup'){const o=v||{};h+=`<div class="ioh"><button class="b" id="allOk">Alle i.O.</button><button class="b" id="allClr">Leeren</button></div><div class="iol">${s.items.map(it=>`<div class="ior${o[it.id]?'':' off'}${o[it.id]==='n'?' nio':''}"><span class="iot">${it.r?`<input class="in sm2" data-t="${esc(it.id)}" placeholder="Sonstiges (optional) …" value="${esc(o[it.id+'_t'])}">`:esc(it.l)}</span><span class="iob"><button class="pill${o[it.id]==='i'?' on':''}" data-io="${esc(it.id)}" data-w="i">i.O.</button><button class="pill no${o[it.id]==='n'?' on':''}" data-io="${esc(it.id)}" data-w="n">n.i.O.</button></span>${tp(cur).steps.some(x=>x.id==='maengel')?`<button class="mg" data-mg="${esc(it.id)}">+ Als Mangel übernehmen</button>`:''}</div>`).join('')}</div>`}
   else if(t==='records')h+=recList(s);
   $('view').innerHTML=h;bind(s);window.scrollTo(0,0);
 }
@@ -462,7 +470,7 @@ function bind(s){
   const f=$('f'),t=s.type;
   if(f&&t!=='yn'){f.oninput=()=>setV(s.id,f.value);if(!['lines','date','area'].includes(t))f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go(1)}};
     if(!cur.v[s.id]&&s.today&&t==='date'){f.value=today();setV(s.id,f.value)}
-    if(t!=='date')setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},60)}
+    if(t!=='date')setTimeout(()=>{try{if(!document.activeElement||document.activeElement===document.body)f.focus({preventScroll:true})}catch(e){}},60)}
   if($('todayB'))$('todayB').onclick=()=>{f.value=today();setV(s.id,f.value)};
   if(t==='check'||t==='radio')$('view').querySelectorAll('.op').forEach(b=>b.onclick=()=>{const o=b.dataset.v;
     if(t==='radio'){const was=val(s.id)===o;setV(s.id,was?'':o);render();if(!was)setTimeout(()=>go(1),220)}
@@ -474,10 +482,12 @@ function bind(s){
     f.oninput=()=>{const v=g();v.r=f.value;setV(s.id,v)};f.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go(1)}}}
   if(t==='multi'){const ins=[...$('view').querySelectorAll('.mi')];
     ins.forEach((el,i)=>{el.oninput=()=>{setV(s.id,{...(val(s.id)||{}),[el.dataset.k]:el.value})};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[i+1]?ins[i+1].focus():go(1)}}});
-    setTimeout(()=>ins[0].focus({preventScroll:true}),60)}
+    setTimeout(()=>{if(!document.activeElement||document.activeElement===document.body)ins[0].focus({preventScroll:true})},60)}
   if(t==='ioGroup'){const g=()=>({...(val(s.id)||{})});
     $('view').querySelectorAll('[data-io]').forEach(b=>b.onclick=()=>{const o=g(),k=b.dataset.io;o[k]=o[k]===b.dataset.w?'':b.dataset.w;setV(s.id,o);
-      b.parentNode.querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',o[k]===x.dataset.w));b.closest('.ior').classList.toggle('off',!o[k])});
+      b.parentNode.querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',o[k]===x.dataset.w));b.closest('.ior').classList.toggle('off',!o[k]);b.closest('.ior').classList.toggle('nio',o[k]==='n');mgState()});
+    const mgState=()=>{const o=g(),have=new Set((cur.v.maengel||[]).map(m=>nrm(m.txt)));$('view').querySelectorAll('[data-mg]').forEach(b=>{const it=s.items.find(x=>x.id===b.dataset.mg),t=ioMangel(s,it,o),on=have.has(nrm(t));b.textContent=on?'✓ In der Mängelliste':'+ Als Mangel übernehmen';b.disabled=on})};
+    $('view').querySelectorAll('[data-mg]').forEach(b=>b.onclick=()=>{const o=g(),it=s.items.find(x=>x.id===b.dataset.mg);addMaengel([ioMangel(s,it,o)]);mgState()});mgState();
     $('view').querySelectorAll('[data-t]').forEach(el=>el.oninput=()=>{const o=g();o[el.dataset.t+'_t']=el.value;setV(s.id,o)});
     $('allOk').onclick=()=>{const o=g();s.items.forEach(it=>{if(!it.r||o[it.id+'_t'])if(o[it.id]!=='n')o[it.id]='i'});setV(s.id,o);render()};
     $('allClr').onclick=()=>{setV(s.id,{});render()}}
@@ -516,16 +526,50 @@ function bindSig(s){
 const plural=s=>s.unit==='Mangel'?'Mängel':s.unit+'e';
 const unitOf=f=>(f.l.match(/\[(.*)\]/)||[])[1]||'';
 const shortL=f=>f.l.replace(/ \[.*\]/,'').replace(' (RCD)','').replace(/^PE\/PA Durchgang /,'');
+/* ---------- Grenzwerte (Stromkreise) ---------- */
+const numP=x=>{if(x==null)return null;const m=String(x).replace(/\s/g,'').replace(',','.').match(/^([<>≤≥]?)(-?\d+(?:\.\d+)?)/);return m?{op:m[1],v:+m[2]}:null};
+const fx=n=>n.toLocaleString('de-DE',{maximumFractionDigits:n<10?2:0});
+const FAK={B:5,C:10,D:20,K:14,Z:3};
+const LIMHELP='Bewertung: Zs ≤ U0/Ia (U0 230 V, Ia = 5/10/20/14/3 × In für B/C/D/K/Z), Ik ≥ Ia, IΔn mess zwischen 50 und 100 % IΔn, tA ≤ 300 ms (S-Typ 500 ms), UB ≤ 50 V, Risol ≥ 1 MΩ, Rd Richtwert < 1 Ω. Schmelzsicherungen (gG) und TT-Systeme werden bei Zs nicht automatisch bewertet.';
+function chkRec(r){const o={};if(!r)return o;
+  const In=numP(r.in),ch=String(r.char||'').trim().toUpperCase(),nf=String(r.nf||'').toUpperCase(),f=FAK[ch];
+  const zs=numP(r.zs),ik=numP(r.ik);
+  if(In&&In.v>0&&f&&!nf.startsWith('TT')){const Ia=f*In.v,zmax=230/Ia,tag=`${ch}${fx(In.v)} A`;
+    if(zs)o.zs=zs.v>zmax&&zs.op!=='<'&&zs.op!=='≤'?{l:'bad',m:`über Grenzwert ${fx(zmax)} Ω (${tag})`}:zs.v>zmax*2/3&&zs.op!=='<'?{l:'warn',m:`knapp – Grenzwert ${fx(zmax)} Ω, Reserve < 1/3`}:{l:'ok',m:`≤ ${fx(zmax)} Ω (${tag})`};
+    if(ik)o.ik=ik.v<Ia&&ik.op!=='>'&&ik.op!=='≥'?{l:'bad',m:`unter Abschaltstrom Ia ${fx(Ia)} A (${tag})`}:{l:'ok',m:`≥ Ia ${fx(Ia)} A`};
+  }else if(zs||ik){const m=nf.startsWith('TT')?'TT-System: keine Bewertung nach Ia':ch&&!f?`Charakteristik „${r.char}“ wird nicht automatisch bewertet`:'Für die Bewertung In und Charakteristik (B, C, D, K, Z) angeben';if(zs)o.zs={l:'info',m};if(ik)o.ik={l:'info',m}}
+  const idn=numP(r.idn),idm=numP(r.idm);
+  if(idm){if(idn&&idn.v>0)o.idm=idm.v>idn.v&&idm.op!=='<'?{l:'bad',m:`über IΔn ${fx(idn.v)} mA`}:idm.v<idn.v/2&&idm.op!=='>'?{l:'warn',m:`unter 50 % IΔn (${fx(idn.v/2)} mA)`}:{l:'ok',m:`${fx(idn.v/2)}–${fx(idn.v)} mA`};else o.idm={l:'info',m:'IΔn angeben für die Bewertung'}}
+  const ta=numP(r.ta);if(ta){const tmax=/\bS\b|S$/i.test(String(r.rin||'').split('/').pop().trim())?500:300;o.ta=ta.v>tmax&&ta.op!=='<'?{l:'bad',m:`über ${tmax} ms`}:{l:'ok',m:`≤ ${tmax} ms`}}
+  const ub=numP(r.ub);if(ub)o.ub=ub.v>50&&ub.op!=='<'?{l:'bad',m:'über 50 V'}:{l:'ok',m:'≤ 50 V'};
+  const ri=numP(r.riso);if(ri)o.riso=ri.v<1&&ri.op!=='>'&&ri.op!=='≥'?{l:'bad',m:'unter 1 MΩ'}:{l:'ok',m:'≥ 1 MΩ'};
+  const rd=numP(r.rd);if(rd)o.rd=rd.v>=1&&rd.op!=='<'?{l:'warn',m:'Richtwert < 1 Ω überschritten'}:{l:'ok',m:'< 1 Ω'};
+  return o}
+const LIMS=new Set(['zs','ik','idm','ta','ub','riso','rd']);
+const recBad=r=>Object.values(chkRec(r)).filter(x=>x.l==='bad').length,recWarn=r=>Object.values(chkRec(r)).filter(x=>x.l==='warn').length;
+/* ---------- Mängel-Vorschläge ---------- */
+const nrm=t=>String(t||'').replace(/\s+/g,' ').trim().toLowerCase();
+function kreisName(r,i){const n=r.nr||i+1,b=[r.abg,r.ziel].filter(Boolean).join(' – ');return `Stromkreis ${n}${b?' ('+b+')':''}`}
+function kreisMaengel(s,r,i){const c=chkRec(r);return s.fields.filter(f=>c[f.k]&&c[f.k].l==='bad').map(f=>`${kreisName(r,i)}: ${shortL(f)} ${r[f.k]} ${unitOf(f)} ${c[f.k].m}`.replace(/\s+/g,' '))}
+function ioMangel(s,it,o){return `${s.sec&&s.sec!==s.title?s.sec+' '+s.title:s.title}: ${it.r?(o[it.id+'_t']||'Sonstiges'):it.l} – n.i.O.`}
+function suggestions(p){const T=tp(p),out=[];
+  for(const s of T.steps){const v=p.v[s.id];if(!v)continue;
+    if(s.type==='ioGroup')s.items.forEach(it=>{if(v[it.id]==='n')out.push(ioMangel(s,it,v))});
+    if(s.type==='records'&&s.id==='kreise')v.forEach((r,i)=>kreisMaengel(s,r,i).forEach(t=>out.push(t)))}
+  const have=new Set((p.v.maengel||[]).map(m=>nrm(m.txt)));return out.filter(t=>!have.has(nrm(t)))}
+function addMaengel(txts){const a=[...(cur.v.maengel||[])].filter(recFilled),have=new Set(a.map(m=>nrm(m.txt)));let n=0;
+  txts.forEach(t=>{if(!have.has(nrm(t))){a.push({txt:t});have.add(nrm(t));n++}});if(n)setV('maengel',a);return n}
 function recDetail(s,r){const has=k=>s.fields.some(f=>f.k===k),out=[];
   if(has('typ')){const c=[r.typ,r.anz&&r.qs?r.anz+'×'+r.qs:r.qs].filter(Boolean).join(' ');if(c)out.push(c);const pr=[r.char,r.in].filter(Boolean).join('');if(pr)out.push(pr+(r.in?' A':''));if(r.rin)out.push('RCD '+r.rin+(r.idn?' / '+r.idn+' mA':''))}
   s.fields.filter(f=>!f.main&&f.k!=='nr'&&!['typ','anz','qs','char','in','rin','idn'].includes(f.k)&&r[f.k]).forEach(f=>out.push(shortL(f)+' '+r[f.k]+(unitOf(f)?' '+unitOf(f):'')));
   return out.join(' · ')}
-function recSum(s,r,i){return `<b>${esc(r.nr||i+1)}</b><span class="rt">${esc(s.fields.filter(f=>f.main).map(f=>r[f.k]).filter(Boolean).join(' – ')||'(ohne Bezeichnung)')}</span><small>${esc(recDetail(s,r))}</small>`}
-function recList(s){const a=val(s.id)||[],per=s.rows.length,n=a.length;
-  return `<div class="recs">${a.map((r,i)=>`${i%per===0&&n>per?`<p class="blt">Blatt ${i/per+1}</p>`:''}<button class="rc" data-r="${i}">${recSum(s,r,i)}</button>`).join('')||`<p class="sm">Noch keine ${plural(s)} erfasst.</p>`}</div>
+function recSum(s,r,i){const nb=s.id==='kreise'?recBad(r):0,nw=s.id==='kreise'?recWarn(r):0;return `<b>${esc(r.nr||i+1)}</b><span class="rt">${nb?`<span class="tag no">✗ ${nb}</span> `:''}${nw?`<span class="tag wn">⚠ ${nw}</span> `:''}${esc(s.fields.filter(f=>f.main).map(f=>r[f.k]).filter(Boolean).join(' – ')||'(ohne Bezeichnung)')}</span><small>${esc(recDetail(s,r))}</small>`}
+function recList(s){const a=val(s.id)||[],per=s.rows.length,n=a.length;const sg=s.id==='maengel'?suggestions(cur):[];
+  return `${sg.length?`<div class="sug"><b>Vorschläge für die Mängelliste (${sg.length})</b><p class="sm">Aus n.i.O.-Punkten und Grenzwertüberschreitungen</p>${sg.map((t,k)=>`<div class="sgr"><span>${esc(t)}</span><button class="pill" data-sg="${k}" aria-label="Übernehmen">+</button></div>`).join('')}<button class="b p" id="sgAll" style="width:100%;margin-top:10px">Alle übernehmen</button></div>`:''}<div class="recs">${a.map((r,i)=>`${i%per===0&&n>per?`<p class="blt">Blatt ${i/per+1}</p>`:''}<button class="rc" data-r="${i}">${recSum(s,r,i)}</button>`).join('')||`<p class="sm">Noch keine ${plural(s)} erfasst.</p>`}</div>
   <div class="ioh" style="margin-top:12px"><button class="b p" id="recNew">+ ${esc(s.unit)}</button>${n&&s.fields.some(f=>f.cfg)?'<button class="b p2" id="recLike">+ wie vorheriger</button>':''}</div>
   ${n?`<p class="sm">${n} ${n===1?esc(s.unit):plural(s)} · ${Math.ceil(n/per)} Blatt im PDF (${per} pro Blatt)</p>`:''}`}
 function bindRecList(s){
+  if(s.id==='maengel'){const sg=suggestions(cur);$('view').querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{addMaengel([sg[+b.dataset.sg]]);render()});if($('sgAll'))$('sgAll').onclick=()=>{addMaengel(sg);render()}}
   $('view').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{recEd={sid:s.id,i:+b.dataset.r};render()});
   $('recNew').onclick=()=>newRec(s,false);if($('recLike'))$('recLike').onclick=()=>newRec(s,true);
 }
@@ -543,14 +587,21 @@ function renderRec(){
     const ph=f.auto?String(i+1):'';const dl=f.list?`<datalist id="dl${j}">${f.list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:'';
     const wide=f.main||f.area||f.k==='bem';
     h+=`<div class="fi${wide?' w':''}"><label class="lbl" for="r${j}">${esc(f.l)}</label>`+(f.area?`<textarea class="in ri" id="r${j}" data-k="${esc(f.k)}" style="min-height:${f.main?110:70}px">${esc(r[f.k])}</textarea>`:
-      `<input class="in ri" id="r${j}" data-k="${esc(f.k)}" type="text" autocomplete="off" enterkeyhint="next"${f.in?` inputmode="${f.in}"`:''}${f.list?` list="dl${j}"`:''} placeholder="${esc(ph)}" value="${esc(r[f.k])}">${dl}`)+'</div>'});
+      `<input class="in ri" id="r${j}" data-k="${esc(f.k)}" type="text" autocomplete="off" enterkeyhint="next"${f.in?` inputmode="${f.in}"`:''}${f.list?` list="dl${j}"`:''} placeholder="${esc(ph)}" value="${esc(r[f.k])}">${dl}`)+(s.id==='kreise'&&LIMS.has(f.k)?`<span class="lim" data-lim="${esc(f.k)}"></span>`:'')+'</div>'});
   if(open)h+='</div>';
+  if(s.id==='kreise')h+=`<div id="limBox"></div><details class="sm" style="margin-top:8px"><summary>Wie wird bewertet?</summary><p>${esc(LIMHELP)} Die Bewertung ist eine Hilfe – maßgeblich bleiben Norm und Fachkraft.</p></details>`;
   h+=`<div class="ioh" style="margin-top:22px"><button class="b" id="recDup">Duplizieren</button><button class="b" id="recDel" style="color:var(--bad)">Löschen</button></div>`;
   $('view').innerHTML=h;window.scrollTo(0,0);
   const ins=[...$('view').querySelectorAll('.ri')];
   const upd=(k,x)=>{const b=[...(val(s.id)||[])];b[i]={...(b[i]||{}),[k]:x};setV(s.id,b)};
-  ins.forEach((el,j)=>{el.oninput=()=>upd(el.dataset.k,el.value);if(el.tagName==='INPUT')el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[j+1]?ins[j+1].focus():$('nextB').click()}}});
-  const first=ins.find(el=>!el.value&&!s.fields.find(f=>f.k===el.dataset.k).auto)||ins[1]||ins[0];setTimeout(()=>first&&first.focus({preventScroll:true}),60);
+  const limUp=()=>{if(s.id!=='kreise')return;const rr=(val(s.id)||[])[i]||{},c=chkRec(rr);
+    $('view').querySelectorAll('[data-lim]').forEach(sp=>{const x=c[sp.dataset.lim];sp.className='lim'+(x?' '+x.l:'');sp.textContent=x?(x.l==='ok'?'✓ ':x.l==='bad'?'✗ ':x.l==='warn'?'⚠ ':'')+x.m:''});
+    const ms=kreisMaengel(s,rr,i),have=new Set((cur.v.maengel||[]).map(m=>nrm(m.txt))),open=ms.filter(t=>!have.has(nrm(t)));
+    $('limBox').innerHTML=ms.length?`<div class="sug bad"><b>✗ ${ms.length} Grenzwert${ms.length>1?'e':''} überschritten</b>${open.length?`<button class="b p" id="toMg" style="width:100%;margin-top:10px">Als Mangel übernehmen${open.length>1?' ('+open.length+')':''}</button>`:'<p class="sm" style="margin:6px 0 0">✓ In der Mängelliste erfasst</p>'}</div>`:'';
+    if($('toMg'))$('toMg').onclick=()=>{addMaengel(open);limUp()}};
+  ins.forEach((el,j)=>{el.oninput=()=>{upd(el.dataset.k,el.value);limUp()};if(el.tagName==='INPUT')el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[j+1]?ins[j+1].focus():$('nextB').click()}}});
+  limUp();
+  const first=ins.find(el=>!el.value&&!s.fields.find(f=>f.k===el.dataset.k).auto)||ins[1]||ins[0];setTimeout(()=>{if(first&&(!document.activeElement||document.activeElement===document.body))first.focus({preventScroll:true})},60);
   if($('cpPrev'))$('cpPrev').onclick=()=>{const pr=a[i-1]||{},b=[...a];b[i]={...r};s.fields.forEach(f=>{if(f.cfg&&pr[f.k]&&!b[i][f.k])b[i][f.k]=pr[f.k]});setV(s.id,b);render()};
   $('recDup').onclick=()=>{const b=[...(val(s.id)||[])];const c={...b[i]};delete c.nr;s.fields.forEach(f=>{if(f.meas)delete c[f.k]});b.splice(i+1,0,c);setV(s.id,b);recEd.i=i+1;render()};
   $('recDel').onclick=()=>confirmDlg(`${s.unit} ${i+1} löschen?`,'Löschen',()=>{const b=[...(val(s.id)||[])];b.splice(i,1);setV(s.id,b);recEd=null;render()});
