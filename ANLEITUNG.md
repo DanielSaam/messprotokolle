@@ -8,9 +8,10 @@
 | `sw.js` | „Service Worker“ – speichert die App fürs Offline-Arbeiten |
 | `manifest.webmanifest`, `icon-*.png` | Name und Symbol für den Startbildschirm |
 | `pdf-lib.min.js` | Bibliothek zum Erzeugen der PDFs |
+| Ordner `pdfjs/` | Bibliothek für die PDF-Vorschau (Ordner mit hochladen!) |
 | `ANLEITUNG.md` | Diese Anleitung (wird von der App nicht gebraucht) |
 
-Alle Dateien müssen **zusammen im selben Ordner** auf dem Webserver liegen.
+Alle Dateien müssen **zusammen im selben Ordner** auf dem Webserver liegen – der Unterordner `pdfjs` mit seinen zwei Dateien ebenfalls.
 
 ## Voraussetzung
 
@@ -20,7 +21,7 @@ Die App muss über **https://** erreichbar sein. Einfach die Datei `index.html` 
 
 1. Konto auf https://github.com anlegen.
 2. Oben rechts **+ → New repository**. Name z. B. `messprotokolle`, **Public**, „Create repository“.
-3. Auf der Seite des Repositorys **„uploading an existing file“** (bzw. *Add file → Upload files*) wählen und **alle Dateien aus diesem Ordner** hineinziehen (nicht den Ordner selbst). Unten **Commit changes**.
+3. Auf der Seite des Repositorys **„uploading an existing file“** (bzw. *Add file → Upload files*) wählen und **den Inhalt dieses Ordners** hineinziehen – alle Dateien **und den Ordner `pdfjs`** (am PC lässt sich der Ordner einfach mit ins Browserfenster ziehen). Unten **Commit changes**.
 4. **Settings → Pages**: Bei *Source* „Deploy from a branch“, Branch **main**, Ordner **/(root)**, **Save**.
 5. Nach 1–2 Minuten steht oben die Adresse, z. B. `https://DEINNAME.github.io/messprotokolle/`.
 
@@ -45,10 +46,9 @@ Die leeren DB-Vordrucke sind **nicht** im Paket. Jeder lädt sie einmalig selbst
    - Blitzschutz: Prüfungsnachweis 954.9105 (5 Seiten)
    - Niederspannung: 954.0102 V01–V03 (4 oder 5 Seiten, die Originaldatei mit Formularfeldern ist in Ordnung)
 2. In der App auf der Startseite unter **„Vordrucke“** jeweils **„Laden“** tippen und die Datei wählen.
-3. Die App prüft, ob es der richtige Vordruck ist, und speichert ihn nur auf diesem Gerät.
+3. Die App prüft, ob es der richtige Vordruck ist, und speichert eine eigene Kopie nur auf diesem Gerät. Die Originaldatei kann danach gelöscht werden.
 
 Fehlt ein Vordruck, kann man trotzdem Protokolle ausfüllen – erst beim PDF-Erstellen fragt die App danach.
-Ein neuer Vordruck lässt sich jederzeit über **„Ersetzen“** einspielen (er muss aber das gleiche Layout haben).
 
 ## Bisherige Protokolle übernehmen
 
@@ -59,7 +59,8 @@ Ein neuer Vordruck lässt sich jederzeit über **„Ersetzen“** einspielen (er
 
 - Die Protokolle liegen **nur auf dem jeweiligen Handy** (im Browser-Speicher der App).
 - **Browserdaten löschen oder App deinstallieren löscht die Protokolle.** Deshalb regelmäßig **Exportieren** und die Datei z. B. in OneDrive ablegen. Die App zeigt unten an, wie viele Protokolle seit dem letzten Export geändert wurden.
-- Jeder Kollege hat seine eigenen Protokolle. Weitergeben geht über Export/Import.
+- Jeder Kollege hat seine eigenen Protokolle. Weitergeben geht über Export/Import (enthält Protokolle, Fotos und Messgeräte – keine Vordrucke).
+- Gelöschte Protokolle liegen 30 Tage im **Papierkorb** (Link unten auf der Startseite) und lassen sich wiederherstellen.
 
 ## An Kollegen weitergeben
 
@@ -69,9 +70,6 @@ Einfach die Adresse schicken. Jeder installiert die App wie oben beschrieben.
 
 1. Neue Dateien von Claude erhalten.
 2. Im Repository (bzw. auf dem Server) die alten Dateien durch die neuen ersetzen (*Add file → Upload files*, gleiche Namen überschreiben).
-3. **Die alten Dateien `vorlage.pdf` und `vorlage_nsp.pdf` im Repository löschen** (Datei anklicken → Papierkorb-Symbol → Commit), damit die Vordrucke nicht mehr öffentlich liegen.
-4. Beim nächsten Öffnen mit Internet erscheint in der App **„Neue Version verfügbar – Neu laden“**. Die Protokolle bleiben dabei erhalten; die Vordrucke müssen nach diesem Update einmalig geladen werden.
+3. Beim nächsten Öffnen mit Internet erscheint in der App **„Neue Version verfügbar – Neu laden“**. Protokolle, Fotos, Messgeräte und Vordrucke bleiben dabei erhalten.
 
 Die Versionsnummer steht ganz unten auf der Startseite.
-
-Wichtig: Wenn Dateien auf GitHub **gelöscht** werden, bleiben sie in der Versionsgeschichte des Repositorys abrufbar. Wer das ausschließen will, löscht das alte Repository komplett und legt ein neues an (gleicher Name → gleiche Adresse).

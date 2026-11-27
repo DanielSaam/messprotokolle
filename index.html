@@ -142,6 +142,11 @@ textarea.in{min-height:140px;resize:vertical;line-height:1.4}
 .phr.miss .thb::after{content:'nicht verfügbar';display:grid;place-items:center;height:100%;font-size:12px}
 .gpk .op{min-height:64px}
 .dlg>div .lbl{margin-top:10px}
+.ckl{max-height:50vh;overflow:auto}
+.pvw{padding:12px 12px 100px;overflow-x:auto;background:light-dark(#e9ebef,#05070a);min-height:calc(100vh - 64px)}
+.pvp{margin:0 auto 14px;width:max-content}.pvp canvas{display:block;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.25)}.pvp figcaption{font-size:12px;color:var(--mut);text-align:center;padding-top:4px}
+.pvn{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}.pvn div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.ov .bar .t{font-size:14px}
 .tpr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.tpr>span{min-width:0}
 .bk.warn{border:2px solid var(--sig);border-radius:16px;padding:14px;margin:18px 0}
 .upd{position:fixed;left:12px;right:12px;bottom:84px;z-index:20;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}.upd .b{min-height:44px}
@@ -217,7 +222,7 @@ async function flush(){
   }
   const s=$('syncL'); if(s) s.textContent=syncTxt();
 }
-const syncTxt=()=>'Offline-Version 20261127-1115 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
+const syncTxt=()=>'Offline-Version 20261127-1346 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
 
 /* ---------- helpers ---------- */
 const val=id=>cur.v[id];
@@ -240,6 +245,7 @@ const pname=p=>{for(const k of tp(p).title)if(p.v[k]&&String(p.v[k]).trim())retu
 const strs=x=>typeof x==='string'?(x.startsWith('data:')?[]:[x]):x&&typeof x==='object'?Object.values(x).flatMap(strs):[];
 const partOf=(p,id)=>(tp(p).parts||[]).find(x=>x.id===id);
 const recs=(p,id)=>(p.v[id]||[]).filter(recFilled);
+const live=()=>Object.values(P).filter(p=>!p.deleted),trashed=()=>Object.values(P).filter(p=>p.deleted);
 const sigOk=v=>/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v||'');
 
 /* ---------- home ---------- */
@@ -256,14 +262,14 @@ function bars(on){$('bar').hidden=$('prog').hidden=$('nav').hidden=!on}
 function home(){
   cur=null;part=null;recEd=null;bars(false);
   $('view').className='home';
-  const n=Object.keys(P).length;
+  purgeTrash();const n=live().length,nT=trashed().length;
   $('view').innerHTML=`<p class="cnt">Prüfprotokolle ausfüllen</p><h1>Messprotokolle</h1>
   <p class="hint">Fragt alle Punkte des Vordrucks nacheinander ab und füllt daraus das PDF aus.</p>
   ${Object.keys(TPL).every(tplOk)?'':tplCard(true)}
   <button class="b p" id="newB" style="width:100%">+ Neues Protokoll</button>
   <button class="b" id="gerB" style="width:100%;margin-top:10px">Messgeräte${GER.length?` (${GER.length})`:''}${GER.some(g=>{const k=kalSt(g);return k&&k.l!=='ok'})?' ⚠':''}</button>
   ${n?`<div class="tools"><input class="in srch" id="q" type="search" placeholder="Suchen: Anlage, Ort, Platz, Datum …" autocomplete="off" enterkeyhint="search" aria-label="Protokolle durchsuchen" value="${esc(Q)}">
-  <div class="chipsF" id="katF">${[['all','Alle'],...Object.entries(TPL).map(([k,t])=>[k,t.name])].map(([k,l])=>{const c=k==='all'?n:Object.values(P).filter(p=>(p.kat||'blitz')===k).length;return `<button class="cf${KAT===k?' on':''}" data-k="${k}">${esc(l)} <small>${c}</small></button>`}).join('')}</div>
+  <div class="chipsF" id="katF">${[['all','Alle'],...Object.entries(TPL).map(([k,t])=>[k,t.name])].map(([k,l])=>{const c=k==='all'?n:live().filter(p=>(p.kat||'blitz')===k).length;return `<button class="cf${KAT===k?' on':''}" data-k="${k}">${esc(l)} <small>${c}</small></button>`}).join('')}</div>
   <label class="srt"><span>Sortieren</span><select id="srt">${Object.entries(SORTS).map(([k,v])=>`<option value="${k}"${k===SORT?' selected':''}>${esc(v[0])}</option>`).join('')}</select></label></div>`:''}
   <div class="list" id="list"></div>
   <p class="msg" id="hmsg" hidden></p>
@@ -272,19 +278,20 @@ function home(){
   <div class="ioh"><button class="b" id="expB"${n||GER.length?'':' disabled'}>Exportieren</button><label class="b fl" for="impF">Importieren<input type="file" id="impF" accept=".json,application/json,text/plain,*/*"></label></div>
   <button class="lnk" id="pasteB">Datei lässt sich nicht öffnen? Inhalt einfügen</button>
   <p class="sm" id="bkL">${esc(lastBk())}</p></div>
+  ${nT?`<button class="lnk" id="trB">Papierkorb (${nT})</button>`:''}
   <p class="sync" id="syncL">${esc(syncTxt())}</p>`;
   bindTplInputs($('tplC'),$('tplM'),home);$('expB').onclick=()=>exportAll();$('impF').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importFile(f);e.target.value=''};$('pasteB').onclick=pasteDlg;
-  $('gerB').onclick=geraete;
+  $('gerB').onclick=geraete;if($('trB'))$('trB').onclick=trash;
   if(n){$('katF').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;KAT=b.dataset.k;try{localStorage.setItem(LS+'-kat',KAT)}catch(_){}$('katF').querySelectorAll('.cf').forEach(x=>x.classList.toggle('on',x===b));renderList()};$('q').oninput=e=>{Q=e.target.value;renderList()};$('srt').onchange=e=>{SORT=e.target.value;try{localStorage.setItem(LS+'-sort',SORT)}catch(_){}renderList()}}
   renderList();
 }
 function renderList(){
-  const all=Object.values(P).filter(p=>KAT==='all'||(p.kat||'blitz')===KAT),terms=norm(Q).split(/\s+/).filter(Boolean);
+  const all=live().filter(p=>KAT==='all'||(p.kat||'blitz')===KAT),terms=norm(Q).split(/\s+/).filter(Boolean);
   const arr=all.filter(p=>{if(!terms.length)return true;const hay=norm([tp(p).name,fmtD(p.v.datum),...strs(p.v)].join(' '));return terms.every(t=>hay.includes(t))}).sort(SORTS[SORT]?.[1]||SORTS.upd[1]);
   $('list').innerHTML=(terms.length?`<p class="sm">${arr.length} von ${all.length} Protokollen</p>`:'')+(arr.length?arr.map(p=>{const f=prog(p);
     return `<div class="it"><span class="kt">${esc(tp(p).name)}</span><h3>${esc(pname(p))}</h3><p>${esc([p.v.platz,p.v.adr||p.v.ort,fmtD(p.v.datum)].filter(Boolean).join(' · ')||'Noch keine Angaben')} · zuletzt ${esc(new Date(p.updated).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</p>
     <div class="meter"><i style="width:${Math.round(f*100)}%"></i></div>
-    <div class="acts"><button class="b p" data-s="${esc(p.id)}">Anzeigen</button><button class="b p2" data-o="${esc(p.id)}">${tp(p).parts?'Öffnen':'Weiter ausfüllen'}</button><button class="b" data-pdf="${esc(p.id)}">PDF</button><button class="b" data-c="${esc(p.id)}">Kopie</button><button class="b" data-d="${esc(p.id)}" aria-label="Löschen">Löschen</button></div></div>`}).join(''):`<p class="sm">${all.length?'Kein Protokoll passt zur Suche.':(KAT!=='all'&&Object.keys(P).length?'Keine Protokolle in dieser Kategorie.':'Noch keine Protokolle gespeichert.')}</p>`);
+    <div class="acts"><button class="b p" data-s="${esc(p.id)}">Anzeigen</button><button class="b p2" data-o="${esc(p.id)}">${tp(p).parts?'Öffnen':'Weiter ausfüllen'}</button><button class="b" data-pdf="${esc(p.id)}">PDF</button><button class="b" data-c="${esc(p.id)}">Kopie</button><button class="b" data-d="${esc(p.id)}" aria-label="Löschen">Löschen</button></div></div>`}).join(''):`<p class="sm">${all.length?'Kein Protokoll passt zur Suche.':(KAT!=='all'&&live().length?'Keine Protokolle in dieser Kategorie.':'Noch keine Protokolle gespeichert.')}</p>`);
 }
 function pickKat(){
   const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Neues Protokoll</p><p class="sm" style="margin:0 0 14px">Welches Protokoll möchtest du erstellen?</p>
@@ -296,7 +303,7 @@ function pickKat(){
 function newProt(kat,copyFrom){
   const id='p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   if(copyFrom)kat=copyFrom.kat||'blitz';
-  const T=TPL[kat],last=Object.values(P).filter(p=>(p.kat||'blitz')===kat).sort((a,b)=>b.updated-a.updated)[0];
+  const T=TPL[kat],last=live().filter(p=>(p.kat||'blitz')===kat).sort((a,b)=>b.updated-a.updated)[0];
   let v={};
   if(copyFrom){v=JSON.parse(JSON.stringify(copyFrom.v));for(const k of ['datum','sig1','sig2','witt','boden','vdat','maengel'])delete v[k];for(const s of T.steps)if(s.type==='photos')delete v[s.id];
     for(const s of T.steps)if(s.type==='records'&&Array.isArray(v[s.id]))v[s.id]=v[s.id].map(r=>{const o={...r};s.fields.forEach(f=>{if(f.meas)delete o[f.k]});return o});}
@@ -319,6 +326,22 @@ function imgPut(id,d){IMGC[id]=d;return new Promise((ok,no)=>{if(!IDB)return no(
 function imgGet(id){if(IMGC[id])return Promise.resolve(IMGC[id]);return new Promise(ok=>{try{const r=imgSt().get(id);r.onsuccess=()=>{const d=r.result&&r.result.d;if(d)IMGC[id]=d;ok(d||null)};r.onerror=()=>ok(null)}catch(e){ok(null)}})}
 function imgDel(id){delete IMGC[id];try{imgSt('readwrite').delete(id)}catch(e){}}
 const IMGMAX=900000,IMGSIDE=1600;
+/* ---------- Papierkorb ---------- */
+function hardDel(p){photoIds(p).forEach(imgDel);delete P[p.id];dirty.add(p.id)}
+function purgeTrash(){const lim=Date.now()-30*864e5;let n=0;for(const p of trashed())if(p.deleted<lim){hardDel(p);n++}if(n){lsSave();flush()}}
+function trash(){
+  cur=null;part=null;recEd=null;bars(false);$('view').className='hub';const arr=trashed().sort((a,b)=>b.deleted-a.deleted);
+  $('view').innerHTML=`<div class="top"><button class="b" id="bkB">← Liste</button></div><p class="cnt">Gelöschte Protokolle</p><h1>Papierkorb</h1>
+  <p class="hint">Protokolle bleiben hier 30 Tage und werden dann endgültig gelöscht.</p>
+  <div class="list">${arr.map(p=>{const left=Math.max(0,30-Math.floor((Date.now()-p.deleted)/864e5));return `<div class="it"><span class="kt">${esc(tp(p).name)}</span><h3>${esc(pname(p))}</h3><p>Gelöscht am ${esc(new Date(p.deleted).toLocaleDateString('de-DE'))} · noch ${left} Tag${left===1?'':'e'}</p>
+    <div class="ioh" style="margin:0"><button class="b p" data-rs="${esc(p.id)}">Wiederherstellen</button><button class="b" data-hd="${esc(p.id)}" style="color:var(--bad)">Endgültig löschen</button></div></div>`}).join('')||'<p class="sm">Der Papierkorb ist leer.</p>'}</div>
+  ${arr.length>1?'<button class="b" id="trAll" style="width:100%;margin-top:14px;color:var(--bad)">Papierkorb leeren</button>':''}`;
+  window.scrollTo(0,0);$('bkB').onclick=home;
+  $('view').querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const p=P[b.dataset.rs];delete p.deleted;p.updated=Date.now();dirty.add(p.id);lsSave();flush();trashed().length?trash():home()});
+  $('view').querySelectorAll('[data-hd]').forEach(b=>b.onclick=()=>{const p=P[b.dataset.hd];confirmDlg(`„${pname(p)}“ endgültig löschen? Das lässt sich nicht rückgängig machen.`,'Endgültig löschen',()=>{hardDel(p);lsSave();flush();trashed().length?trash():home()})});
+  if($('trAll'))$('trAll').onclick=()=>confirmDlg(`Alle ${arr.length} Protokolle im Papierkorb endgültig löschen?`,'Leeren',()=>{arr.forEach(hardDel);lsSave();flush();home()});
+}
+
 /* ---------- Messgeräte ---------- */
 let GER=[];
 function gerLoad(){try{GER=JSON.parse(localStorage.getItem(LS+'-ger')||'[]');if(!Array.isArray(GER))GER=[]}catch(e){GER=[]}}
@@ -406,7 +429,7 @@ function tplMissing(T,msg){const k=Object.keys(TPL).find(x=>TPL[x]===T);msg.hidd
 const lastBk=()=>{try{const t=+localStorage.getItem(LS+'-bk')||0,ch=Object.values(P).filter(p=>(p.updated||0)>t).length;return (t?'Letzter Export: '+new Date(t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'Noch kein Export.')+(ch?` ⚠ ${ch} Protokoll${ch>1?'e':''} seit dem letzten Export geändert.`:' Alles gesichert.')}catch(e){return ''}};
 function hsay(t,e){const m=$('hmsg');if(!m)return;m.hidden=false;m.textContent=t;m.className='msg'+(e?' err':'')}
 async function exportAll(){
-  const list=Object.values(P);if(!list.length&&!GER.length)return;
+  const list=live();if(!list.length&&!GER.length)return;
   hsay('Export wird vorbereitet …');const fotos={};for(const p of list)for(const id of photoIds(p)){const d=await imgGet(id);if(jpgOk(d))fotos[id]=d}
   const data=JSON.stringify({app:'messprotokolle',version:1,exported:new Date().toISOString(),count:list.length,protokolle:list,fotos,geraete:GER},null,1);
   const nm='Messprotokolle_Sicherung_'+today()+'.json';
@@ -744,9 +767,41 @@ function overview(){
   const c=$('ov').querySelector('.cur');c&&c.scrollIntoView({block:'center'});
 }
 
+/* ---------- Vollständigkeits-Check ---------- */
+const REQ={
+  blitz:[['geb'],['adr'],[['art','wied'],'Art der Prüfung'],['ohne'],['witt'],['boden'],['n_sicht'],['n_umf'],['ort'],['datum'],['auftr'],['sig1'],['fach'],['sig2']],
+  nsp:[['ag'],['an'],['anr'],['ort'],['geb'],['platz'],['netz'],['pruefer'],['port'],['datum'],['sig1'],['art'],['erg'],['verant'],['vdat'],['sig2'],['mg1'],['riso'],['kreise']]};
+function checkProt(p,parts){
+  const T=tp(p),out=[],st=id=>T.steps.find(s=>s.id===id),inc=s=>!s||!T.parts||!s.part||s.part==='ort'||!parts||parts.includes(s.part);
+  const miss=(s,m)=>{if(s&&condOk(s,p)&&inc(s))out.push({m:m||s.title,s})};
+  for(const [ids,lab] of REQ[p.kat||'blitz']||[]){const list=Array.isArray(ids)?ids:[ids],ss=list.map(st).filter(Boolean);if(!ss.length)continue;
+    if(!ss.some(s=>filledV(s,p.v[s.id])))miss(ss[0],lab)}
+  if((p.kat||'blitz')==='nsp'){
+    const art=p.v.art||[];if(art.includes('erst')&&!p.v.ergE)miss(st('ergE'));if(art.includes('wk')&&!p.v.ergW)miss(st('ergW'));
+    const nM=recs(p,'maengel').length,nio=T.steps.filter(s=>s.type==='ioGroup').reduce((n,s)=>n+s.items.filter(i=>(p.v[s.id]||{})[i.id]==='n').length,0),e=st('erg');
+    if(p.v.erg==='ok'&&(nM||nio))miss(e,`Prüfergebnis „mängelfrei“, aber ${nM?nM+' Mängel':nio+' n.i.O.-Punkte'} erfasst`);
+    if(p.v.erg==='nok'&&!nM&&(!parts||parts.includes('maengel')))miss(st('maengel'),'„Nicht mängelfrei“, aber die Mängelliste ist leer');
+    if(nM&&!p.v.frist)miss(st('frist'));
+    const sg=suggestions(p).length;if(sg)miss(st('maengel'),`${sg} Vorschl${sg>1?'äge':'ag'} (n.i.O./Grenzwerte) noch nicht in der Mängelliste`);
+    ['mg1','mg2','mg3'].forEach(id=>{const v=p.v[id];if(!v)return;const g=GER.find(g=>(g.f||'')===(v.f||'')&&(g.t||'')===(v.t||'')&&(g.n||'')===(v.n||'')&&(v.f||v.n));const k=kalSt(g);if(k&&k.l==='bad')miss(st(id),`${gerTitle(g)}: ${k.m}`)});
+  }else{
+    const no=T.steps.filter(s=>s.type==='yn'&&p.v[s.id]&&p.v[s.id].a==='nein').length;
+    if(p.v.ohne==='ja'&&no)miss(st('ohne'),`„Ohne Mängel: Ja“, aber ${no}× „Nein“ in der Sicht-/Messprüfung`);
+    if(p.v.ohne==='nein'&&!p.v.maengel&&!p.v.massn)miss(st('maengel'),'„Ohne Mängel: Nein“, aber keine Mängel/Maßnahmen eingetragen');
+  }
+  return out}
+function checkDlg(p,parts,go){
+  const iss=checkProt(p,parts);if(!iss.length){go();return}
+  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Vor dem PDF prüfen</p><p class="sm" style="margin:0 0 10px">${iss.length} Punkt${iss.length>1?'e':''} fehlen oder passen nicht zusammen. Antippen zum Ergänzen:</p>
+   <div class="ckl">${iss.map((x,k)=>`<button class="ol" data-ck="${k}"><span class="d"></span><span>${esc(x.m)}${x.s&&tp(p).parts&&x.s.part?`<br><span class="sm">${esc(partOf(p,x.s.part).name)}</span>`:''}</span></button>`).join('')}</div>
+   <div class="g" style="margin-top:14px"><button class="b" id="dN">Zurück</button><button class="b y" id="dY">Trotzdem erstellen</button></div></div>`;
+  d.hidden=false;$('dN').onclick=()=>d.hidden=true;$('dY').onclick=()=>{d.hidden=true;go()};
+  d.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{const x=iss[+b.dataset.ck];d.hidden=true;$('ov').hidden=true;const pt=tp(p).parts?x.s.part:null;const i=stepsOf(p,pt).indexOf(x.s);open(p.id,i<0?0:i,pt||undefined)});
+}
+
 /* ---------- PDF ---------- */
 function pdfStart(p,msg){
-  const T=tp(p);if(!T.parts){makePdf(p,msg);return}
+  const T=tp(p);if(!T.parts){checkDlg(p,null,()=>makePdf(p,msg));return}
   const opts=T.parts.filter(x=>x.pages);
   const has0=x=>T.steps.some(s=>s.part===x.id&&filledV(s,p.v[s.id])),any=opts.some(has0),has=x=>any?has0(x):true;
   const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">PDF erstellen</p><p class="sm" style="margin:0 0 14px">Welche Teile sollen ins PDF?</p>
@@ -755,7 +810,7 @@ function pdfStart(p,msg){
   d.hidden=false;
   d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.querySelector('.bx').textContent=b.classList.contains('on')?'✓':''});
   $('dN').onclick=()=>d.hidden=true;
-  $('dY').onclick=()=>{const sel=[...d.querySelectorAll('[data-x].on')].map(b=>b.dataset.x);if(!sel.length){d.querySelector('.sm').textContent='Bitte mindestens einen Teil auswählen.';return}d.hidden=true;makePdf(p,msg,sel)};
+  $('dY').onclick=()=>{const sel=[...d.querySelectorAll('[data-x].on')].map(b=>b.dataset.x);if(!sel.length){d.querySelector('.sm').textContent='Bitte mindestens einen Teil auswählen.';return}d.hidden=true;checkDlg(p,sel,()=>makePdf(p,msg,sel))};
 }
 const tplBytes={};
 async function lib(){if(window.PDFLib)return window.PDFLib;throw new Error('PDF-Bibliothek nicht geladen – App einmal mit Internet neu öffnen');await new Promise((ok,no)=>{const s=document.createElement('script');s.src='pdf-lib.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});return window.PDFLib}
@@ -854,13 +909,35 @@ async function makePdf(p,msg,parts){
       await photoPages(a.map((x,k)=>({id:x.id,lab:'Foto '+(k+1),txt:x.cap||''})),s.title,[p.v.der,p.v.geb,p.v.adr,p.v.platz,fmtD(p.v.datum)].filter(Boolean).join(' · '))}
     const bytes=await out.save();
     const nm=('Messprotokoll_'+T.name+'_'+pname(p)+'_'+fmtD(p.v.datum||today())).replace(/[^\wÄÖÜäöüß.-]+/g,'_').slice(0,120)+'.pdf';
+    say('PDF erstellt – Vorschau wird geöffnet …');preview(bytes,nm,msg,say);
+  }catch(e){say('PDF konnte nicht erstellt werden: '+(e&&e.message||e),true)}
+}
+
+async function savePdf(bytes,nm,msg,say){
     const blob=new Blob([bytes],{type:'application/pdf'});
     if(dl){try{await dl.save({filename:nm,data:blob});say('PDF gespeichert: '+nm)}
       catch(e){const c=e&&e.code;say(c==='declined'?'Speichern abgebrochen.':c==='host_unavailable'?'Die App kann hier keine Dateien speichern. Öffne das Protokoll im Browser (Chrome), dann klappt der Download.':c==='rate_limited'?'Bitte kurz warten und erneut tippen.':'Speichern nicht möglich ('+(c||'Fehler')+').',c!=='declined')}}
     else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();a.remove();say('PDF gespeichert (Downloads): '+nm);
       try{const file=new File([blob],nm,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){const b=document.createElement('button');b.className='b p';b.style.cssText='width:100%;margin-top:10px';b.textContent='PDF teilen (Mail, Teams …)';
         b.onclick=()=>navigator.share({files:[file],title:nm}).catch(()=>{});msg.after(b)}}catch(e){}}
-  }catch(e){say('PDF konnte nicht erstellt werden: '+(e&&e.message||e),true)}
+}
+let PDFJS=null;
+async function pdfjs(){if(PDFJS)return PDFJS;const m=await import(new URL('pdfjs/pdf.min.js',location.href).href);m.GlobalWorkerOptions.workerPort=new Worker(new URL('pdfjs/pdf.worker.min.js',location.href).href,{type:'module'});PDFJS=m;return m}
+async function preview(bytes,nm,msg,say){
+  const ov=$('ov');let zoom=1,doc=null;
+  ov.innerHTML=`<div class="bar"><div class="t">Vorschau · ${esc(nm)}</div><button class="ib" id="pvZ">Zoom</button><button class="ib" id="pvX">Schließen</button></div><div class="pvw" id="pvw"><p class="sm" style="padding:16px">Vorschau wird geladen …</p></div><div class="pvn"><div><button class="b" id="pvC">Schließen</button><button class="b y" id="pvS">Speichern</button></div></div>`;
+  ov.hidden=false;ov.scrollTop=0;
+  const close=()=>{ov.hidden=true;ov.innerHTML='';try{doc&&doc.destroy()}catch(e){}};
+  $('pvX').onclick=$('pvC').onclick=()=>{close();say('PDF nicht gespeichert – „PDF“ erneut tippen, um es zu erstellen.')};
+  $('pvS').onclick=async()=>{close();await savePdf(bytes,nm,msg,say)};
+  const draw=async()=>{const w=$('pvw');if(!w)return;w.innerHTML='';const n=doc.numPages,W0=Math.min(w.clientWidth-24,900)*zoom,dpr=Math.min(2.5,window.devicePixelRatio||1);
+    for(let i=1;i<=n;i++){if(!$('pvw'))return;const pg=await doc.getPage(i),vp0=pg.getViewport({scale:1}),sc=W0/vp0.width,vp=pg.getViewport({scale:sc*dpr});
+      const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);c.style.width=Math.round(vp.width/dpr)+'px';c.style.height=Math.round(vp.height/dpr)+'px';
+      const fig=document.createElement('figure');fig.className='pvp';fig.appendChild(c);const cap=document.createElement('figcaption');cap.textContent=`Seite ${i} von ${n}`;fig.appendChild(cap);w.appendChild(fig);
+      await pg.render({canvas:c,canvasContext:c.getContext('2d'),viewport:vp}).promise}};
+  try{const L=await pdfjs();doc=await L.getDocument({data:bytes.slice(0)}).promise;await draw();
+    $('pvZ').onclick=async()=>{zoom=zoom===1?2:1;$('pvZ').textContent=zoom===1?'Zoom':'Einpassen';await draw()}}
+  catch(e){const w=$('pvw');if(w)w.innerHTML='<p class="msg" style="margin:16px">Vorschau hier nicht möglich – du kannst das PDF trotzdem speichern.</p>';const z=$('pvZ');if(z)z.hidden=true}
 }
 
 /* ---------- events & init ---------- */
@@ -874,7 +951,7 @@ $('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   else if(b.dataset.s)show(b.dataset.s);
   else if(b.dataset.c)newProt(null,P[b.dataset.c]);
   else if(b.dataset.pdf)pdfStart(P[b.dataset.pdf],$('hmsg'));
-  else if(b.dataset.d){const p=P[b.dataset.d];confirmDlg(`„${pname(p)}“ wirklich löschen?`,'Löschen',()=>{photoIds(p).forEach(imgDel);delete P[p.id];dirty.add(p.id);lsSave();flush();home()})}});
+  else if(b.dataset.d){const p=P[b.dataset.d];p.deleted=Date.now();dirty.add(p.id);lsSave();flush();home();const m=$('hmsg');m.hidden=false;m.className='msg';m.innerHTML=`„${esc(pname(p))}“ liegt im Papierkorb (30 Tage). <button class="lnk" id="undoB" style="min-height:36px">Rückgängig</button>`;$('undoB').onclick=()=>{delete p.deleted;p.updated=Date.now();dirty.add(p.id);lsSave();flush();home()}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 (async()=>{await lsLoad();gerLoad();await tplInfo();home();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
