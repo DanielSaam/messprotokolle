@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Messprotokolle</title>
+<script src="pdf-lib.min.js" defer></script>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3dff">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* VOICE: ruhig, sachlich, Werkzeug für draußen – große Ziele, eine Frage nach der anderen
+   IDEA: Prüfer-Klemmbrett mit Messgerät-Anzeige
+   PICTURE: die aktuelle Frage selbst, groß, mit dicken Antwortflächen
+   COLOUR and TYPE: weiß / Nacht, Tinte, elektrisches Blau als Stift, Signalgelb für Fortschritt; Archivo
+   LAYOUT: eine Spalte, oben Fortschritt, unten feste Weiter-Leiste im Daumenbereich */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef0f3);--mut:light-dark(#5b6470,#9aa3ae);--line:light-dark(#d9dde3,#2a3038);--card:light-dark(#f4f5f7,#171b22);--acc:light-dark(#1f3dff,#7d90ff);--accInk:light-dark(#fff,#0e1116);--sig:#ffd60a;--bad:light-dark(#c4261a,#ff7a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:640px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:8px;padding:10px 12px 8px}
+.bar .t{flex:1;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:44px;height:44px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px;font-size:15px;font-weight:600}
+.prog{height:6px;background:var(--card);margin:0 12px;border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--sig);transition:width .25s}
+main{flex:1;padding:22px 18px 120px}
+.cnt{font-size:13px;color:var(--mut);margin:0 0 6px}
+h1{font-size:clamp(26px,7vw,34px);line-height:1.1;font-weight:800;margin:0 0 8px;text-wrap:balance}
+.hint{color:var(--mut);margin:0 0 18px}
+.in{width:100%;font-size:20px;padding:14px 16px;border:2px solid var(--line);border-radius:14px;background:var(--bg);outline:none}
+.in:focus{border-color:var(--acc)}
+textarea.in{min-height:140px;resize:vertical;line-height:1.4}
+.opts{display:grid;gap:10px}.opts.row{grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
+.op{min-height:58px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:left;padding:12px 16px;font-size:18px;font-weight:600;display:flex;align-items:center;gap:12px}
+.row .op{justify-content:center;font-size:20px}
+.op .bx{width:24px;height:24px;border:2px solid var(--mut);border-radius:6px;flex:none;display:grid;place-items:center;font-size:16px;line-height:1}
+.op.on{border-color:var(--acc);background:var(--acc);color:var(--accInk)}.op.on .bx{border-color:var(--accInk)}
+.op.no.on{border-color:var(--bad);background:var(--bad)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.yn .op{justify-content:center;font-size:22px;min-height:72px}
+.lbl{font-size:14px;font-weight:600;margin:0 0 6px;display:block}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.nav div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.b{min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:18px;font-weight:600;padding:0 16px}
+.b.p{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.b.y{background:var(--sig);border-color:var(--sig);color:#111}
+.b:disabled{opacity:.4}
+.tb{display:grid;gap:8px}
+.tr{display:grid;grid-template-columns:34px 1fr 1.3fr 44px;gap:8px;align-items:center}
+.tr .k{font-size:13px;color:var(--mut);text-align:right}
+.tr .in{font-size:18px;padding:11px 12px}
+.x{height:44px;border:0;background:none;color:var(--mut);font-size:22px}
+.add{margin-top:10px;width:100%}
+.sm{font-size:14px;color:var(--mut)}
+.pad{width:100%;height:190px;border:2px dashed var(--line);border-radius:14px;background:#fff;touch-action:none;display:block}
+.home h1{margin-top:6px}
+.list{display:grid;gap:10px;margin-top:22px}
+.tools{display:grid;gap:10px;margin-top:22px}.srch{font-size:17px;padding:12px 14px}
+.srt{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}.srt span{flex:none}
+.srt select{flex:1;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:0 10px}
+.it{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--card)}
+.it h3{margin:0;font-size:18px;overflow-wrap:anywhere}
+.it p{margin:2px 0 10px;font-size:14px;color:var(--mut)}
+.it .acts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.it .acts .b{min-height:44px;font-size:15px;padding:0 8px;grid-column:span 2}.it .acts .b.p,.it .acts .b.p2{grid-column:span 3}
+.b.p2{border-color:var(--acc);color:var(--acc)}
+.meter{height:4px;background:var(--line);border-radius:2px;margin:8px 0 12px}.meter i{display:block;height:100%;background:var(--sig);border-radius:2px}
+.ov{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;padding:0 0 40px}
+.ov .in2{max-width:640px;margin:0 auto;padding:0 12px}
+.ov h4{margin:18px 6px 6px;font-size:13px;color:var(--mut);font-weight:600}
+.ol{display:flex;width:100%;gap:10px;align-items:center;text-align:left;min-height:48px;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 6px;font-size:16px}
+.ol .d{width:12px;height:12px;border-radius:50%;border:2px solid var(--mut);flex:none}.ol .d.f{background:var(--acc);border-color:var(--acc)}
+.ol span:last-child{flex:1}
+.ol.cur{font-weight:800}
+.msg{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--card);font-size:15px}
+.msg.err{color:var(--bad)}
+.shw .top{display:flex;gap:8px;align-items:center;margin:-8px 0 14px}
+.shw .top .b{min-height:44px;font-size:15px}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 6px}
+.kpi div{background:var(--card);border-radius:12px;padding:10px 12px}.kpi b{display:block;font-size:22px;line-height:1.1}.kpi span{font-size:12px;color:var(--mut)}
+.kpi .bad b{color:var(--bad)}
+.sec{margin-top:22px}.sec h2{font-size:15px;margin:0 0 4px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:4px 12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;font-size:15px;line-height:1.35}
+.rw:hover{background:var(--card)}
+.rw .l{color:var(--mut)}.rw .v{font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}.rw .v.e{color:var(--mut);font-weight:400}
+.rw .r{display:block;font-weight:400;color:var(--mut);margin-top:2px}
+.tag{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--acc);color:var(--accInk);font-size:13px;font-weight:700}.tag.no{background:var(--bad)}
+.rw.full{grid-template-columns:1fr}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.chips span{background:var(--card);border-radius:8px;padding:3px 8px;font-size:14px;font-weight:600;white-space:nowrap}.chips small{color:var(--mut);font-weight:400}
+.sigi{height:52px;background:#fff;border-radius:6px;border:1px solid var(--line)}
+@media(max-width:420px){.rw{grid-template-columns:1fr}}
+.chipsF{display:flex;gap:8px;flex-wrap:wrap}.cf{flex:none;min-height:40px;border:2px solid var(--line);background:var(--bg);border-radius:999px;padding:0 14px;font-size:15px;font-weight:600}.cf small{color:var(--mut);font-weight:400}.cf.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}.cf.on small{color:var(--bg)}
+.kt{display:inline-block;font-size:12px;font-weight:700;color:var(--acc);margin-bottom:2px}
+.op.kat{min-height:72px}.op:disabled{opacity:.45;cursor:not-allowed}.dlg>div{max-height:90vh;overflow:auto}
+.hub .top{display:flex;gap:8px;align-items:center;margin:-8px 0 14px}.hub .top .b{min-height:44px;font-size:15px}
+.parts{display:grid;gap:10px;margin-top:18px}
+.pc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:14px 14px}
+.pc:hover{border-color:var(--acc)}
+.pn{width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;flex:none}
+.pb{flex:1;display:grid;gap:2px}.pb b{font-size:18px}.pi{font-size:13px;font-weight:600;color:var(--acc)}
+.go{font-size:28px;color:var(--mut);flex:none}
+.ioh{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.ioh .b{min-height:46px;font-size:16px;flex:1}
+.iol{display:grid}
+.ior{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.iot{font-size:16px;line-height:1.3}
+.iob{display:flex;gap:6px}
+.ior.off .iot{text-decoration:line-through;color:var(--mut)}.ior.off .iot input{text-decoration:none}
+.tag.off{background:var(--line);color:var(--ink)}
+.pill{min-width:62px;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:15px}
+.pill.on{background:var(--acc);border-color:var(--acc);color:var(--accInk)}.pill.no.on{background:var(--bad);border-color:var(--bad)}
+.in.sm2{font-size:16px;padding:10px 12px}.sm2{font-size:13px;opacity:.8}
+.recs{display:grid;gap:8px}
+.rc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;text-align:left;width:100%;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px;font-size:16px}
+.rc b{grid-row:span 2;font-size:20px;min-width:28px}.rc .rt{font-weight:600;overflow-wrap:anywhere}.rc small{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.blt{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--mut)}
+.fg{font-size:14px;margin:22px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.fg+.lbl{margin-top:0}.lbl{margin-top:12px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.fi.w{grid-column:1/-1}.fi .lbl{margin-top:10px;font-size:13px}.fgrid .in{font-size:18px;padding:12px 12px}
+.rr{display:block;margin-top:4px}.rr small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.bk{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}.bk h3{margin:0 0 4px;font-size:16px}.bk .ioh{margin:12px 0 6px}
+.fl{display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;cursor:pointer;min-height:46px;font-size:16px;flex:1}.fl input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0;width:100%}
+.lnk{border:0;background:none;color:var(--acc);font-size:14px;padding:8px 0;min-height:44px;text-decoration:underline;text-align:left}
+.iml{margin:0;padding-left:20px;line-height:1.7}
+.tpr{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.tpr>span{min-width:0}
+.bk.warn{border:2px solid var(--sig);border-radius:16px;padding:14px;margin:18px 0}
+.upd{position:fixed;left:12px;right:12px;bottom:84px;z-index:20;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:600}.upd .b{min-height:44px}
+.dlg{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
+.dlg>div{background:var(--bg);border-radius:18px;padding:20px;max-width:380px;width:100%}
+.dlg p{margin:0 0 16px;font-size:17px}
+.dlg .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sync{font-size:12px;color:var(--mut);margin-top:26px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar" id="bar" hidden>
+    <button class="ib" id="homeBtn" aria-label="Zur Protokollliste">☰</button>
+    <div class="t" id="secT"></div>
+    <button class="ib" id="ovBtn">Übersicht</button>
+  </div>
+  <div class="prog" id="prog" hidden><i id="progI"></i></div>
+  <main id="view"></main>
+</div>
+<div class="nav" id="nav" hidden><div><button class="b" id="prevB">Zurück</button><button class="b p" id="nextB">Weiter</button></div></div>
+<div class="ov" id="ov" hidden></div>
+<div class="dlg" id="dlg" hidden></div>
+<script type="application/json" id="steps">{"blitz":[{"id":"der","sec":"Prüfungsnachweis","title":"Prüfungsnachweis der …","hint":"z. B. Anlage, Bahnhof oder Betreiber","type":"text","pdf":{"p":0,"x0":101,"x1":359,"y":130}},{"id":"art","sec":"Prüfungsnachweis","title":"Art der Prüfung","hint":"Mehrfachauswahl möglich","type":"check","opts":[{"v":"plan","l":"Planprüfung","p":0,"x":213,"y":162},{"v":"bau","l":"Baubegleitende Prüfungen","p":0,"x":213,"y":200},{"v":"abn","l":"Abnahmeprüfung","p":0,"x":213,"y":238}]},{"id":"plan_durch","sec":"Prüfungsnachweis","title":"Planprüfung durch","type":"text","cond":["art","plan"],"pdf":{"p":0,"x0":261,"x1":364,"y":171,"fs":8}},{"id":"abn_durch","sec":"Prüfungsnachweis","title":"Abnahmeprüfung durch","type":"text","cond":["art","abn"],"pdf":{"p":0,"x0":261,"x1":364,"y":247,"fs":8}},{"id":"wied","sec":"Prüfungsnachweis","title":"Wiederholende Prüfung","hint":"Mehrfachauswahl möglich","type":"check","opts":[{"v":"umf","l":"Umfassende Prüfung","p":0,"x":181,"y":301},{"v":"sicht","l":"Sichtprüfung","p":0,"x":276,"y":301},{"v":"ausser","l":"Außerplanmäßige Zusatzprüfung","p":0,"x":498,"y":301}]},{"id":"geb","sec":"1. Allgemeines","title":"1.1 Gebäude","type":"text","pdf":{"p":0,"x0":191,"x1":532,"y":376}},{"id":"adr","sec":"1. Allgemeines","title":"1.2 Straße, PLZ, Ort","type":"text","pdf":{"p":0,"x0":192,"x1":532,"y":401}},{"id":"platz","sec":"1. Allgemeines","title":"1.3 Technischer Platz","type":"text","pdf":{"p":0,"x0":192,"x1":532,"y":427}},{"id":"nutz","sec":"2. Bauliche Anlage","title":"2.1 Nutzung","type":"text","pdf":{"p":0,"x0":192,"x1":532,"y":490}},{"id":"bauart","sec":"2. Bauliche Anlage","title":"2.2 Bauart","type":"text","pdf":{"p":0,"x0":192,"x1":532,"y":515}},{"id":"dach","sec":"2. Bauliche Anlage","title":"2.3 Art der Dacheindeckung","type":"text","pdf":{"p":0,"x0":221,"x1":533,"y":541}},{"id":"werk","sec":"3. Blitzschutzsystem","title":"3.1 Werkstoff und Querschnitt der Leitungen","hint":"z. B. Al 8 mm, St/tZn 10 mm","type":"text","pdf":{"p":0,"x0":292,"x1":534,"y":617}},{"id":"anzahl","sec":"3. Blitzschutzsystem","title":"3.2 Anzahl der Ableitungen","type":"num","int":true,"pdf":{"p":0,"x0":208,"x1":534,"y":642}},{"id":"erd","sec":"3. Blitzschutzsystem","title":"3.3 Art der Erdungsanlage","hint":"Mehrfachauswahl möglich","type":"check","opts":[{"v":"ring","l":"Ringerder","p":0,"x":157,"y":683},{"v":"tief","l":"Tiefenerder","p":0,"x":270,"y":683},{"v":"fund","l":"Fundamenterder","p":0,"x":412,"y":683},{"v":"and","l":"Andere","p":0,"x":504,"y":683}]},{"id":"erd_and","sec":"3. Blitzschutzsystem","title":"Andere Erdungsanlage – welche?","type":"text","cond":["erd","and"],"pdf":{"p":0,"x0":92,"x1":514,"y":717}},{"id":"doku_vom","sec":"4. Grundlagen","title":"4.1 Dokumentation / Prüfbericht vom","type":"date","pdf":{"p":1,"x0":404,"x1":491,"y":108}},{"id":"doku","sec":"4. Grundlagen","title":"4.1 Dokumentation","type":"radio","opts":[{"v":"ja","l":"lag vor","p":1,"x":136,"y":124},{"v":"nein","l":"lag nicht vor","p":1,"x":277,"y":124}]},{"id":"norm","sec":"4. Grundlagen","title":"4.2 Normen zum Zeitpunkt der Errichtung","hint":"Mehrfachauswahl möglich","type":"check","opts":[{"v":"a","l":"DIN EN 62305 1-4 (10.2006)","p":1,"x":320,"y":268},{"v":"b","l":"DIN VDE V 0185 1-4 (11.2002)","p":1,"x":320,"y":310},{"v":"c","l":"VDE V 0185-100, 103, 110 / 96 und 97","p":1,"x":320,"y":351},{"v":"d","l":"DIN VDE 0185-1 bzw. 2 / 11.82","p":1,"x":320,"y":392},{"v":"e","l":"R 1902 und R 1973/1 der ehem. DR","p":1,"x":320,"y":434}]},{"id":"klasse","sec":"4. Grundlagen","title":"4.3 Schutzklasse","type":"radio","row":true,"opts":[{"v":"I","l":"I","p":1,"x":230,"y":488},{"v":"II","l":"II","p":1,"x":320,"y":488},{"v":"III","l":"III","p":1,"x":413,"y":488},{"v":"IV","l":"IV","p":1,"x":496,"y":488}]},{"id":"umfang","sec":"5. Umfang","title":"5. Umfang der Prüfung","hint":"Mehrfachauswahl möglich","type":"check","opts":[{"v":"aus","l":"5.1 Äußerer Blitzschutz","p":1,"x":228,"y":551},{"v":"inn","l":"5.2 Innerer Blitzschutz","p":1,"x":228,"y":576},{"v":"emv","l":"5.3 EMV","p":1,"x":228,"y":601}]},{"id":"s_plan","sec":"6. Sichtprüfung","title":"Pläne der Dokumentation entsprechen dem Anlagenstand","type":"yn","pdf":{"p":2,"y":149,"rem":[[376,528,159],[71,526,184],[70,527,209]]}},{"id":"s_a1","sec":"6.1 Äußerer Blitzschutz","title":"a) Befestigung aller Leitungen und Bauteile","type":"yn","pdf":{"p":2,"y":288,"rem":[[375,528,298]]}},{"id":"s_a2","sec":"6.1 Äußerer Blitzschutz","title":"b) Zustand der Fangeinrichtungen","type":"yn","pdf":{"p":2,"y":313,"rem":[[375,528,324]]}},{"id":"s_a3","sec":"6.1 Äußerer Blitzschutz","title":"c) Zustand der Ableitungen","type":"yn","pdf":{"p":2,"y":339,"rem":[[375,528,349]]}},{"id":"s_e1","sec":"6.1 Erdungsanlage","title":"a) Alle Erdanschlüsse","type":"yn","pdf":{"p":2,"y":389,"rem":[[375,528,398]]}},{"id":"s_e2","sec":"6.1 Erdungsanlage","title":"b) Freigrabung erfolgte","type":"yn","pdf":{"p":2,"y":414,"rem":[[375,528,425]]}},{"id":"s_e3","sec":"6.1 Erdungsanlage","title":"c) Durch Korrosion geschwächte Bauteile","type":"yn","pdf":{"p":2,"y":439,"rem":[[375,528,449]]}},{"id":"s_e4","sec":"6.1 Erdungsanlage","title":"d) Trennungsabstände eingehalten","type":"yn","pdf":{"p":2,"y":465,"rem":[[375,528,474]]}},{"id":"s_i1","sec":"6.2 Innerer Blitzschutz","title":"a) Blitzstrom- oder Überspannungsableiter","type":"yn","pdf":{"p":2,"y":571,"rem":[[375,528,581]]}},{"id":"s_i2","sec":"6.2 Innerer Blitzschutz","title":"b) Ableiter-Vorsicherung","type":"yn","pdf":{"p":2,"y":596,"rem":[[375,528,606]]}},{"id":"s_i3","sec":"6.2 Innerer Blitzschutz","title":"c) Blitzschutz-Potentialausgleich","type":"yn","pdf":{"p":2,"y":622,"rem":[[375,528,632]]}},{"id":"s_i4","sec":"6.2 Innerer Blitzschutz","title":"d) Sicherheitsabstand zu Installationen","type":"yn","pdf":{"p":2,"y":647,"rem":[[375,528,658]]}},{"id":"s_i5","sec":"6.2 Innerer Blitzschutz","title":"e) Änderungen der Gebäudetechnik, die zusätzliche Schutzmaßnahmen erfordern","type":"yn","pdf":{"p":2,"y":672,"rem":[[375,528,682]]}},{"id":"m_d1","sec":"7.1 Durchgängigkeit","title":"a) Fangeinrichtungen in Ordnung","type":"yn","pdf":{"p":3,"y":162,"rem":[[375,528,171]]}},{"id":"m_d2","sec":"7.1 Durchgängigkeit","title":"b) Ableitungen in Ordnung","type":"yn","pdf":{"p":3,"y":187,"rem":[[375,528,196]]}},{"id":"m_d3","sec":"7.1 Durchgängigkeit","title":"c) Erdleitungen in Ordnung","type":"yn","pdf":{"p":3,"y":212,"rem":[[375,528,222]]}},{"id":"m_d4","sec":"7.1 Durchgängigkeit","title":"d) Potentialausgleichsleitungen in Ordnung","hint":"Richtwert \u003c 1 Ohm","type":"yn","pdf":{"p":3,"y":238,"rem":[[375,528,247]]}},{"id":"t_ra","sec":"7.1 Messungen","title":"Erdausbreitungswiderstand Einzelerder (Trennstellen geöffnet)","hint":"Pro Trennstelle Nr. und RA in Ohm","type":"table","unit":"RA","pdf":{"p":3,"rows":[[325,350,351,375],[376,401,401,426],[426,451,452,476]]}},{"id":"ra_ges","sec":"7.2 Messungen","title":"7.2 Erdausbreitungswiderstand bei geschlossenen Trennstellen","hint":"in Ohm","type":"num","pdf":{"p":3,"x0":389,"x1":484,"y":515,"align":"c"}},{"id":"t_r","sec":"7.2 Messungen","title":"Übergangswiderstände an allen Trennstellen","hint":"Pro Trennstelle Nr. und R in Ohm","type":"table","unit":"R","pdf":{"p":3,"rows":[[568,593,593,618],[618,643,644,668],[669,694,694,719]]},"copyN":"t_ra"},{"id":"witt","sec":"8. Prüfbericht","title":"Witterungsverhältnisse","hint":"z. B. trocken, 12 °C, bewölkt","type":"text","pdf":{"p":4,"x0":200,"x1":536,"y":108}},{"id":"boden","sec":"8. Prüfbericht","title":"Bodenzustand","hint":"z. B. trocken, feucht, gefroren","type":"text","pdf":{"p":4,"x0":154,"x1":536,"y":134}},{"id":"ohne","sec":"8. Prüfbericht","title":"8.1 Blitzschutzsystem ohne Mängel","type":"radio","row":true,"opts":[{"v":"ja","l":"Ja","p":4,"x":313,"y":162},{"v":"nein","l":"Nein","p":4,"x":417,"y":162}]},{"id":"maengel","sec":"8. Prüfbericht","title":"8.2 Mängel, die die Wirksamkeit nicht beeinträchtigen","type":"lines","pdf":{"p":4,"lines":[[92,538,248],[92,538,280],[92,538,312]]}},{"id":"massn","sec":"8. Prüfbericht","title":"8.3 Erforderliche Maßnahmen (äußerer und innerer Blitzschutz)","type":"lines","pdf":{"p":4,"lines":[[92,538,376],[92,538,408],[92,538,440]]}},{"id":"n_sicht","sec":"8. Prüfbericht","title":"Nächste Sichtprüfung","hint":"z. B. 11/2027","type":"text","pdf":{"p":4,"x0":215,"x1":364,"y":472}},{"id":"n_umf","sec":"8. Prüfbericht","title":"Nächste umfassende Prüfung","hint":"z. B. 11/2030","type":"text","pdf":{"p":4,"x0":257,"x1":406,"y":520}},{"id":"ort","sec":"Abschluss","title":"Ort","type":"text","remember":true,"pdf":{"p":4,"x0":113,"x1":316,"y":568}},{"id":"datum","sec":"Abschluss","title":"Datum","type":"date","today":true,"pdf":{"p":4,"x0":365,"x1":530,"y":568}},{"id":"auftr","sec":"Abschluss","title":"Auftragnehmer","hint":"Firma – wird für neue Protokolle gemerkt","type":"text","remember":true,"pdf":{"p":4,"x0":92,"x1":316,"y":616}},{"id":"sig1","sec":"Abschluss","title":"Unterschrift Auftragnehmer","type":"sig","pdf":{"p":4,"x0":388,"x1":530,"y":616}},{"id":"fach","sec":"Abschluss","title":"Name der Blitzschutzfachkraft","hint":"wird für neue Protokolle gemerkt","type":"text","remember":true,"pdf":{"p":4,"x0":92,"x1":316,"y":680}},{"id":"sig2","sec":"Abschluss","title":"Unterschrift Blitzschutzfachkraft","type":"sig","pdf":{"p":4,"x0":388,"x1":530,"y":680}}],"nsp":{"parts":[{"id":"ort","name":"Örtlichkeit & Auftrag","desc":"Auftraggeber, Anlage, Netz, Prüfer – erscheint auf allen Blättern"},{"id":"nachweis","name":"Prüfungsnachweis","desc":"Prüfungsart, Besichtigen, Erproben, Ergebnis","pages":[0,1]},{"id":"mess","name":"Messprotokoll","desc":"Messgeräte, Erdung und Stromkreise","pages":[2]},{"id":"maengel","name":"Mängelliste","desc":"Mängel mit Beschreibung und Behebungsfrist","pages":[3]}],"pages":[{"src":0,"part":"nachweis"},{"src":1,"part":"nachweis"},{"src":2,"part":"mess","rec":"kreise"},{"src":3,"part":"maengel","rec":"maengel"}],"boxes":true,"steps":[{"id":"ag","part":"ort","sec":"Auftrag","title":"Auftraggeber","hint":"Name und Anschrift – mehrere Zeilen möglich","type":"area","remember":true,"pdf":[{"p":0,"r":[139.0,678.2,306.1,746.3],"bl":731.8},{"p":2,"r":[100.6,505.0,218.3,553.1],"fs":7,"bl":538.8},{"p":3,"r":[132.9,690.0,300.5,746.8],"bl":734.8}]},{"id":"an","part":"ort","sec":"Auftrag","title":"Auftragnehmer","hint":"Firma und Anschrift – wird für neue Protokolle gemerkt","type":"area","remember":true,"pdf":[{"p":0,"r":[400.8,657.2,549.4,746.8],"bl":731.8},{"p":2,"r":[318.0,505.0,415.0,553.6],"fs":7,"bl":538.8},{"p":3,"r":[394.2,680.2,552.1,746.8],"bl":734.8}]},{"id":"anr","part":"ort","sec":"Auftrag","title":"Auftragsnummer","type":"text","pdf":[{"p":0,"r":[134.5,657.6,306.1,677.5],"bl":667.7},{"p":2,"r":[97.6,492.4,266.5,505.3],"bl":495.9},{"p":3,"r":[128.0,676.0,300.5,699.2],"bl":681.8}]},{"id":"ort","part":"ort","sec":"Örtlichkeit","title":"Ort","type":"text","pdf":[{"p":0,"r":[99.4,636.6,306.3,655.7],"bl":643.6},{"p":2,"r":[481.7,535.7,575.8,549.2],"bl":538.8},{"p":3,"r":[90.7,660.1,300.5,679.2],"bl":666.6}]},{"id":"geb","part":"ort","sec":"Örtlichkeit","title":"Anlage","hint":"z. B. Stellwerk, Bahnsteig, Gebäude","type":"text","pdf":[{"p":0,"r":[99.2,616.5,306.1,635.5],"bl":623.0},{"p":2,"r":[481.7,519.0,575.8,532.6],"bl":521.4},{"p":3,"r":[90.7,638.9,300.5,658.0],"bl":646.0}]},{"id":"platz","part":"ort","sec":"Örtlichkeit","title":"Techn. Anlagenkennzeichen / Anlagen-Nr.","type":"text","pdf":[{"p":0,"r":[366.0,616.4,549.9,634.0],"bl":623.0},{"p":2,"r":[481.7,493.6,575.8,507.1],"bl":495.9},{"p":3,"r":[359.8,640.0,551.8,657.6],"bl":646.0}]},{"id":"vnb","part":"ort","sec":"Netz","title":"VNB (Verteilnetzbetreiber)","type":"text","pdf":[{"p":0,"r":[99.2,595.3,306.1,615.1],"bl":602.4}]},{"id":"uN","part":"ort","sec":"Netz","title":"Netzspannung","hint":"z. B. 400/230 V","type":"text","list":["400/230 V","230 V","690 V"],"pdf":[{"p":0,"r":[376.0,596.6,549.9,614.2],"bl":602.4}]},{"id":"netz","part":"ort","sec":"Netz","title":"Netz","type":"radio","opts":[{"v":"TN-C-System","l":"TN-C-System"},{"v":"TN-S-System","l":"TN-S-System"},{"v":"TN-C-S-System","l":"TN-C-S-System"},{"v":"TT-System","l":"TT-System"},{"v":"IT-System","l":"IT-System"}],"pdf":[{"p":0,"r":[99.6,577.0,420.0,593.5],"val":true,"bl":581.8}]},{"id":"pruefer","part":"ort","sec":"Prüfer","title":"Name des Prüfers (Elektrofachkraft)","hint":"wird für neue Protokolle gemerkt","type":"text","remember":true,"pdf":[{"p":1,"r":[42.5,138.8,237.6,161.5]},{"p":2,"r":[247.1,115.7,435.8,128.5]},{"p":3,"r":[390.0,191.8,555.6,206.5]}]},{"id":"port","part":"ort","sec":"Prüfer","title":"Ort (für Unterschrift)","type":"text","remember":true,"pdf":[{"p":1,"r":[42.5,72.5,113.4,95.2]},{"p":2,"r":[14.8,76.6,85.0,90.7]},{"p":3,"r":[290.5,170.1,385.5,185.5]}]},{"id":"datum","part":"ort","sec":"Prüfer","title":"Datum der Prüfung","type":"date","today":true,"pdf":[{"p":1,"r":[114.8,73.0,175.7,95.6]},{"p":2,"r":[88.2,77.1,136.1,90.6]},{"p":3,"r":[386.5,170.1,447.9,185.1]}]},{"id":"sig1","part":"ort","sec":"Prüfer","title":"Unterschrift Prüfer","type":"sig","pdf":[{"p":1,"r":[177.4,73.1,306.1,95.7]},{"p":2,"r":[141.6,77.1,262.2,90.6]},{"p":3,"r":[449.7,170.1,555.6,185.5]}]},{"id":"art","part":"nachweis","sec":"Prüfung","title":"Art der Prüfung","hint":"Mehrfachauswahl möglich","type":"check","opts":[{"v":"erst","l":"Erstprüfung nach DIN VDE 0100-600","p":0,"r":[115.2,561.8,126.5,573.0999999999999]},{"v":"wk","l":"Wiederkehrende Prüfung n. DIN VDE 0105-100","p":0,"r":[115.2,549.9,126.5,561.1999999999999]},{"v":"bes","l":"Besondere Prüfgrundlage 954.0107","p":0,"r":[312.7,561.2,324.0,572.5]},{"v":"bsv","l":"Wiederkehrende Prüfung nach BetrSichV","p":0,"r":[312.7,549.2,324.0,560.5]}]},{"id":"abschn","part":"nachweis","sec":"Prüfung","title":"954.0107 – Abschnitt","type":"text","cond":["art","bes"],"pdf":[{"p":0,"r":[502.0,563.0,551.0,573.0],"fs":8}]},{"id":"ba","part":"nachweis","sec":"Besichtigen","title":"a) Allgemein","hint":"i.O. oder n.i.O. antippen. Was nicht vorhanden ist, leer lassen – es wird im PDF durchgestrichen.","type":"ioGroup","p":0,"items":[{"id":"1","l":"Richtige Auswahl der Betriebsmittel","ja":[62.8,485.8,74.1,497.1],"nein":[78.8,485.8,90.1,497.1],"s":[[92.8,490.8,198.2]]},{"id":"2","l":"Brandschottung","ja":[62.8,473.8,74.1,485.1],"nein":[78.8,473.8,90.1,485.1],"s":[[92.8,478.6,140.8]]},{"id":"3","l":"Zugänglichkeit","ja":[231.8,510.8,243.10000000000002,522.1],"nein":[247.8,510.8,259.1,522.1],"s":[[263.6,517.4,308.0]]},{"id":"4","l":"Schäden o. Mängel an Betriebsmitteln","ja":[231.8,498.8,243.10000000000002,510.1],"nein":[247.8,498.8,259.1,510.1],"s":[[263.6,505.3,376.5]]},{"id":"5","l":"Richtige Auswahl und Einstellungen der Überstromschutzeinrichtungen","ja":[231.8,486.8,243.10000000000002,498.1],"nein":[247.8,486.8,259.1,498.1],"s":[[263.6,493.0,381.2],[263.7,483.9,354.7]]},{"id":"6","l":"Kabel, Leitungen, Stromschienen","ja":[231.8,467.8,243.10000000000002,479.1],"nein":[247.8,467.8,259.1,479.1],"s":[[263.6,471.7,362.2]]},{"id":"7","l":"Schilder, Aushänge","ja":[395.8,511.3,407.1,522.6],"nein":[411.8,511.3,423.1,522.6],"s":[[426.4,517.4,485.4]]},{"id":"8","l":"Schutz gegen direktes Berühren","ja":[395.8,499.3,407.1,510.6],"nein":[411.8,499.3,423.1,510.6],"s":[[426.4,505.3,522.2]]},{"id":"9","l":"Kennzeichnung der Stromkreise und Betriebsmittel","ja":[395.8,487.3,407.1,498.6],"nein":[411.8,487.3,423.1,498.6],"s":[[426.4,493.0,534.6],[426.4,483.9,468.3]]},{"id":"x1","l":"Sonstiges","ja":[62.8,461.8,74.1,473.1],"nein":[78.8,461.8,90.1,473.1],"r":[93.2,460.5,220.7,474.7]},{"id":"x2","l":"Sonstiges","ja":[395.8,468.3,407.1,479.6],"nein":[411.8,468.3,423.1,479.6],"r":[427.5,467.2,547.9,481.3]}]},{"id":"bb","part":"nachweis","sec":"Besichtigen","title":"b) Hauptpotentialausgleich","hint":"i.O. oder n.i.O. antippen. Was nicht vorhanden ist, leer lassen – es wird im PDF durchgestrichen.","type":"ioGroup","p":0,"items":[{"id":"1","l":"Querschnitt Potentialausgleichsleiter","ja":[62.8,412.1,74.1,423.40000000000003],"nein":[78.8,412.1,90.1,423.40000000000003],"s":[[92.8,417.9,201.1]]},{"id":"2","l":"Hauptpotentialausgleich vorhanden","ja":[62.8,400.1,74.1,411.40000000000003],"nein":[78.8,400.1,90.1,411.40000000000003],"s":[[92.8,405.8,197.7]]},{"id":"3","l":"Fundamenterder, Blitzschutzerder","ja":[62.8,388.1,74.1,399.40000000000003],"nein":[78.8,388.1,90.1,399.40000000000003],"s":[[92.8,393.5,193.7]]},{"id":"4","l":"Fm- und Sig-Anschlüsse","ja":[62.9,375.1,74.2,386.40000000000003],"nein":[78.9,375.1,90.2,386.40000000000003],"s":[[92.8,381.4,166.3]]},{"id":"5","l":"Hauptschutzleiter","ja":[231.8,413.6,243.10000000000002,424.90000000000003],"nein":[247.8,413.6,259.1,424.90000000000003],"s":[[262.6,419.1,315.4]]},{"id":"6","l":"Rohrsysteme","ja":[231.8,401.6,243.10000000000002,412.90000000000003],"nein":[247.8,401.6,259.1,412.90000000000003],"s":[[262.6,407.0,303.3]]},{"id":"7","l":"Überspannungsableiter","ja":[231.8,389.6,243.10000000000002,400.90000000000003],"nein":[247.8,389.6,259.1,400.90000000000003],"s":[[262.6,394.7,332.5]]},{"id":"8","l":"Bahnerde","ja":[395.5,413.3,406.8,424.6],"nein":[411.5,413.3,422.8,424.6],"s":[[426.4,419.1,456.9]]},{"id":"9","l":"Gebäudekonstruktion","ja":[395.5,401.3,406.8,412.6],"nein":[411.5,401.3,422.8,412.6],"s":[[426.4,407.0,490.9]]},{"id":"10","l":"Lüftung","ja":[395.5,389.3,406.8,400.6],"nein":[411.5,389.3,422.8,400.6],"s":[[426.4,394.7,450.3]]},{"id":"x1","l":"Sonstiges","ja":[231.9,376.6,243.20000000000002,387.90000000000003],"nein":[247.9,376.6,259.2,387.90000000000003],"r":[263.3,376.1,383.7,390.3]},{"id":"x2","l":"Sonstiges","ja":[395.6,376.3,406.90000000000003,387.6],"nein":[411.6,376.3,422.90000000000003,387.6],"r":[427.0,375.8,547.4,390.0]}]},{"id":"bc","part":"nachweis","sec":"Besichtigen","title":"c) TN-, TT- und IT-System","hint":"i.O. oder n.i.O. antippen. Was nicht vorhanden ist, leer lassen – es wird im PDF durchgestrichen.","type":"ioGroup","p":0,"items":[{"id":"1","l":"Querschnitt PE-, Erdungsleiter","ja":[62.8,331.0,74.1,342.3],"nein":[78.8,331.0,90.1,342.3],"s":[[92.8,335.8,183.5]]},{"id":"2","l":"Keine Vertauschung PE/PEN-Leiter","ja":[62.8,319.0,74.1,330.3],"nein":[78.8,319.0,90.1,330.3],"s":[[92.8,323.7,203.6]]},{"id":"3","l":"PE/PEN nicht für sich allein schaltbar","ja":[62.8,307.0,74.1,318.3],"nein":[78.8,307.0,90.1,318.3],"s":[[92.8,311.4,203.2]]},{"id":"4","l":"Zusätzlicher Potentialausgleich","ja":[62.9,294.0,74.2,305.3],"nein":[78.9,294.0,90.2,305.3],"s":[[92.8,299.3,185.4],[122.0,282.6,182.5]]},{"id":"5","l":"Verlegung PE-, Erdungs- u. PA-Leiter","ja":[231.5,332.2,242.8,343.5],"nein":[247.5,332.2,258.8,343.5],"s":[[263.6,338.0,375.1]]},{"id":"6","l":"Kennzeichnung PE und N","ja":[231.5,320.2,242.8,331.5],"nein":[247.5,320.2,258.8,331.5],"s":[[263.6,325.8,340.8]]},{"id":"7","l":"Richtige Auswahl der Schutzeinrichtung","ja":[231.5,308.2,242.8,319.5],"nein":[247.5,308.2,258.8,319.5],"s":[[263.6,313.6,381.2]]},{"id":"8","l":"Keine Vertauschung PE und N","ja":[395.5,332.2,406.8,343.5],"nein":[411.5,332.2,422.8,343.5],"s":[[426.4,337.0,517.4]]},{"id":"9","l":"Keine Überstromschutzeinrichtung in PE oder PEN","ja":[395.5,319.2,406.8,330.5],"nein":[411.5,319.2,422.8,330.5],"s":[[426.4,324.8,528.8],[428.2,315.6,476.2]]},{"id":"10","l":"IT-System: Kein aktiver Leiter direkt geerdet","ja":[231.8,278.1,243.10000000000002,289.40000000000003],"nein":[247.8,278.1,259.1,289.40000000000003],"s":[[263.6,284.0,360.2]]},{"id":"11","l":"IT-System: Körper mit PE-Leiter verbunden","ja":[395.8,278.1,407.1,289.40000000000003],"nein":[411.8,278.1,423.1,289.40000000000003],"s":[[426.4,284.0,520.8]]},{"id":"x1","l":"Sonstiges","ja":[231.7,295.6,243.0,306.90000000000003],"nein":[247.7,295.6,259.0,306.90000000000003],"r":[263.0,294.8,383.4,309.0]},{"id":"x2","l":"Sonstiges","ja":[395.6,295.2,406.90000000000003,306.5],"nein":[411.6,295.2,422.90000000000003,306.5],"r":[427.0,294.8,547.4,309.0]}]},{"id":"bd","part":"nachweis","sec":"Besichtigen","title":"d) Schutzkleinspannung / Funktionskleinspannung","hint":"i.O. oder n.i.O. antippen. Was nicht vorhanden ist, leer lassen – es wird im PDF durchgestrichen.","type":"ioGroup","p":0,"items":[{"id":"1","l":"Stromquelle nach DIN VDE 0100-410","ja":[62.8,236.1,74.1,247.4],"nein":[78.8,236.1,90.1,247.4],"s":[[91.8,242.6,202.8]]},{"id":"2","l":"Schutzisolierung bei ortsveränderl. Trafo","ja":[232.4,236.1,243.70000000000002,247.4],"nein":[247.8,236.1,259.1,247.4],"s":[[261.6,242.6,381.4]]},{"id":"3","l":"Verwechslungsfreie Steckvorrichtung","ja":[395.8,236.1,407.1,247.4],"nein":[411.8,236.1,423.1,247.4],"s":[[426.4,242.6,536.4]]},{"id":"4","l":"Schutzkleinspannung: Keine Verbindung aktiver Teile mit Erde oder PE bzw. aktiven Teilen anderer Stromkreise","ja":[232.4,223.1,243.70000000000002,234.4],"nein":[247.8,223.1,259.1,234.4],"s":[[261.6,230.4,379.2],[261.6,221.3,369.5],[261.6,212.0,298.7]]},{"id":"5","l":"Schutzkleinspannung: Keine absichtliche Verbindung der Körper mit Erde, PE oder Körper anderer Stromkreise","ja":[395.8,223.1,407.1,234.4],"nein":[411.8,223.1,423.1,234.4],"s":[[426.4,230.4,549.6],[426.4,221.3,526.3],[426.4,212.0,463.5]]}]},{"id":"be","part":"nachweis","sec":"Besichtigen","title":"e) Schutzisolierung (Schutzklasse II)","hint":"i.O. oder n.i.O. antippen. Was nicht vorhanden ist, leer lassen – es wird im PDF durchgestrichen.","type":"ioGroup","p":0,"items":[{"id":"1","l":"Keine Schäden an der Isolierstoffumhüllung","ja":[63.3,167.4,74.6,178.70000000000002],"nein":[79.3,167.4,90.6,178.70000000000002],"s":[[92.8,172.1,221.7]]},{"id":"2","l":"Leitfähige berührbare Teile nicht an PE-Leiter angeschlossen","ja":[232.3,167.4,243.60000000000002,178.70000000000002],"nein":[247.9,167.4,259.2,178.70000000000002],"s":[[262.6,174.3,380.5],[262.6,165.1,326.7]]}]},{"id":"bf","part":"nachweis","sec":"Besichtigen","title":"f) Schutztrennung","hint":"i.O. oder n.i.O. antippen. Was nicht vorhanden ist, leer lassen – es wird im PDF durchgestrichen.","type":"ioGroup","p":0,"items":[{"id":"1","l":"Stromquelle nach DIN VDE 0100-410","ja":[63.7,113.0,75.0,124.3],"nein":[79.3,113.0,90.6,124.3],"s":[[93.3,119.2,205.7]]},{"id":"2","l":"Flexible Leitungen mindestens H07RN-F / A07RN-F","ja":[63.5,100.0,74.8,111.3],"nein":[79.5,100.0,90.8,111.3],"s":[[93.3,107.1,149.6],[93.3,97.9,190.4]]},{"id":"3","l":"Keine Verbindung des Sekundärstromkreises mit Erde oder anderer Stromkreise","ja":[232.3,113.0,243.60000000000002,124.3],"nein":[248.3,113.0,259.6,124.3],"s":[[261.6,120.2,376.8],[261.6,111.1,386.9]]},{"id":"4","l":"Anschluss nur eines Verbrauchsmittels, wenn Schutztrennung gefordert","ja":[232.5,93.0,243.8,104.3],"nein":[248.5,93.0,259.8,104.3],"s":[[261.6,98.8,376.7],[261.6,89.7,355.3]]},{"id":"5","l":"Sichere Trennung des Sekundärstromkreises","ja":[396.3,113.0,407.6,124.3],"nein":[412.3,113.0,423.6,124.3],"s":[[426.4,120.2,493.0],[426.4,111.1,493.7]]},{"id":"6","l":"Ungeerdeter, isolierter PA-Leiter bei mehreren Verbrauchsmitteln","ja":[396.5,93.0,407.8,104.3],"nein":[412.5,93.0,423.8,104.3],"s":[[426.4,98.8,533.2],[426.4,89.7,511.3]]}]},{"id":"er","part":"nachweis","sec":"Erproben","title":"Erproben","hint":"i.O. oder n.i.O. antippen. Was nicht vorhanden ist, leer lassen – es wird im PDF durchgestrichen.","type":"ioGroup","p":1,"items":[{"id":"1","l":"Funktionsprüfung der Anlage","ja":[49.5,721.3,60.8,732.5999999999999],"nein":[65.5,721.3,76.8,732.5999999999999],"s":[[80.7,727.5,185.6]]},{"id":"2","l":"Fehlerstromschutzeinrichtung","ja":[49.5,709.3,60.8,720.5999999999999],"nein":[65.5,709.3,76.8,720.5999999999999],"s":[[80.7,715.3,187.7]]},{"id":"3","l":"Isolationsüberwachung","ja":[49.5,697.3,60.8,708.5999999999999],"nein":[65.5,697.3,76.8,708.5999999999999],"s":[[80.7,703.0,164.6]]},{"id":"4","l":"Rechtsdrehfeld Netzanschluss","ja":[219.5,721.5,230.8,732.8],"nein":[235.5,721.5,246.8,732.8],"s":[[250.6,727.5,360.5]]},{"id":"5","l":"Rechtsdrehfeld Steckdosen","ja":[219.5,709.5,230.8,720.8],"nein":[235.5,709.5,246.8,720.8],"s":[[250.6,715.3,350.4]]},{"id":"6","l":"Funktion der Schutz- und Sicherheitseinrichtungen","ja":[379.5,721.9,390.8,733.1999999999999],"nein":[395.5,721.9,406.8,733.1999999999999],"s":[[412.4,727.5,503.9],[411.7,718.2,501.5]]},{"id":"7","l":"Funktion aller Überwachungseinrichtungen (Melder, Leuchten)","ja":[379.5,700.5,390.8,711.8],"nein":[395.5,700.5,406.8,711.8],"s":[[412.4,706.1,520.8],[411.1,696.9,530.6]]},{"id":"x1","l":"Sonstiges","ja":[49.6,684.3,60.900000000000006,695.5999999999999],"nein":[65.5,684.3,76.8,695.5999999999999],"r":[81.0,683.9,201.4,698.1]},{"id":"x2","l":"Sonstiges","ja":[219.6,696.5,230.9,707.8],"nein":[235.5,696.5,246.8,707.8],"r":[251.0,696.0,371.4,710.2]},{"id":"x3","l":"Sonstiges","ja":[379.6,678.5,390.90000000000003,689.8],"nein":[395.5,678.5,406.8,689.8],"r":[411.0,677.0,531.4,691.2]}]},{"id":"mbl","part":"nachweis","sec":"Messen","title":"Messprotokoll besteht aus Blatt 1 bis …","hint":"Leer lassen = wird automatisch aus der Anzahl der Stromkreise berechnet","type":"num","int":true,"pdf":[{"p":1,"r":[214.2,619.4,236.9,636.4],"al":"c"}]},{"id":"erg","part":"nachweis","sec":"Ergebnis","title":"Prüfergebnis","hint":"Bei „nicht mängelfrei“ die Mängelliste ausfüllen","type":"radio","opts":[{"v":"ok","l":"mängelfrei","p":1,"r":[49.0,592.3,60.3,603.5999999999999]},{"v":"nok","l":"nicht mängelfrei (siehe Mängelliste)","p":1,"r":[217.4,592.1,228.70000000000002,603.4]}]},{"id":"bem","part":"nachweis","sec":"Ergebnis","title":"Bemerkungen","type":"lines","pdf":{"p":1,"rl":[[42.6,511.6,538.8,534.1],[42.6,488.45000000000005,538.8,510.95000000000005],[42.6,465.3,538.8,487.8],[42.6,442.15000000000003,538.8,464.65000000000003],[42.6,419.0,538.8,441.5],[42.6,395.85,538.8,418.35],[42.6,372.70000000000005,538.8,395.20000000000005],[42.6,349.55000000000007,538.8,372.05000000000007],[42.6,326.40000000000003,538.8,348.90000000000003]]}},{"id":"ergE","part":"nachweis","sec":"Ergebnis","title":"Ergebnis der Erstprüfung","type":"radio","opts":[{"v":"ja","l":"Entspricht den anerkannten Regeln der Technik","p":1,"r":[42.4,267.8,56.6,282.0]},{"v":"nein","l":"Entspricht nicht den anerkannten Regeln der Technik","p":1,"r":[42.4,250.8,56.6,265.0]}],"hint":"Bei reiner Wiederholungsprüfung leer lassen","strikeEmpty":{"p":1,"s":[[42.0,292.3,191.0]]}},{"id":"ergW","part":"nachweis","sec":"Ergebnis","title":"Ergebnis der wiederkehrenden Prüfung","type":"radio","opts":[{"v":"ja","l":"Betriebssicher, kann weiter betrieben werden","p":1,"r":[42.4,212.3,56.6,226.5]},{"v":"nein","l":"Nicht betriebssicher, außer Betrieb nehmen","p":1,"r":[42.4,193.3,56.6,207.5]}],"hint":"Bei Erstprüfung leer lassen"},{"id":"verant","part":"nachweis","sec":"Verantwortlicher Auftragnehmer","title":"Verantwortlicher Auftragnehmer (Errichtung/Instandhaltung)","hint":"Firma / Stempeltext","type":"area","pdf":[{"p":1,"r":[316.4,98.0,521.6,152.2]}]},{"id":"vdat","part":"nachweis","sec":"Verantwortlicher Auftragnehmer","title":"Datum (Auftragnehmer)","type":"date","pdf":[{"p":1,"r":[316.2,72.9,377.2,95.6]}]},{"id":"sig2","part":"nachweis","sec":"Verantwortlicher Auftragnehmer","title":"Unterschrift Auftragnehmer","type":"sig","pdf":[{"p":1,"r":[377.6,73.0,521.6,95.7]}]},{"id":"mg1","part":"mess","sec":"Messgeräte","title":"Messgerät 1","hint":"Fabrikat, Typ und Nr. – wird gemerkt","type":"multi","remember":true,"fields":[{"k":"f","l":"Fabrikat","r":[181.7,477.1,291.0,490.6],"bl":480.0},{"k":"t","l":"Typ","r":[318.9,477.6,439.4,491.1],"bl":480.0},{"k":"n","l":"Nr.","r":[470.6,477.6,575.4,491.1],"bl":480.0}],"p":2},{"id":"mg2","part":"mess","sec":"Messgeräte","title":"Messgerät 2","hint":"optional","type":"multi","remember":true,"fields":[{"k":"f","l":"Fabrikat","r":[181.7,456.1,291.0,469.6],"bl":457.9},{"k":"t","l":"Typ","r":[318.9,455.6,439.4,469.1],"bl":457.9},{"k":"n","l":"Nr.","r":[470.6,455.6,575.4,469.1],"bl":457.9}],"p":2},{"id":"mg3","part":"mess","sec":"Messgeräte","title":"Messgerät 3","hint":"optional","type":"multi","remember":true,"fields":[{"k":"f","l":"Fabrikat","r":[181.7,434.1,291.0,447.6],"bl":436.5},{"k":"t","l":"Typ","r":[318.9,434.6,439.4,448.1],"bl":436.5},{"k":"n","l":"Nr.","r":[470.6,434.6,575.4,448.1],"bl":436.5}],"p":2},{"id":"rges","part":"mess","sec":"Erdung","title":"Gesamterdungswiderstand","hint":"in Ω","type":"num","pdf":[{"p":2,"r":[717.7,507.1,786.2,520.6],"al":"c"}]},{"id":"rke","part":"mess","sec":"Erdung","title":"Summe künstlicher Erder ohne Gleis","hint":"in Ω","type":"num","pdf":[{"p":2,"r":[718.3,478.1,786.2,491.6],"al":"c"}]},{"id":"zvs","part":"mess","sec":"Erdung","title":"Zuverlässige Verbindung Schutzleiter","type":"radio","row":true,"opts":[{"v":"ja","l":"Ja","p":2,"r":[596.7,454.9,610.8,469.1]},{"v":"nein","l":"Nein"}]},{"id":"mbem","part":"mess","sec":"Erdung","title":"Bemerkung (Messprotokoll)","type":"text","pdf":[{"p":2,"r":[633.2,434.1,796.5,447.6],"fs":8}]},{"id":"riso","part":"mess","sec":"Stromkreise","title":"Risol gemessen …","type":"radio","row":true,"opts":[{"v":"mit","l":"mit Verbraucher","p":2,"r":[643.1,399.6,651.6,408.1]},{"v":"ohne","l":"ohne Verbraucher","p":2,"r":[643.1,389.2,651.6,397.7]}]},{"id":"kreise","part":"mess","sec":"Stromkreise","title":"Stromkreise","hint":"12 Stromkreise pro Blatt – weitere Blätter werden automatisch angelegt","type":"records","p":2,"rows":[[345.6,363.6],[326.05,344.05],[306.5,324.5],[286.95000000000005,304.95000000000005],[267.40000000000003,285.40000000000003],[247.85000000000002,265.85],[228.3,246.3],[208.75000000000003,226.75000000000003],[189.20000000000002,207.20000000000002],[169.65,187.65],[150.10000000000002,168.10000000000002],[130.55,148.55]],"blatt":{"r":[693.8,535.7,717.7,549.2],"bl":538.8},"unit":"Stromkreis","fields":[{"k":"nr","l":"Nr.","x":[15.8,34.3],"g":"Stromkreis","auto":true},{"k":"abg","l":"Abgang / Schutzorgan","x":[36.4,137.6],"g":"Stromkreis","main":true},{"k":"ziel","l":"Zielbezeichnung / Betriebsmittel","x":[139.7,220.4],"g":"Stromkreis","main":true},{"k":"typ","l":"Leitungstyp","x":[223.0,256.5],"g":"Leitung/Kabel","cfg":true,"list":["NYM-J","NYY-J","NYCWY","H07RN-F","N2XH-J","NHXH"]},{"k":"anz","l":"Leiter Anzahl","x":[257.2,290.6],"g":"Leitung/Kabel","cfg":true,"in":"numeric","list":["3","5","4","2"]},{"k":"qs","l":"Querschnitt (mm²)","x":[293.0,326.5],"g":"Leitung/Kabel","cfg":true,"in":"decimal","list":["1,5","2,5","4","6","10","16","25"]},{"k":"in","l":"In [A]","x":[329.0,357.2],"g":"Überstrom-Schutzeinrichtung","cfg":true,"in":"decimal","list":["10","13","16","20","25","32","35","50","63"]},{"k":"char","l":"Charakteristik","x":[357.4,386.9],"g":"Überstrom-Schutzeinrichtung","cfg":true,"list":["B","C","D","K","gG","gL"]},{"k":"zs","l":"Zs [Ω]","x":[388.9,416.9],"g":"Überstrom-Schutzeinrichtung","in":"decimal","meas":true},{"k":"ik","l":"Ik [A]","x":[417.0,446.5],"g":"Überstrom-Schutzeinrichtung","in":"decimal","meas":true},{"k":"rin","l":"In / Art (RCD)","x":[448.0,480.1],"g":"Fehlerstrom-Schutzeinrichtung (RCD)","cfg":true,"list":["40/A","40/B","25/A","63/A","40/F"]},{"k":"idn","l":"IΔn [mA]","x":[482.8,512.3],"g":"Fehlerstrom-Schutzeinrichtung (RCD)","cfg":true,"in":"decimal","list":["30","10","100","300"]},{"k":"idm","l":"IΔn mess [mA]","x":[514.3,547.0],"g":"Fehlerstrom-Schutzeinrichtung (RCD)","in":"decimal","meas":true},{"k":"ta","l":"tA [ms]","x":[549.0,574.6],"g":"Fehlerstrom-Schutzeinrichtung (RCD)","in":"decimal","meas":true},{"k":"ub","l":"UB mess [V]","x":[577.0,612.3],"g":"Fehlerstrom-Schutzeinrichtung (RCD)","in":"decimal","meas":true},{"k":"riso","l":"Risol [MΩ]","x":[613.7,663.7],"g":"Messwerte","in":"decimal","meas":true},{"k":"rd","l":"PE/PA Durchgang Rd [Ω]","x":[665.8,692.9],"g":"Messwerte","in":"decimal","meas":true},{"k":"nf","l":"Netzform","x":[694.0,717.2],"g":"Messwerte","cfg":true,"list":["TN-S","TN-C","TN-C-S","TT","IT"]},{"k":"bem","l":"Bemerkung","x":[718.6,799.3],"g":"Messwerte"}]},{"id":"maengel","part":"maengel","sec":"Mängel","title":"Mängel","hint":"17 Mängel pro Blatt – weitere Blätter werden automatisch angelegt","type":"records","p":3,"rows":[[589.7,611.6],[566.5,588.4],[543.4,565.3],[520.1,542.0],[496.9,518.8],[473.8,495.7],[450.5,472.4],[427.3,449.2],[404.2,426.09999999999997],[380.9,402.79999999999995],[357.7,379.59999999999997],[334.6,356.5],[311.3,333.2],[288.1,310.0],[265.0,286.9],[241.7,263.59999999999997],[218.5,240.4]],"blatt":{"r":[519.0,746.0,541.0,759.0],"bl":752.6},"unit":"Mangel","fields":[{"k":"nr","l":"lfd. Nr.","x":[53.2,91.2],"auto":true},{"k":"txt","l":"Mängelbeschreibung","x":[93.1,438.6],"area":true,"main":true},{"k":"bem","l":"Bemerkungen","x":[440.5,552.6],"area":true}]},{"id":"frist","part":"maengel","sec":"Mängel","title":"Behebungsfrist","hint":"z. B. sofort, 4 Wochen, bis 31.01.2027","type":"text","list":["sofort","2 Wochen","4 Wochen","3 Monate"],"pdf":[{"p":3,"r":[142.4,180.8,262.6,196.9]}]}]}}</script>
+<script>
+{
+const SDATA=JSON.parse(document.getElementById('steps').textContent);
+const COLS=[[160,202],[204,245],[247,289],[290,332],[333,375],[377,418],[420,462],[463,505],[507,548]];
+/* Kategorien: neue Vorlage = Eintrag hier + Schritte in SDATA + PDF-Datei */
+const TPL={
+  blitz:{name:'Blitzschutz',full:'Prüfungsnachweis für Blitzschutzsysteme',file:'vorlage.pdf',steps:SDATA.blitz,title:['geb','der','platz']},
+  nsp:{name:'Niederspannung',full:'Prüfung elektrischer Anlagen bis 1000 V',file:'vorlage_nsp.pdf',...(SDATA.nsp||{}),title:['geb','platz','ort']}
+};
+const tp=p=>TPL[(p&&p.kat)||'blitz']||TPL.blitz;
+const ready=k=>!!(TPL[k].steps&&TPL[k].steps.length);
+const LS='mp-blitz-v1';
+const maxT=s=>s.pdf.rows.length*(s.pdf.cols||COLS).length;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P={};
+let cur=null, idx=0, part=null, recEd=null, db=null, col=null, dl=null;
+const dirty=new Set(), busy=new Set(); let syncState='lokal';
+
+/* ---------- storage ---------- */
+let IDB=null,useLS=false;
+function idbOpen(){return new Promise((ok,no)=>{try{const r=indexedDB.open('messprotokolle',2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains('p'))d.createObjectStore('p',{keyPath:'id'});if(!d.objectStoreNames.contains('tpl'))d.createObjectStore('tpl',{keyPath:'k'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+let saving=Promise.resolve();
+function lsSave(){
+  const ids=[...dirty];dirty.clear();if(!ids.length)return;
+  if(useLS||!IDB){try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){storeErr()}return}
+  saving=saving.then(()=>new Promise(ok=>{try{const tx=IDB.transaction('p','readwrite'),st=tx.objectStore('p');
+    ids.forEach(id=>P[id]?st.put(JSON.parse(JSON.stringify(P[id]))):st.delete(id));tx.oncomplete=()=>ok();tx.onerror=tx.onabort=()=>{storeErr();ok()}}catch(e){storeErr();ok()}}));
+}
+function storeErr(){const m=$('hmsg')||$('pmsg')||$('smsg');if(m){m.hidden=false;m.className='msg err';m.textContent='Speichern auf dem Gerät fehlgeschlagen – bitte jetzt exportieren!'}}
+async function lsLoad(){
+  try{IDB=await idbOpen();const all=await new Promise((ok,no)=>{const r=IDB.transaction('p').objectStore('p').getAll();r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+    P={};all.forEach(p=>P[p.id]=p);
+    try{const old=JSON.parse(localStorage.getItem(LS)||'{}');let n=0;for(const k in old)if(!P[k]){P[k]=old[k];dirty.add(k);n++}if(n)lsSave()}catch(e){}
+  }catch(e){useLS=true;try{P=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(_){P={}}}
+}
+let tmr=null;
+function touch(){if(!cur)return;cur.updated=Date.now();if(part){cur.stepP=cur.stepP||{};cur.stepP[part]=idx}else cur.step=idx;dirty.add(cur.id);lsSave();clearTimeout(tmr);tmr=setTimeout(flush,900)}
+async function flush(){
+  if(!col)return;
+  for(const id of [...dirty]){
+    if(busy.has(id))continue;
+    dirty.delete(id);busy.add(id);
+    try{ if(P[id]) await col.doc(id).set(JSON.parse(JSON.stringify(P[id]))); else await col.doc(id).delete(); syncState='gesichert'}
+    catch(e){dirty.add(id);syncState=e&&e.code==='quota_exceeded'?'Speicher voll':'nur lokal'}
+    busy.delete(id);
+  }
+  const s=$('syncL'); if(s) s.textContent=syncTxt();
+}
+const syncTxt=()=>'Offline-Version 20261127-1015 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
+
+/* ---------- helpers ---------- */
+const val=id=>cur.v[id];
+const condOk=(s,p)=>!s.cond||(p.v[s.cond[0]]||[]).includes(s.cond[1]);
+const stepsOf=(p,pt)=>(tp(p).steps||[]).filter(s=>s.type!=='auto'&&condOk(s,p)&&(!pt||s.part===pt));
+const visible=()=>stepsOf(cur,tp(cur).parts?part:null);
+const recFilled=r=>r&&Object.entries(r).some(([k,x])=>k!=='nr'&&String(x??'').trim());
+function filledV(s,v){
+  if(s.type==='check')return Array.isArray(v)&&v.length>0;
+  if(s.type==='yn')return !!(v&&(v.a||v.r));
+  if(s.type==='table')return Array.isArray(v)&&v.some(r=>r.n||r.v);
+  if(s.type==='records')return Array.isArray(v)&&v.some(recFilled);
+  if(s.type==='ioGroup'||s.type==='multi')return !!(v&&Object.values(v).some(x=>String(x??'').trim()));
+  return !!(v&&String(v).trim());}
+const filled=s=>filledV(s,val(s.id));
+const fmtD=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?`${m[3]}.${m[2]}.${m[1]}`:(v||'')};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pname=p=>{for(const k of tp(p).title)if(p.v[k]&&String(p.v[k]).trim())return String(p.v[k]).split('\n')[0];return 'Ohne Namen'};
+const strs=x=>typeof x==='string'?(x.startsWith('data:')?[]:[x]):x&&typeof x==='object'?Object.values(x).flatMap(strs):[];
+const partOf=(p,id)=>(tp(p).parts||[]).find(x=>x.id===id);
+const recs=(p,id)=>(p.v[id]||[]).filter(recFilled);
+const sigOk=v=>/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v||'');
+
+/* ---------- home ---------- */
+let KAT=(()=>{try{return localStorage.getItem(LS+'-kat')||'all'}catch(e){return 'all'}})(),Q='',SORT=(()=>{try{return localStorage.getItem(LS+'-sort')||'upd'}catch(e){return 'upd'}})();
+const prog=(p,pt)=>{const vs=stepsOf(p,pt);return vs.length?vs.filter(s=>filledV(s,p.v[s.id])).length/vs.length:0};
+const norm=t=>String(t||'').toLocaleLowerCase('de').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const SORTS={upd:['Zuletzt bearbeitet',(a,b)=>b.updated-a.updated],
+  dat:['Prüfdatum (neueste zuerst)',(a,b)=>String(b.v.datum||'').localeCompare(String(a.v.datum||''))||b.updated-a.updated],
+  datA:['Prüfdatum (älteste zuerst)',(a,b)=>String(a.v.datum||'9').localeCompare(String(b.v.datum||'9'))],
+  name:['Anlage / Gebäude A–Z',(a,b)=>pname(a).localeCompare(pname(b),'de',{numeric:true})],
+  adr:['Ort / Adresse A–Z',(a,b)=>String(a.v.adr||a.v.ort||'~').localeCompare(String(b.v.adr||b.v.ort||'~'),'de',{numeric:true})],
+  prog:['Am wenigsten ausgefüllt',(a,b)=>prog(a)-prog(b)]};
+function bars(on){$('bar').hidden=$('prog').hidden=$('nav').hidden=!on}
+function home(){
+  cur=null;part=null;recEd=null;bars(false);
+  $('view').className='home';
+  const n=Object.keys(P).length;
+  $('view').innerHTML=`<p class="cnt">Prüfprotokolle ausfüllen</p><h1>Messprotokolle</h1>
+  <p class="hint">Fragt alle Punkte des Vordrucks nacheinander ab und füllt daraus das PDF aus.</p>
+  ${Object.keys(TPL).every(tplOk)?'':tplCard(true)}
+  <button class="b p" id="newB" style="width:100%">+ Neues Protokoll</button>
+  ${n?`<div class="tools"><input class="in srch" id="q" type="search" placeholder="Suchen: Anlage, Ort, Platz, Datum …" autocomplete="off" enterkeyhint="search" aria-label="Protokolle durchsuchen" value="${esc(Q)}">
+  <div class="chipsF" id="katF">${[['all','Alle'],...Object.entries(TPL).map(([k,t])=>[k,t.name])].map(([k,l])=>{const c=k==='all'?n:Object.values(P).filter(p=>(p.kat||'blitz')===k).length;return `<button class="cf${KAT===k?' on':''}" data-k="${k}">${esc(l)} <small>${c}</small></button>`}).join('')}</div>
+  <label class="srt"><span>Sortieren</span><select id="srt">${Object.entries(SORTS).map(([k,v])=>`<option value="${k}"${k===SORT?' selected':''}>${esc(v[0])}</option>`).join('')}</select></label></div>`:''}
+  <div class="list" id="list"></div>
+  <p class="msg" id="hmsg" hidden></p>
+  ${Object.keys(TPL).every(tplOk)?tplCard():''}
+  <div class="bk"><h3>Datensicherung</h3><p class="sm">Speichert alle Protokolle als Datei – z. B. zum Ablegen in OneDrive oder per Mail. Mit „Importieren“ holst du sie zurück oder auf ein anderes Gerät.</p>
+  <div class="ioh"><button class="b" id="expB"${n?'':' disabled'}>Exportieren</button><label class="b fl" for="impF">Importieren<input type="file" id="impF" accept=".json,application/json,text/plain,*/*"></label></div>
+  <button class="lnk" id="pasteB">Datei lässt sich nicht öffnen? Inhalt einfügen</button>
+  <p class="sm" id="bkL">${esc(lastBk())}</p></div>
+  <p class="sync" id="syncL">${esc(syncTxt())}</p>`;
+  bindTplInputs($('tplC'),$('tplM'),home);$('expB').onclick=()=>exportAll();$('impF').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importFile(f);e.target.value=''};$('pasteB').onclick=pasteDlg;
+  if(n){$('katF').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;KAT=b.dataset.k;try{localStorage.setItem(LS+'-kat',KAT)}catch(_){}$('katF').querySelectorAll('.cf').forEach(x=>x.classList.toggle('on',x===b));renderList()};$('q').oninput=e=>{Q=e.target.value;renderList()};$('srt').onchange=e=>{SORT=e.target.value;try{localStorage.setItem(LS+'-sort',SORT)}catch(_){}renderList()}}
+  renderList();
+}
+function renderList(){
+  const all=Object.values(P).filter(p=>KAT==='all'||(p.kat||'blitz')===KAT),terms=norm(Q).split(/\s+/).filter(Boolean);
+  const arr=all.filter(p=>{if(!terms.length)return true;const hay=norm([tp(p).name,fmtD(p.v.datum),...strs(p.v)].join(' '));return terms.every(t=>hay.includes(t))}).sort(SORTS[SORT]?.[1]||SORTS.upd[1]);
+  $('list').innerHTML=(terms.length?`<p class="sm">${arr.length} von ${all.length} Protokollen</p>`:'')+(arr.length?arr.map(p=>{const f=prog(p);
+    return `<div class="it"><span class="kt">${esc(tp(p).name)}</span><h3>${esc(pname(p))}</h3><p>${esc([p.v.platz,p.v.adr||p.v.ort,fmtD(p.v.datum)].filter(Boolean).join(' · ')||'Noch keine Angaben')} · zuletzt ${esc(new Date(p.updated).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</p>
+    <div class="meter"><i style="width:${Math.round(f*100)}%"></i></div>
+    <div class="acts"><button class="b p" data-s="${esc(p.id)}">Anzeigen</button><button class="b p2" data-o="${esc(p.id)}">${tp(p).parts?'Öffnen':'Weiter ausfüllen'}</button><button class="b" data-pdf="${esc(p.id)}">PDF</button><button class="b" data-c="${esc(p.id)}">Kopie</button><button class="b" data-d="${esc(p.id)}" aria-label="Löschen">Löschen</button></div></div>`}).join(''):`<p class="sm">${all.length?'Kein Protokoll passt zur Suche.':(KAT!=='all'&&Object.keys(P).length?'Keine Protokolle in dieser Kategorie.':'Noch keine Protokolle gespeichert.')}</p>`);
+}
+function pickKat(){
+  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Neues Protokoll</p><p class="sm" style="margin:0 0 14px">Welches Protokoll möchtest du erstellen?</p>
+  <div class="opts">${Object.entries(TPL).map(([k,t])=>`<button class="op kat" data-nk="${k}"${ready(k)?'':' disabled'}><span><b>${esc(t.name)}</b><br><span class="sm">${esc(ready(k)?t.full:t.full+' – Vorlage folgt')}</span></span></button>`).join('')}</div>
+  <button class="b" id="dN" style="width:100%;margin-top:12px">Abbrechen</button></div>`;
+  d.hidden=false;$('dN').onclick=()=>d.hidden=true;
+  d.querySelectorAll('[data-nk]').forEach(b=>b.onclick=()=>{d.hidden=true;newProt(b.dataset.nk)});
+}
+function newProt(kat,copyFrom){
+  const id='p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  if(copyFrom)kat=copyFrom.kat||'blitz';
+  const T=TPL[kat],last=Object.values(P).filter(p=>(p.kat||'blitz')===kat).sort((a,b)=>b.updated-a.updated)[0];
+  let v={};
+  if(copyFrom){v=JSON.parse(JSON.stringify(copyFrom.v));for(const k of ['datum','sig1','sig2','witt','boden','vdat','maengel'])delete v[k];
+    for(const s of T.steps)if(s.type==='records'&&Array.isArray(v[s.id]))v[s.id]=v[s.id].map(r=>{const o={...r};s.fields.forEach(f=>{if(f.meas)delete o[f.k]});return o});}
+  else if(last){for(const s of T.steps)if(s.remember&&last.v[s.id])v[s.id]=JSON.parse(JSON.stringify(last.v[s.id]));}
+  v.datum=today();
+  P[id]={id,kat,created:Date.now(),updated:Date.now(),step:0,v};
+  cur=P[id];part=null;idx=0;touch();open(id,0);
+}
+function open(id,at,pt){cur=P[id];recEd=null;
+  if(tp(cur).parts&&!pt){hub(id);return}
+  part=pt||null;const saved=part?(cur.stepP||{})[part]:cur.step;
+  idx=at??Math.min(saved||0,visible().length);render()}
+function confirmDlg(text,ok,cb){const d=$('dlg');d.innerHTML=`<div><p>${esc(text)}</p><div class="g"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY">${esc(ok)}</button></div></div>`;d.hidden=false;
+  $('dN').onclick=()=>d.hidden=true;$('dY').onclick=()=>{d.hidden=true;cb()};}
+
+/* ---------- Vordrucke ---------- */
+const TCHK={
+  blitz:{hint:'Vordruck 954.9105 · 5 Seiten',ok:d=>{const g=d.getPages();if(g.length!==5)return 'Der Vordruck muss 5 Seiten haben (gefunden: '+g.length+').';const s=g[0].getSize();return Math.abs(s.width-612)<3&&Math.abs(s.height-792)<3?'':'Das Seitenformat passt nicht zum Blitzschutz-Vordruck.'}},
+  nsp:{hint:'Vordruck 954.0102 V01–V03 · 4–5 Seiten',ok:d=>{const g=d.getPages();if(g.length<4||g.length>5)return 'Der Vordruck muss 4 oder 5 Seiten haben (gefunden: '+g.length+').';const a=g[0].getSize(),c=g[2].getSize();return Math.abs(a.width-595.3)<3&&Math.abs(a.height-841.9)<3&&c.width>c.height?'':'Das Seitenformat passt nicht zum Niederspannungs-Vordruck (Seite 3 muss quer sein).'}}};
+const TINFO={};
+function tplTx(mode){return IDB?IDB.transaction('tpl',mode).objectStore('tpl'):null}
+function tplGet(k){return new Promise(ok=>{try{const st=tplTx();if(!st)return ok(null);const r=st.get(k);r.onsuccess=()=>ok(r.result?r.result.b:null);r.onerror=()=>ok(null)}catch(e){ok(null)}})}
+async function tplInfo(){try{const st=tplTx();if(!st)return;const all=await new Promise(ok=>{const r=st.getAll();r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>ok([])});for(const k in TINFO)delete TINFO[k];all.forEach(x=>TINFO[x.k]={name:x.name,at:x.at})}catch(e){}}
+async function tplLoad(kat,f,msgEl){
+  const T=TPL[kat],say=(t,e)=>{if(!msgEl)return;msgEl.hidden=false;msgEl.textContent=t;msgEl.className='msg'+(e?' err':'')};
+  if(!IDB){say('Speicher auf diesem Gerät nicht verfügbar.',true);return false}
+  try{say('Vordruck wird geprüft …');const L=await lib();const buf=await f.arrayBuffer();
+    let d;try{d=await L.PDFDocument.load(buf,{ignoreEncryption:true})}catch(e){say('Die Datei ist keine lesbare PDF.',true);return false}
+    const err=TCHK[kat].ok(d);if(err){say(err+' Bitte den richtigen Vordruck wählen.',true);return false}
+    d.getPages().forEach(pg=>pg.node.delete(L.PDFName.of('Annots')));d.catalog.delete(L.PDFName.of('AcroForm'));
+    const clean=await d.save();
+    await new Promise((ok,no)=>{const tx=IDB.transaction('tpl','readwrite');tx.objectStore('tpl').put({k:T.file,b:clean.buffer.slice(clean.byteOffset,clean.byteOffset+clean.byteLength),name:f.name,at:Date.now()});tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error)});
+    delete tplBytes[T.file];await tplInfo();say('Vordruck „'+T.name+'“ gespeichert.');return true}
+  catch(e){say('Vordruck konnte nicht gespeichert werden: '+(e&&e.message||e),true);return false}}
+const tplOk=k=>!!TINFO[TPL[k].file];
+const tplRow=k=>{const t=TPL[k];return `<div class="tpr"><span><b>${esc(t.name)}</b><br><span class="sm">${tplOk(k)?'✓ '+esc(TINFO[t.file].name)+' · '+esc(new Date(TINFO[t.file].at).toLocaleDateString('de-DE')):'Fehlt – '+esc(TCHK[k].hint)}</span></span><label class="b fl${tplOk(k)?'':' p'}" style="flex:none;min-width:110px">${tplOk(k)?'Ersetzen':'Laden'}<input type="file" accept="application/pdf,.pdf" data-tk="${k}"></label></div>`};
+const tplRows=()=>Object.keys(TPL).map(tplRow).join('');
+function bindTplInputs(root,msgEl,after){if(!root)return;root.querySelectorAll('input[data-tk]').forEach(el=>el.onchange=async e=>{const f=el.files&&el.files[0];el.value='';if(!f)return;const ok=await tplLoad(el.dataset.tk,f,msgEl);if(ok&&after)after()})}
+const tplCard=top=>`<div class="bk tpl${top?' warn':''}" id="tplC"><h3>Vordrucke</h3><p class="sm">${top?'Bevor du PDFs erstellen kannst, lade einmalig die leeren Vordrucke (z. B. aus der Mail oder OneDrive). Sie bleiben nur auf diesem Gerät.':'Die leeren Vordrucke liegen nur auf diesem Gerät.'}</p>${tplRows()}<p class="msg" id="tplM" hidden></p></div>`;
+function tplMissing(T,msg){const k=Object.keys(TPL).find(x=>TPL[x]===T);msg.hidden=false;msg.className='msg err';
+  msg.innerHTML=`Für das PDF fehlt noch der Vordruck „${esc(T.name)}“. Bitte die leere PDF-Vorlage auswählen – einmalig, sie bleibt auf dem Gerät.<div style="margin-top:8px">${tplRow(k)}</div><p class="msg" hidden></p>`;
+  bindTplInputs(msg,msg.querySelector('p.msg'),()=>{msg.textContent='Vordruck gespeichert – tippe jetzt nochmal auf PDF.';msg.className='msg'})}
+
+/* ---------- Datensicherung ---------- */
+const lastBk=()=>{try{const t=+localStorage.getItem(LS+'-bk')||0,ch=Object.values(P).filter(p=>(p.updated||0)>t).length;return (t?'Letzter Export: '+new Date(t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'Noch kein Export.')+(ch?` ⚠ ${ch} Protokoll${ch>1?'e':''} seit dem letzten Export geändert.`:' Alles gesichert.')}catch(e){return ''}};
+function hsay(t,e){const m=$('hmsg');if(!m)return;m.hidden=false;m.textContent=t;m.className='msg'+(e?' err':'')}
+async function exportAll(){
+  const list=Object.values(P);if(!list.length)return;
+  const data=JSON.stringify({app:'messprotokolle',version:1,exported:new Date().toISOString(),count:list.length,protokolle:list},null,1);
+  const nm='Messprotokolle_Sicherung_'+today()+'.json';
+  const ok=()=>{try{localStorage.setItem(LS+'-bk',String(Date.now()))}catch(e){}const l=$('bkL');if(l)l.textContent=lastBk()};
+  if(dl){try{await dl.save({filename:nm,data:new Blob([data],{type:'application/json'})});ok();hsay(`${list.length} Protokolle exportiert: ${nm}`)}
+    catch(e){const c=e&&e.code;hsay(c==='declined'?'Export abgebrochen.':c==='host_unavailable'?'Die App kann hier keine Dateien speichern. Öffne sie im Browser (Chrome), dann klappt der Export.':c==='rate_limited'?'Bitte kurz warten und erneut tippen.':'Export nicht möglich ('+(c||'Fehler')+').',c!=='declined')}}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();ok();hsay(`${list.length} Protokolle exportiert: ${nm}`)}
+}
+function validProt(x){
+  if(!x||typeof x!=='object'||Array.isArray(x))return null;
+  if(typeof x.id!=='string'||!/^[A-Za-z0-9_.~:@+-]{1,100}$/.test(x.id)||x.id==='.'||x.id==='..')return null;
+  const kat=x.kat==null?'blitz':x.kat;if(typeof kat!=='string'||!TPL[kat])return null;
+  if(!x.v||typeof x.v!=='object'||Array.isArray(x.v))return null;
+  const p={id:x.id,kat,created:+x.created||Date.now(),updated:+x.updated||Date.now(),step:+x.step||0,v:x.v};
+  if(x.stepP&&typeof x.stepP==='object')p.stepP=x.stepP;
+  if(JSON.stringify(p).length>250000)return null;
+  return p;
+}
+function pasteDlg(){const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Sicherung einfügen</p><p class="sm" style="margin:0 0 10px">Öffne die Sicherungsdatei (z. B. in OneDrive oder einer Text-App), kopiere den gesamten Inhalt und füge ihn hier ein.</p>
+  <textarea class="in" id="pT" style="min-height:160px;font-size:14px" placeholder="{ &quot;app&quot;: &quot;messprotokolle&quot;, … }"></textarea>
+  <div class="g" style="margin-top:12px"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY">Prüfen</button></div></div>`;
+  d.hidden=false;$('dN').onclick=()=>d.hidden=true;$('dY').onclick=()=>{const t=$('pT').value.trim();if(!t)return;d.hidden=true;importText(t,'Eingefügter Text')}}
+async function importFile(f){
+  let t;try{if(f.size>30e6)throw 0;t=await f.text()}catch(e){hsay('Die Datei konnte nicht gelesen werden.',true);return}
+  importText(t,f.name)}
+function importText(t,fname){
+  const f={name:fname};
+  let j;try{j=JSON.parse(t)}catch(e){hsay('Das ist keine gültige Sicherungsdatei dieser App (.json).',true);return}
+  const arr=Array.isArray(j)?j:Array.isArray(j&&j.protokolle)?j.protokolle:(j&&typeof j==='object'?Object.values(j):[]);
+  const ok=arr.map(validProt).filter(Boolean),bad=arr.length-ok.length;
+  if(!ok.length){hsay('In der Datei wurden keine gültigen Protokolle gefunden.',true);return}
+  const neu=ok.filter(p=>!P[p.id]),upd=ok.filter(p=>P[p.id]&&p.updated>(P[p.id].updated||0)),old=ok.filter(p=>P[p.id]&&p.updated<=(P[p.id].updated||0));
+  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Sicherung importieren</p>
+   <p class="sm" style="margin:0 0 12px">${esc(f.name)}${j&&j.exported?' · vom '+esc(new Date(j.exported).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})):''}</p>
+   <ul class="iml"><li><b>${neu.length}</b> neue Protokolle</li><li><b>${upd.length}</b> werden aktualisiert (Sicherung ist neuer)</li><li><b>${old.length}</b> übersprungen (hier schon aktueller)</li>${bad?`<li><b>${bad}</b> ungültige Einträge ignoriert</li>`:''}</ul>
+   <p class="sm" style="margin:10px 0 14px">Vorhandene Protokolle werden nicht gelöscht.</p>
+   <div class="g"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY"${neu.length+upd.length?'':' disabled'}>Importieren</button></div></div>`;
+  d.hidden=false;$('dN').onclick=()=>d.hidden=true;
+  $('dY').onclick=()=>{d.hidden=true;for(const p of [...neu,...upd]){P[p.id]=p;dirty.add(p.id)}lsSave();flush();home();hsay(`${neu.length+upd.length} Protokolle importiert.`)};
+}
+
+/* ---------- Projekt-Übersicht (Teile) ---------- */
+function partInfo(p,x){const T=tp(p);const rs=T.steps.filter(s=>s.part===x.id&&s.type==='records');
+  if(rs.length){const n=recs(p,rs[0].id).length,per=rs[0].rows.length;return n?`${n} ${n===1?rs[0].unit:(rs[0].unit==='Mangel'?'Mängel':rs[0].unit+'e')} · ${Math.max(1,Math.ceil(n/per))} Blatt`:'Noch keine Einträge'}
+  return Math.round(prog(p,x.id)*100)+' % ausgefüllt'}
+function hub(id){
+  cur=P[id];part=null;recEd=null;bars(false);const p=cur,T=tp(p);
+  $('view').className='hub';
+  $('view').innerHTML=`<div class="top"><button class="b" id="bkB">← Liste</button><span style="flex:1"></span><button class="b p2" id="shB">Anzeigen</button><button class="b y" id="pdB">PDF</button></div>
+  <p class="cnt">${esc(T.name)} · Projekt</p><h1>${esc(pname(p))}</h1><p class="hint">${esc([p.v.platz,p.v.ort,fmtD(p.v.datum)].filter(Boolean).join(' · ')||'Wähle aus, was du ausfüllen möchtest.')}</p>
+  <div class="parts">${T.parts.map((x,i)=>{const f=x.id==='ort'||T.steps.some(s=>s.part===x.id&&s.type==='records')?null:prog(p,x.id);
+    return `<button class="pc" data-pt="${esc(x.id)}"><span class="pn">${i+1}</span><span class="pb"><b>${esc(x.name)}</b><span class="sm">${esc(x.desc)}</span><span class="pi">${esc(x.id==='ort'?Math.round(prog(p,'ort')*100)+' % ausgefüllt':partInfo(p,x))}</span></span><span class="go">›</span></button>`}).join('')}</div>
+  <p class="msg" id="smsg" hidden></p><p class="sync" id="syncL">${esc(syncTxt())}</p>`;
+  window.scrollTo(0,0);
+  $('bkB').onclick=()=>{flush();home()};$('shB').onclick=()=>show(p.id);$('pdB').onclick=()=>pdfStart(p,$('smsg'));
+  $('view').querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>open(p.id,undefined,b.dataset.pt));
+}
+function back(){flush();if(cur&&tp(cur).parts)hub(cur.id);else home()}
+
+/* ---------- anzeigen ---------- */
+function fmtVal(s,v){
+  const t=s.type,E='<span class="v e">—</span>';
+  if(!filledV(s,v))return E;
+  if(t==='check'){const a=s.opts.filter(o=>(v||[]).includes(o.v)).map(o=>o.l);return `<span class="v">${esc(a.join(', '))}</span>`}
+  if(t==='radio'){const o=s.opts.find(o=>o.v===v);return o?`<span class="v">${esc(o.l)}</span>`:E}
+  if(t==='yn')return `<span class="v">${v.a?`<span class="tag${v.a==='nein'?' no':''}">${v.a==='ja'?'Ja':'Nein'}</span>`:''}${v.r?`<span class="r">${esc(v.r)}</span>`:''}</span>`;
+  if(t==='table'){const r=v.filter(r=>r.n||r.v);return `<span class="v"><span class="chips">${r.map(x=>`<span>${esc(x.n||'?')} <small>${esc(x.v||'–')}${x.v?' Ω':''}</small></span>`).join('')}</span></span>`}
+  if(t==='sig')return sigOk(v)?`<span class="v"><img class="sigi" alt="Unterschrift" src="${v}"></span>`:E;
+  if(t==='date')return `<span class="v">${esc(fmtD(v))}</span>`;
+  if(t==='multi')return `<span class="v">${esc(s.fields.map(f=>v[f.k]).filter(Boolean).join(' · '))}</span>`;
+  if(t==='ioGroup'){const it=s.items,ok=it.filter(i=>v[i.id]==='i').length,no=it.filter(i=>v[i.id]==='n');
+    const off=it.filter(i=>!i.r&&!v[i.id]).length;return `<span class="v">${ok?`<span class="tag">${ok} i.O.</span> `:''}${no.length?`<span class="tag no">${no.length} n.i.O.</span> `:''}${off?`<span class="tag off">${off} gestrichen</span>`:''}${no.map(i=>`<span class="r">✗ ${esc(i.r?(v[i.id+'_t']||'Sonstiges'):i.l)}</span>`).join('')}${it.filter(i=>i.r&&v[i.id+'_t']&&v[i.id]!=='n').map(i=>`<span class="r">${esc(v[i.id+'_t'])}</span>`).join('')}</span>`}
+  if(t==='records'){const rs=v.filter(recFilled);return `<span class="v">${rs.map((r,i)=>`<span class="rr"><b>${esc(r.nr||i+1)}</b> ${esc(s.fields.filter(f=>f.main).map(f=>r[f.k]).filter(Boolean).join(' – '))}<small>${esc(recDetail(s,r))}</small></span>`).join('')}</span>`}
+  return `<span class="v">${esc(v)}${s.id==='ra_ges'?' Ω':''}</span>`;
+}
+let hideE=false;
+function show(id){
+  cur=P[id];part=null;recEd=null;const p=cur,T=tp(p),vs=stepsOf(p);
+  bars(false);$('view').className='shw';
+  const f=vs.filter(s=>filledV(s,p.v[s.id])).length;
+  const no=vs.reduce((n,s)=>{const v=p.v[s.id];if(s.type==='yn'&&v&&v.a==='nein')n++;if(s.type==='ioGroup'&&v)n+=s.items.filter(i=>v[i.id]==='n').length;return n},0);
+  const k3=T.parts?[recs(p,'kreise').length,'Stromkreise']:[(p.v.t_ra||[]).filter(r=>r.v).length+(p.v.t_r||[]).filter(r=>r.v).length,'Messwerte'];
+  let last='',h='';
+  vs.forEach(s=>{if(hideE&&!filledV(s,p.v[s.id]))return;const sec=T.parts?partOf(p,s.part).name+(s.sec?' · '+s.sec:''):s.sec;
+    if(sec!==last){h+=(last?'</div>':'')+`<div class="sec"><h2>${esc(sec)}</h2>`;last=sec}
+    const wide=['table','lines','records','ioGroup','area'].includes(s.type);
+    const pi=stepsOf(p,T.parts?s.part:null).indexOf(s);
+    h+=`<button class="rw${wide?' full':''}" data-j="${pi}" data-pt="${esc(s.part||'')}"><span class="l">${esc(s.title)}</span>${fmtVal(s,p.v[s.id])}</button>`});
+  $('view').innerHTML=`<div class="top"><button class="b" id="bkB">← ${T.parts?'Projekt':'Liste'}</button><span style="flex:1"></span><button class="b p2" id="edB">Bearbeiten</button><button class="b y" id="pdB">PDF</button></div>
+  <p class="cnt">${esc([T.name,p.v.platz,p.v.adr||p.v.ort].filter(Boolean).join(' · '))}</p><h1>${esc(pname(p))}</h1>
+  <p class="hint">${p.v.datum?'Prüfung am '+esc(fmtD(p.v.datum))+' · ':''}zuletzt bearbeitet ${esc(new Date(p.updated).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</p>
+  <div class="kpi"><div><b>${Math.round(f/vs.length*100)}%</b><span>${f} von ${vs.length} Punkten</span></div><div class="${no?'bad':''}"><b>${no}</b><span>${T.parts?'n.i.O. / Nein':'„Nein“ bei Prüfpunkten'}</span></div><div><b>${k3[0]}</b><span>${k3[1]}</span></div></div>
+  ${T.parts?`<p class="sm" style="margin:8px 0 0">${recs(p,'maengel').length} Mängel erfasst</p>`:''}
+  <label class="srt" style="margin:14px 0 0;min-height:44px"><input type="checkbox" id="hE" style="width:22px;height:22px;accent-color:var(--acc)"${hideE?' checked':''}><span style="color:var(--ink)">Nur ausgefüllte Punkte zeigen</span></label>
+  <p class="msg" id="smsg" hidden></p>
+  ${h}${h?'</div>':'<p class="sm">Noch nichts ausgefüllt.</p>'}<p class="sm" style="margin-top:18px">Tippe auf einen Punkt, um ihn zu bearbeiten.</p>`;
+  window.scrollTo(0,0);
+  $('bkB').onclick=()=>T.parts?hub(p.id):home();$('hE').onchange=e=>{hideE=e.target.checked;const y=scrollY;show(p.id);scrollTo(0,y)};
+  $('edB').onclick=()=>open(p.id);
+  $('pdB').onclick=()=>pdfStart(p,$('smsg'));
+  $('view').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>open(p.id,+b.dataset.j,b.dataset.pt||undefined));
+}
+
+/* ---------- wizard ---------- */
+function render(){
+  if(recEd){renderRec();return}
+  const vs=visible();idx=Math.max(0,Math.min(idx,vs.length));
+  bars(true);$('view').className='';$('prevB').textContent='Zurück';
+  const f=vs.filter(filled).length;$('progI').style.width=Math.round(f/vs.length*100)+'%';
+  $('prevB').disabled=idx===0;
+  if(idx===vs.length){finish(vs,f);return}
+  const s=vs[idx],v=val(s.id);$('secT').textContent=(part?partOf(cur,part).name+' · ':'')+s.sec;
+  $('nextB').textContent=idx===vs.length-1?'Zum Abschluss':'Weiter';$('nextB').className='b p';
+  let h=`<p class="cnt">Frage ${idx+1} von ${vs.length}</p><h1>${esc(s.title)}</h1>${s.hint?`<p class="hint">${esc(s.hint)}</p>`:'<p class="hint"></p>'}`;
+  const t=s.type,dlist=s.list?`<datalist id="dl-f">${s.list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:'';
+  if(s.id==='mbl'){const k=recs(cur,'kreise').length;if(k)h=h.replace('<p class="hint">'+esc(s.hint)+'</p>',`<p class="hint">Leer lassen = automatisch: ${Math.ceil(k/12)} (aus ${k} Stromkreisen)</p>`)}
+  if(t==='text')h+=`<input class="in" id="f" type="text" autocomplete="off" enterkeyhint="next"${s.list?' list="dl-f"':''} value="${esc(v)}">${dlist}`;
+  else if(t==='num')h+=`<input class="in" id="f" type="text" inputmode="${s.int?'numeric':'decimal'}" enterkeyhint="next" autocomplete="off" value="${esc(v)}">`;
+  else if(t==='date')h+=`<input class="in" id="f" type="date" value="${esc(v)}"><p class="sm" style="margin-top:10px"><button class="b" id="todayB" style="min-height:44px">Heute</button></p>`;
+  else if(t==='lines')h+=`<textarea class="in" id="f" placeholder="Leer lassen, falls nichts">${esc(v)}</textarea><p class="sm">Wird automatisch auf die Zeilen im Vordruck verteilt.</p>`;
+  else if(t==='area')h+=`<textarea class="in" id="f" style="min-height:120px">${esc(v)}</textarea>`;
+  else if(t==='check'||t==='radio')h+=`<div class="opts${s.row?' row':''}">${s.opts.map(o=>{const on=t==='check'?(v||[]).includes(o.v):v===o.v;return `<button class="op${on?' on':''}" data-v="${esc(o.v)}">${s.row?'':`<span class="bx">${on?'✓':''}</span>`}<span>${esc(o.l)}</span></button>`}).join('')}</div>`;
+  else if(t==='yn'){const a=v&&v.a;h+=`<div class="yn"><button class="op${a==='ja'?' on':''}" data-a="ja">Ja</button><button class="op no${a==='nein'?' on':''}" data-a="nein">Nein</button></div><label class="lbl" for="f">Bemerkung (optional)</label><textarea class="in" id="f" style="min-height:${s.pdf.rem.length>1?120:80}px" enterkeyhint="next">${esc(v&&v.r)}</textarea>`}
+  else if(t==='table'){const rows=(v&&v.length)?v:[{n:'',v:''}];h+=`<div class="tb" id="tb">${rows.map((r,i)=>trow(r,i,s.unit)).join('')}</div>
+    <button class="b add" id="addR"${rows.length>=maxT(s)?' disabled':''}>+ Trennstelle</button>${s.copyN?'<button class="b add" id="cpN">Nummern aus vorheriger Messung übernehmen</button>':''}<p class="sm">Bis zu ${maxT(s)} Trennstellen passen in den Vordruck.</p>`}
+  else if(t==='sig')h+=`<canvas class="pad" id="pad"></canvas><p class="sm" style="display:flex;justify-content:space-between;align-items:center">Mit dem Finger unterschreiben<button class="b" id="clrS" style="min-height:44px">Löschen</button></p>`;
+  else if(t==='multi')h+=s.fields.map((f,i)=>`<label class="lbl" for="m${i}" style="margin-top:${i?14:0}px">${esc(f.l)}</label><input class="in mi" id="m${i}" data-k="${esc(f.k)}" type="text" autocomplete="off" enterkeyhint="next" value="${esc((v||{})[f.k])}">`).join('');
+  else if(t==='ioGroup'){const o=v||{};h+=`<div class="ioh"><button class="b" id="allOk">Alle i.O.</button><button class="b" id="allClr">Leeren</button></div><div class="iol">${s.items.map(it=>`<div class="ior${o[it.id]?'':' off'}"><span class="iot">${it.r?`<input class="in sm2" data-t="${esc(it.id)}" placeholder="Sonstiges (optional) …" value="${esc(o[it.id+'_t'])}">`:esc(it.l)}</span><span class="iob"><button class="pill${o[it.id]==='i'?' on':''}" data-io="${esc(it.id)}" data-w="i">i.O.</button><button class="pill no${o[it.id]==='n'?' on':''}" data-io="${esc(it.id)}" data-w="n">n.i.O.</button></span></div>`).join('')}</div>`}
+  else if(t==='records')h+=recList(s);
+  $('view').innerHTML=h;bind(s);window.scrollTo(0,0);
+}
+const trow=(r,i,u)=>`<div class="tr"><span class="k">${i+1}</span><input class="in" data-i="${i}" data-k="n" placeholder="Nr." inputmode="text" enterkeyhint="next" value="${esc(r.n)}"><input class="in" data-i="${i}" data-k="v" placeholder="${esc(u)} in Ω" inputmode="decimal" enterkeyhint="next" value="${esc(r.v)}"><button class="x" data-del="${i}" aria-label="Zeile entfernen">×</button></div>`;
+function setV(id,v){cur.v[id]=v;touch();const vs=visible();if(vs.length)$('progI').style.width=Math.round(vs.filter(filled).length/vs.length*100)+'%'}
+function bind(s){
+  const f=$('f'),t=s.type;
+  if(f&&t!=='yn'){f.oninput=()=>setV(s.id,f.value);if(!['lines','date','area'].includes(t))f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go(1)}};
+    if(!cur.v[s.id]&&s.today&&t==='date'){f.value=today();setV(s.id,f.value)}
+    if(t!=='date')setTimeout(()=>{try{f.focus({preventScroll:true})}catch(e){}},60)}
+  if($('todayB'))$('todayB').onclick=()=>{f.value=today();setV(s.id,f.value)};
+  if(t==='check'||t==='radio')$('view').querySelectorAll('.op').forEach(b=>b.onclick=()=>{const o=b.dataset.v;
+    if(t==='radio'){const was=val(s.id)===o;setV(s.id,was?'':o);render();if(!was)setTimeout(()=>go(1),220)}
+    else{const a=[...(val(s.id)||[])];const k=a.indexOf(o);k<0?a.push(o):a.splice(k,1);setV(s.id,a);render()}});
+  if(t==='yn'){const g=()=>({...(val(s.id)||{a:'',r:''})});
+    $('view').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const v=g();const was=v.a===b.dataset.a;v.a=was?'':b.dataset.a;setV(s.id,v);
+      $('view').querySelectorAll('[data-a]').forEach(x=>x.classList.toggle('on',x.dataset.a===v.a));
+      if(!was&&v.a==='ja'&&!v.r)setTimeout(()=>go(1),220);if(!was&&v.a==='nein')f.focus()});
+    f.oninput=()=>{const v=g();v.r=f.value;setV(s.id,v)};f.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go(1)}}}
+  if(t==='multi'){const ins=[...$('view').querySelectorAll('.mi')];
+    ins.forEach((el,i)=>{el.oninput=()=>{setV(s.id,{...(val(s.id)||{}),[el.dataset.k]:el.value})};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[i+1]?ins[i+1].focus():go(1)}}});
+    setTimeout(()=>ins[0].focus({preventScroll:true}),60)}
+  if(t==='ioGroup'){const g=()=>({...(val(s.id)||{})});
+    $('view').querySelectorAll('[data-io]').forEach(b=>b.onclick=()=>{const o=g(),k=b.dataset.io;o[k]=o[k]===b.dataset.w?'':b.dataset.w;setV(s.id,o);
+      b.parentNode.querySelectorAll('.pill').forEach(x=>x.classList.toggle('on',o[k]===x.dataset.w));b.closest('.ior').classList.toggle('off',!o[k])});
+    $('view').querySelectorAll('[data-t]').forEach(el=>el.oninput=()=>{const o=g();o[el.dataset.t+'_t']=el.value;setV(s.id,o)});
+    $('allOk').onclick=()=>{const o=g();s.items.forEach(it=>{if(!it.r||o[it.id+'_t'])if(o[it.id]!=='n')o[it.id]='i'});setV(s.id,o);render()};
+    $('allClr').onclick=()=>{setV(s.id,{});render()}}
+  if(t==='table')bindTable(s);
+  if(t==='sig')bindSig(s);
+  if(t==='records')bindRecList(s);
+}
+function bindTable(s){
+  const tb=$('tb');const rows=()=>{const a=[...(val(s.id)||[])];return a.length?a:[{n:'',v:''}]};
+  tb.oninput=e=>{const el=e.target;if(!el.dataset.k)return;const a=rows().map(r=>({...r}));a[+el.dataset.i][el.dataset.k]=el.value;setV(s.id,a)};
+  tb.onkeydown=e=>{const el=e.target;if(e.key!=='Enter'||!el.dataset.k)return;e.preventDefault();const i=+el.dataset.i;
+    if(el.dataset.k==='n'){tb.querySelector(`[data-i="${i}"][data-k="v"]`).focus();return}
+    const nx=tb.querySelector(`[data-i="${i+1}"][data-k="n"]`);if(nx){nx.focus();return}
+    if(rows().length<maxT(s))addRow(s,true);else go(1)};
+  tb.onclick=e=>{const d=e.target.dataset.del;if(d===undefined)return;const a=rows();a.splice(+d,1);setV(s.id,a);render()};
+  $('addR').onclick=()=>addRow(s,true);
+  if($('cpN'))$('cpN').onclick=()=>{const src=(val(s.copyN)||[]).filter(r=>r.n);if(!src.length)return;const a=rows().filter(r=>r.n||r.v);
+    src.forEach((r,i)=>{if(a[i])a[i]={...a[i],n:a[i].n||r.n};else a.push({n:r.n,v:''})});setV(s.id,a.slice(0,maxT(s)));render();const q=$('tb').querySelector('[data-k="v"]');q&&q.focus()};
+  setTimeout(()=>{const q=[...tb.querySelectorAll('.in')].find(x=>!x.value);(q||tb.querySelector('.in')).focus({preventScroll:true})},60);
+}
+function addRow(s,focus){const a=[...(val(s.id)||[])];if(!a.length)a.push({n:'',v:''});const last=a[a.length-1];
+  let n='';const m=/^(.*?)(\d+)$/.exec(last.n||'');if(m)n=m[1]+String(+m[2]+1).padStart(m[2].length,'0');
+  a.push({n,v:''});setV(s.id,a.slice(0,maxT(s)));render();if(focus){const ins=$('tb').querySelectorAll(n?'[data-k="v"]':'[data-k="n"]');ins[ins.length-1].focus()}}
+function bindSig(s){
+  const c=$('pad'),r=c.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);c.width=r.width*dpr;c.height=r.height*dpr;
+  const x=c.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.4;x.lineCap=x.lineJoin='round';x.strokeStyle='#0d1a73';
+  const v=val(s.id);if(v){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=v}
+  let dn=false,lp=null;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  c.onpointerdown=e=>{dn=true;lp=pt(e);c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(!dn)return;const p=pt(e);x.beginPath();x.moveTo(...lp);x.lineTo(...p);x.stroke();lp=p};
+  c.onpointerup=c.onpointercancel=()=>{if(!dn)return;dn=false;const o=document.createElement('canvas');o.width=Math.round(r.width*1.5);o.height=Math.round(r.height*1.5);o.getContext('2d').drawImage(c,0,0,o.width,o.height);setV(s.id,o.toDataURL('image/png'))};
+  $('clrS').onclick=()=>{x.clearRect(0,0,r.width,r.height);setV(s.id,'')};
+}
+
+/* ---------- Datensätze (Stromkreise, Mängel) ---------- */
+const plural=s=>s.unit==='Mangel'?'Mängel':s.unit+'e';
+const unitOf=f=>(f.l.match(/\[(.*)\]/)||[])[1]||'';
+const shortL=f=>f.l.replace(/ \[.*\]/,'').replace(' (RCD)','').replace(/^PE\/PA Durchgang /,'');
+function recDetail(s,r){const has=k=>s.fields.some(f=>f.k===k),out=[];
+  if(has('typ')){const c=[r.typ,r.anz&&r.qs?r.anz+'×'+r.qs:r.qs].filter(Boolean).join(' ');if(c)out.push(c);const pr=[r.char,r.in].filter(Boolean).join('');if(pr)out.push(pr+(r.in?' A':''));if(r.rin)out.push('RCD '+r.rin+(r.idn?' / '+r.idn+' mA':''))}
+  s.fields.filter(f=>!f.main&&f.k!=='nr'&&!['typ','anz','qs','char','in','rin','idn'].includes(f.k)&&r[f.k]).forEach(f=>out.push(shortL(f)+' '+r[f.k]+(unitOf(f)?' '+unitOf(f):'')));
+  return out.join(' · ')}
+function recSum(s,r,i){return `<b>${esc(r.nr||i+1)}</b><span class="rt">${esc(s.fields.filter(f=>f.main).map(f=>r[f.k]).filter(Boolean).join(' – ')||'(ohne Bezeichnung)')}</span><small>${esc(recDetail(s,r))}</small>`}
+function recList(s){const a=val(s.id)||[],per=s.rows.length,n=a.length;
+  return `<div class="recs">${a.map((r,i)=>`${i%per===0&&n>per?`<p class="blt">Blatt ${i/per+1}</p>`:''}<button class="rc" data-r="${i}">${recSum(s,r,i)}</button>`).join('')||`<p class="sm">Noch keine ${plural(s)} erfasst.</p>`}</div>
+  <div class="ioh" style="margin-top:12px"><button class="b p" id="recNew">+ ${esc(s.unit)}</button>${n&&s.fields.some(f=>f.cfg)?'<button class="b p2" id="recLike">+ wie vorheriger</button>':''}</div>
+  ${n?`<p class="sm">${n} ${n===1?esc(s.unit):plural(s)} · ${Math.ceil(n/per)} Blatt im PDF (${per} pro Blatt)</p>`:''}`}
+function bindRecList(s){
+  $('view').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{recEd={sid:s.id,i:+b.dataset.r};render()});
+  $('recNew').onclick=()=>newRec(s,false);if($('recLike'))$('recLike').onclick=()=>newRec(s,true);
+}
+function newRec(s,like){const a=[...(val(s.id)||[])],o={};
+  if(like&&a.length){const pr=a[a.length-1];s.fields.forEach(f=>{if(f.cfg&&pr[f.k])o[f.k]=pr[f.k]})}
+  a.push(o);setV(s.id,a);recEd={sid:s.id,i:a.length-1};render()}
+function renderRec(){
+  const s=tp(cur).steps.find(x=>x.id===recEd.sid),a=val(s.id)||[],i=recEd.i,r=a[i]||{};
+  bars(true);$('view').className='';$('secT').textContent=`${s.unit} ${i+1} von ${a.length}`;
+  $('prevB').disabled=false;$('prevB').textContent='Fertig';$('nextB').textContent=`Nächster ${s.unit} →`;$('nextB').className='b p';
+  let g='',h=`<p class="cnt">${esc(partOf(cur,s.part)?.name||'')} · Blatt ${Math.floor(i/s.rows.length)+1}</p><h1>${esc(s.unit)} ${i+1}</h1>`;
+  if(i>0&&s.fields.some(f=>f.cfg))h+=`<button class="b" id="cpPrev" style="min-height:44px;margin:0 0 14px">Leitung/Schutzorgane wie ${esc(s.unit)} ${i} übernehmen</button>`;
+  let open=false;
+  s.fields.forEach((f,j)=>{if(f.g&&f.g!==g){if(open)h+='</div>';h+=`<h3 class="fg">${esc(f.g)}</h3><div class="fgrid">`;open=true;g=f.g}else if(!open){h+='<div class="fgrid">';open=true}
+    const ph=f.auto?String(i+1):'';const dl=f.list?`<datalist id="dl${j}">${f.list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:'';
+    const wide=f.main||f.area||f.k==='bem';
+    h+=`<div class="fi${wide?' w':''}"><label class="lbl" for="r${j}">${esc(f.l)}</label>`+(f.area?`<textarea class="in ri" id="r${j}" data-k="${esc(f.k)}" style="min-height:${f.main?110:70}px">${esc(r[f.k])}</textarea>`:
+      `<input class="in ri" id="r${j}" data-k="${esc(f.k)}" type="text" autocomplete="off" enterkeyhint="next"${f.in?` inputmode="${f.in}"`:''}${f.list?` list="dl${j}"`:''} placeholder="${esc(ph)}" value="${esc(r[f.k])}">${dl}`)+'</div>'});
+  if(open)h+='</div>';
+  h+=`<div class="ioh" style="margin-top:22px"><button class="b" id="recDup">Duplizieren</button><button class="b" id="recDel" style="color:var(--bad)">Löschen</button></div>`;
+  $('view').innerHTML=h;window.scrollTo(0,0);
+  const ins=[...$('view').querySelectorAll('.ri')];
+  const upd=(k,x)=>{const b=[...(val(s.id)||[])];b[i]={...(b[i]||{}),[k]:x};setV(s.id,b)};
+  ins.forEach((el,j)=>{el.oninput=()=>upd(el.dataset.k,el.value);if(el.tagName==='INPUT')el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[j+1]?ins[j+1].focus():$('nextB').click()}}});
+  const first=ins.find(el=>!el.value&&!s.fields.find(f=>f.k===el.dataset.k).auto)||ins[1]||ins[0];setTimeout(()=>first&&first.focus({preventScroll:true}),60);
+  if($('cpPrev'))$('cpPrev').onclick=()=>{const pr=a[i-1]||{},b=[...a];b[i]={...r};s.fields.forEach(f=>{if(f.cfg&&pr[f.k]&&!b[i][f.k])b[i][f.k]=pr[f.k]});setV(s.id,b);render()};
+  $('recDup').onclick=()=>{const b=[...(val(s.id)||[])];const c={...b[i]};delete c.nr;s.fields.forEach(f=>{if(f.meas)delete c[f.k]});b.splice(i+1,0,c);setV(s.id,b);recEd.i=i+1;render()};
+  $('recDel').onclick=()=>confirmDlg(`${s.unit} ${i+1} löschen?`,'Löschen',()=>{const b=[...(val(s.id)||[])];b.splice(i,1);setV(s.id,b);recEd=null;render()});
+}
+function recNext(){const s=tp(cur).steps.find(x=>x.id===recEd.sid),a=val(s.id)||[];
+  if(!recFilled(a[recEd.i])&&recEd.i===a.length-1){recEd=null;render();return}
+  if(recEd.i<a.length-1){recEd.i++;render()}else newRec(s,false)}
+function recDone(){const s=tp(cur).steps.find(x=>x.id===recEd.sid),a=val(s.id)||[];
+  const b=a.filter((r,j)=>recFilled(r)||j!==recEd.i);if(b.length!==a.length)setV(s.id,b);recEd=null;render()}
+
+function go(d){const n=visible().length;idx=Math.max(0,Math.min(n,idx+d));touch();render()}
+function finish(vs,f){
+  const pn=part?partOf(cur,part):null;
+  $('secT').textContent=pn?pn.name+' · Abschluss':'Abschluss';
+  if(pn){$('nextB').textContent='Zur Projektübersicht';$('nextB').className='b y'}else{$('nextB').textContent='PDF erstellen';$('nextB').className='b y'}
+  const miss=vs.map((s,i)=>[s,i]).filter(([s])=>!filled(s));
+  const nxt=pn?tp(cur).parts[tp(cur).parts.findIndex(x=>x.id===part)+1]:null;
+  $('view').innerHTML=`<p class="cnt">${f} von ${vs.length} Punkten ausgefüllt</p><h1>${pn?esc(pn.name)+' fertig':'Protokoll fertigstellen'}</h1>
+  <p class="hint">Leere Punkte bleiben im PDF leer. Du kannst jederzeit zurück und ergänzen.</p>
+  ${nxt?`<button class="b p" id="nxB" style="width:100%;margin-bottom:10px">Weiter mit: ${esc(nxt.name)}</button>`:''}
+  <button class="b y" id="mkB" style="width:100%">PDF erstellen und speichern</button><button class="b p2" id="shB" style="width:100%;margin-top:10px">Protokoll anzeigen</button><p class="msg" id="pmsg" hidden></p>
+  ${miss.length?`<h4 style="margin:24px 0 6px;font-size:14px">Noch leer (${miss.length})</h4>${miss.map(([s,i])=>`<button class="ol" data-j="${i}"><span class="d"></span><span>${esc(s.title)}<br><span class="sm">${esc(s.sec)}</span></span></button>`).join('')}`:''}`;
+  $('mkB').onclick=()=>pdfStart(cur,$('pmsg'));$('shB').onclick=()=>{flush();show(cur.id)};
+  if($('nxB'))$('nxB').onclick=()=>open(cur.id,undefined,nxt.id);
+  $('view').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{idx=+b.dataset.j;render()});
+}
+function overview(){
+  if(recEd)recDone();
+  const vs=visible();let last='';
+  $('ov').innerHTML=`<div class="bar"><div class="t">Übersicht${part?' · '+esc(partOf(cur,part).name):''}</div><button class="ib" id="ovS">Anzeigen</button><button class="ib" id="ovX">Schließen</button></div><div class="in2">${vs.map((s,i)=>{const h=s.sec!==last?`<h4>${esc(s.sec)}</h4>`:'';last=s.sec;
+    return h+`<button class="ol${i===idx?' cur':''}" data-j="${i}"><span class="d${filled(s)?' f':''}"></span><span>${esc(s.title)}</span></button>`}).join('')}
+    <h4>Abschluss</h4><button class="ol" data-j="${vs.length}"><span class="d"></span><span>${part?'Abschluss dieses Teils':'PDF erstellen'}</span></button></div>`;
+  $('ov').hidden=false;$('ovX').onclick=()=>$('ov').hidden=true;$('ovS').onclick=()=>{$('ov').hidden=true;flush();show(cur.id)};
+  $('ov').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{idx=+b.dataset.j;$('ov').hidden=true;touch();render()});
+  const c=$('ov').querySelector('.cur');c&&c.scrollIntoView({block:'center'});
+}
+
+/* ---------- PDF ---------- */
+function pdfStart(p,msg){
+  const T=tp(p);if(!T.parts){makePdf(p,msg);return}
+  const opts=T.parts.filter(x=>x.pages);
+  const has0=x=>T.steps.some(s=>s.part===x.id&&filledV(s,p.v[s.id])),any=opts.some(has0),has=x=>any?has0(x):true;
+  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">PDF erstellen</p><p class="sm" style="margin:0 0 14px">Welche Teile sollen ins PDF?</p>
+  <div class="opts">${opts.map(x=>`<button class="op${has(x)?' on':''}" data-x="${esc(x.id)}"><span class="bx">${has(x)?'✓':''}</span><span>${esc(x.name)}<br><span class="sm2">${esc(partInfo(p,x))}</span></span></button>`).join('')}</div>
+  <div class="g" style="margin-top:14px"><button class="b" id="dN">Abbrechen</button><button class="b y" id="dY">Erstellen</button></div></div>`;
+  d.hidden=false;
+  d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.querySelector('.bx').textContent=b.classList.contains('on')?'✓':''});
+  $('dN').onclick=()=>d.hidden=true;
+  $('dY').onclick=()=>{const sel=[...d.querySelectorAll('[data-x].on')].map(b=>b.dataset.x);if(!sel.length){d.querySelector('.sm').textContent='Bitte mindestens einen Teil auswählen.';return}d.hidden=true;makePdf(p,msg,sel)};
+}
+const tplBytes={};
+async function lib(){if(window.PDFLib)return window.PDFLib;throw new Error('PDF-Bibliothek nicht geladen – App einmal mit Internet neu öffnen');await new Promise((ok,no)=>{const s=document.createElement('script');s.src='pdf-lib.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});return window.PDFLib}
+const clean=t=>String(t??'').replace(/Ω/g,'Ohm').replace(/Δ/g,'d').replace(/[\t\r]/g,' ').replace(/[^\n\x20-\x7E\xA0-\xFF€–—„“”‘’‚…•]/g,'?');
+async function makePdf(p,msg,parts){
+  const say=(t,e)=>{msg.hidden=false;msg.textContent=t;msg.className='msg'+(e?' err':'')};
+  try{
+    say('PDF wird erstellt …');
+    const L=await lib(),T=tp(p);
+    if(!tplBytes[T.file]){const b=await tplGet(T.file);if(!b){tplMissing(T,msg);return}tplBytes[T.file]=b}
+    const src=await L.PDFDocument.load(tplBytes[T.file].slice(0)),out=await L.PDFDocument.create();
+    const font=await out.embedFont(L.StandardFonts.Helvetica),ink=L.rgb(.04,.09,.42),W=(t,fs)=>font.widthOfTextAtSize(t,fs);
+    const defs=T.pages||src.getPages().map((_,i)=>({src:i}));
+    const OP=[];
+    for(const d of defs){if(parts&&d.part&&!parts.includes(d.part))continue;
+      let n=1;if(d.rec){const st=T.steps.find(s=>s.id===d.rec);n=Math.max(1,Math.ceil(recs(p,d.rec).length/st.rows.length))}
+      for(let k=0;k<n;k++){const [cp]=await out.copyPages(src,[d.src]);out.addPage(cp);OP.push({pg:cp,src:d.src,sheet:k,sheets:n})}}
+    const tg=pi=>OP.filter(o=>o.src===pi);
+    /* alte Vorlage (Blitzschutz): Koordinaten von oben */
+    const txt=(pg,x0,x1,y,t,fs=10,al)=>{t=clean(t).replace(/\n/g,' ').trim();if(!t)return;while(W(t,fs)>x1-x0-5&&fs>6)fs-=.5;while(W(t,fs)>x1-x0-5&&t.length>1)t=t.slice(0,-1);
+      const x=al==='c'?(x0+x1-W(t,fs))/2:x0+3;pg.drawText(t,{x,y:792-y+2.5,size:fs,font,color:ink})};
+    const box=(pg,x,y)=>{const cx=x+4.5,cy=792-y-4.5,d=3.2;for(const [a,b] of [[[-d,-d],[d,d]],[[-d,d],[d,-d]]])pg.drawLine({start:{x:cx+a[0],y:cy+a[1]},end:{x:cx+b[0],y:cy+b[1]},thickness:1.4,color:ink})};
+    /* Rechteck-Koordinaten (PDF-Einheiten) */
+    const txtR=(pg,r,t,fs0,al,bl)=>{t=clean(t).replace(/\n/g,' ').trim();if(!t)return;const w=r[2]-r[0]-4,h=r[3]-r[1];let fs=fs0||Math.min(10,h*.68);
+      while(W(t,fs)>w&&fs>5)fs-=.25;while(W(t,fs)>w&&t.length>1)t=t.slice(0,-1);
+      const x=al==='c'?(r[0]+r[2]-W(t,fs))/2:r[0]+2;pg.drawText(t,{x,y:bl!=null?bl:r[1]+(h-fs*.72)/2,size:fs,font,color:ink})};
+    const fitLines=(t,widths,fs)=>{const out=[];let li=0,line='';for(const para of t.split('\n')){for(const w of para.split(/\s+/).filter(Boolean)){const lw=widths(li);const tr=line?line+' '+w:w;
+        if(W(tr,fs)<=lw)line=tr;else{if(!line)return null;out.push(line);li++;line=w;if(W(w,fs)>widths(li))return null}}out.push(line);li++;line=''}return out};
+    const areaR=(pg,r,t,fs0=10,min=5,bl,vc)=>{t=clean(t).trim();if(!t)return;const w=r[2]-r[0]-4,h=r[3]-r[1];
+      for(let fs=fs0;fs>=min;fs-=.25){const lh=fs*1.15,max=bl!=null?Math.max(1,Math.floor((bl-r[1]-1)/lh)+1):Math.max(1,Math.floor((h-1)/lh));const ls=fitLines(t,()=>w,fs);
+        if(ls&&ls.length<=max||fs-.25<min){const use=(ls||[t]).slice(0,max);const nL=use.length,top=bl!=null?bl:(vc||max===1)?(r[1]+r[3])/2+((nL-1)*lh+fs*.72)/2-fs*.72:r[3]-fs-1;use.forEach((s,i)=>{let x=s;while(W(x,fs)>w&&x.length>1)x=x.slice(0,-1);pg.drawText(x,{x:r[0]+2,y:top-i*lh,size:fs,font,color:ink})});return}}};
+    const slotsWrap=(t,slots,draw,fs0=10)=>{t=clean(t).trim();if(!t)return;for(let fs=fs0;fs>=6;fs-=.5){const ls=fitLines(t,i=>slots[i]?slots[i].w:0,fs);if(ls&&ls.length<=slots.length||fs===6){(ls||[t]).slice(0,slots.length).forEach((s,i)=>s&&draw(slots[i],s,fs));return}}};
+    const boxR=(pg,r,on)=>{const s=Math.min(r[2]-r[0],r[3]-r[1]),x=r[0]+(r[2]-r[0]-s)/2,y=r[1]+(r[3]-r[1]-s)/2;
+      if(T.boxes)pg.drawRectangle({x:x+.5,y:y+.5,width:s-1,height:s-1,borderColor:L.rgb(.15,.15,.15),borderWidth:.6});
+      if(on){const m=s*.22;pg.drawLine({start:{x:x+m,y:y+m},end:{x:x+s-m,y:y+s-m},thickness:1.3,color:ink});pg.drawLine({start:{x:x+m,y:y+s-m},end:{x:x+s-m,y:y+m},thickness:1.3,color:ink})}};
+    const sigCache={};const sig=async v=>sigCache[v]||(sigCache[v]=await out.embedPng(v));
+    const sigR=async(pg,r,v)=>{const im=await sig(v);let h=Math.min(24,r[3]-r[1]-1),w=im.width/im.height*h;if(w>r[2]-r[0]-4){w=r[2]-r[0]-4;h=w*im.height/im.width}pg.drawImage(im,{x:r[0]+2,y:r[1]+1,width:w,height:h})};
+    const pls=s=>s.pdf?(Array.isArray(s.pdf)?s.pdf:[s.pdf]):[];
+    const messN=Math.max(1,Math.ceil(recs(p,'kreise').length/12));
+    for(const s of T.steps){
+      if(!condOk(s,p))continue;
+      const v=p.v[s.id],t=s.type;
+      if(s.id==='mbl'&&!filledV(s,v)&&recs(p,'kreise').length){for(const d of pls(s))for(const o of tg(d.p))txtR(o.pg,d.r,String(messN),10,'c');continue}
+      if(t==='records'){const a=recs(p,s.id),per=s.rows.length;
+        for(const o of tg(s.p)){if(s.blatt)txtR(o.pg,s.blatt.r,String(o.sheet+1),10,'c',s.blatt.bl);
+          a.slice(o.sheet*per,(o.sheet+1)*per).forEach((r,j)=>{const ry=s.rows[j],gi=o.sheet*per+j;
+            s.fields.forEach(f=>{const x=f.auto?(r[f.k]||String(gi+1)):r[f.k];if(!x)return;const rc=[f.x[0],ry[0],f.x[1],ry[1]];
+              if(f.area)areaR(o.pg,rc,x,9,5.5,null,true);else txtR(o.pg,rc,x,Math.min(8.5,(ry[1]-ry[0])*.55),f.auto||f.x[1]-f.x[0]<40?'c':'l')})})}
+        continue}
+      if(t==='ioGroup'){for(const o of tg(s.p))for(const it of s.items){const w=(v||{})[it.id];boxR(o.pg,it.ja,w==='i');boxR(o.pg,it.nein,w==='n');
+          const st=(x0,y,x1)=>o.pg.drawLine({start:{x:x0,y},end:{x:x1,y},thickness:.9,color:ink});
+          if(it.r){const tx=v&&v[it.id+'_t'];if(tx){txtR(o.pg,it.r,tx,8);if(!w){const c=clean(tx).trim();st(it.r[0]+1,(it.r[1]+it.r[3])/2,Math.min(it.r[2],it.r[0]+3+W(c,8)))}}}
+          else if(!w)(it.s||[]).forEach(z=>st(z[0],z[1],z[2]))}continue}
+      if(s.strikeEmpty&&!filledV(s,v))for(const o of tg(s.strikeEmpty.p))s.strikeEmpty.s.forEach(z=>o.pg.drawLine({start:{x:z[0],y:z[1]},end:{x:z[2],y:z[1]},thickness:.9,color:ink}));
+      if(t==='check'||t==='radio'){for(const op of s.opts){const on=t==='check'?(v||[]).includes(op.v):v===op.v;
+          if(op.r){for(const o of tg(op.p))boxR(o.pg,op.r,on)}else if(on&&op.x!=null){for(const o of tg(op.p))box(o.pg,op.x,op.y)}}
+        if(t==='radio'&&v)for(const d of pls(s))if(d.val){const op=s.opts.find(x=>x.v===v);for(const o of tg(d.p))txtR(o.pg,d.r,op?op.l:v,d.fs,null,d.bl)}
+        continue}
+      if(!filledV(s,v))continue;
+      if(t==='multi'){for(const o of tg(s.p))s.fields.forEach(f=>{if(v[f.k])txtR(o.pg,f.r,v[f.k],null,null,f.bl)});continue}
+      for(const d of pls(s))for(const o of tg(d.p)){const pg=o.pg;
+        if(d.r){
+          if(t==='text'||t==='num')txtR(pg,d.r,v,d.fs,d.al,d.bl);
+          else if(t==='date')txtR(pg,d.r,fmtD(v),d.fs,d.al,d.bl);
+          else if(t==='area')areaR(pg,d.r,v,d.fs||10,5,d.bl);
+          else if(t==='sig'&&sigOk(v))await sigR(pg,d.r,v);
+        }else if(d.rl&&t==='lines'){slotsWrap(v,d.rl.map(r=>({r,w:r[2]-r[0]-4})),(sl,s2,fs)=>txtR(pg,sl.r,s2,fs))}
+        else{
+          if(t==='text'||t==='num')txt(pg,d.x0,d.x1,d.y,v,d.fs||10,d.align);
+          else if(t==='date')txt(pg,d.x0,d.x1,d.y,fmtD(v));
+          else if(t==='yn'){if(v.a)box(pg,v.a==='ja'?320:355,d.y);if(v.r)slotsWrap(v.r,d.rem.map(l=>({l,w:l[1]-l[0]-5})),(sl,s2,fs)=>txt(pg,sl.l[0],sl.l[1],sl.l[2],s2,fs))}
+          else if(t==='lines')slotsWrap(v,d.lines.map(l=>({l,w:l[1]-l[0]-5})),(sl,s2,fs)=>txt(pg,sl.l[0],sl.l[1],sl.l[2],s2,fs));
+          else if(t==='table'){const cc=d.cols||COLS;v.filter(r=>r.n||r.v).slice(0,maxT(s)).forEach((r,i)=>{const row=d.rows[Math.floor(i/cc.length)],c=cc[i%cc.length];txt(pg,c[0],c[1],row[1]-6,r.n,9,'c');txt(pg,c[0],c[1],row[3]-6,r.v,9,'c')})}
+          else if(t==='sig'&&sigOk(v)){const im=await sig(v);let h=24,w=im.width/im.height*h;if(w>d.x1-d.x0-6){w=d.x1-d.x0-6;h=w*im.height/im.width}pg.drawImage(im,{x:d.x0+4,y:792-d.y+1,width:w,height:h})}
+        }}
+    }
+    const bytes=await out.save();
+    const nm=('Messprotokoll_'+T.name+'_'+pname(p)+'_'+fmtD(p.v.datum||today())).replace(/[^\wÄÖÜäöüß.-]+/g,'_').slice(0,120)+'.pdf';
+    const blob=new Blob([bytes],{type:'application/pdf'});
+    if(dl){try{await dl.save({filename:nm,data:blob});say('PDF gespeichert: '+nm)}
+      catch(e){const c=e&&e.code;say(c==='declined'?'Speichern abgebrochen.':c==='host_unavailable'?'Die App kann hier keine Dateien speichern. Öffne das Protokoll im Browser (Chrome), dann klappt der Download.':c==='rate_limited'?'Bitte kurz warten und erneut tippen.':'Speichern nicht möglich ('+(c||'Fehler')+').',c!=='declined')}}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();a.remove();say('PDF gespeichert (Downloads): '+nm);
+      try{const file=new File([blob],nm,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){const b=document.createElement('button');b.className='b p';b.style.cssText='width:100%;margin-top:10px';b.textContent='PDF teilen (Mail, Teams …)';
+        b.onclick=()=>navigator.share({files:[file],title:nm}).catch(()=>{});msg.after(b)}}catch(e){}}
+  }catch(e){say('PDF konnte nicht erstellt werden: '+(e&&e.message||e),true)}
+}
+
+/* ---------- events & init ---------- */
+$('prevB').onclick=()=>{if(recEd)recDone();else go(-1)};
+$('nextB').onclick=()=>{if(recEd){recNext();return}if(idx>=visible().length){if(part)hub(cur.id);else pdfStart(cur,$('pmsg'))}else go(1)};
+$('homeBtn').onclick=()=>{if(recEd){recDone();}back()};
+$('ovBtn').onclick=overview;
+$('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur)return;
+  if(b.id==='newB')pickKat();
+  else if(b.dataset.o)open(b.dataset.o);
+  else if(b.dataset.s)show(b.dataset.s);
+  else if(b.dataset.c)newProt(null,P[b.dataset.c]);
+  else if(b.dataset.pdf)pdfStart(P[b.dataset.pdf],$('hmsg'));
+  else if(b.dataset.d){const p=P[b.dataset.d];confirmDlg(`„${pname(p)}“ wirklich löschen?`,'Löschen',()=>{delete P[p.id];dirty.add(p.id);lsSave();flush();home()})}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+(async()=>{await lsLoad();await tplInfo();home();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+  if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'){try{const reg=await navigator.serviceWorker.register('sw.js');
+    reg.onupdatefound=()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const m=document.createElement('div');m.className='upd';m.innerHTML='Neue Version verfügbar <button class="b p" id="updB">Neu laden</button>';document.body.appendChild(m);$('updB').onclick=()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());w.postMessage('skip')}}})}}catch(e){}}
+})();
+}
+</script>
+</script>
+</body>
+</html>
