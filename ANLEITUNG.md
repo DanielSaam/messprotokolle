@@ -44,7 +44,7 @@ Die leeren DB-Vordrucke sind **nicht** im Paket. Jeder lädt sie einmalig selbst
 
 1. Die beiden leeren PDF-Vordrucke aufs Handy holen (z. B. aus Mail, OneDrive oder Teams):
    - Blitzschutz: Prüfungsnachweis 954.9105 (5 Seiten)
-   - Niederspannung: 954.0102 V01–V03 (4 oder 5 Seiten, die Originaldatei mit Formularfeldern ist in Ordnung)
+   - Niederspannung: 954.0102 V01–V04 (alle 5 Seiten, die Originaldatei mit Formularfeldern ist in Ordnung – Seite 5 wird für „über 1 kV“ gebraucht)
 2. In der App auf der Startseite unter **„Vordrucke“** jeweils **„Laden“** tippen und die Datei wählen.
 3. Die App prüft, ob es der richtige Vordruck ist, und speichert eine eigene Kopie nur auf diesem Gerät. Die Originaldatei kann danach gelöscht werden.
 
