@@ -161,7 +161,207 @@ textarea.in{min-height:140px;resize:vertical;line-height:1.4}
 .dlg .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sync{font-size:12px;color:var(--mut);margin-top:26px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+
+/* ===== Design-Auffrischung: ruhige Flächen, weiche Karten, klare Hierarchie ===== */
+:root{--page:light-dark(#f2f4f8,#0b0e13);--bg:light-dark(#fff,#151a22);--card:light-dark(#f5f7fa,#1b212b);--line:light-dark(#dde2ea,#2b333f);--acc:light-dark(#1f3dff,#8293ff);--accSoft:light-dark(#eaeeff,#1d2550);--okc:light-dark(#1d7a44,#7fd49a);--sh:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.05);--sh2:0 10px 30px rgba(16,24,40,.18);--r:16px}
+body{background:var(--page);-webkit-font-smoothing:antialiased}
+.bar{background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 14px 10px}
+.bar .t{font-size:15px;text-align:center}
+.ib{background:var(--bg);box-shadow:var(--sh);border-color:transparent}
+.prog{height:8px;margin:0 14px;background:var(--line);border-radius:99px}
+.prog i{background:linear-gradient(90deg,var(--acc),light-dark(#5b74ff,#a9b5ff));border-radius:99px}
+main{padding:22px 16px 130px}
+.cnt{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.01em}
+.step .cnt{display:inline-flex;gap:8px;align-items:center;background:var(--accSoft);color:var(--acc);padding:4px 12px;border-radius:99px;margin-bottom:12px}
+.step .cnt .pp{opacity:.75;font-weight:500}
+h1{letter-spacing:-.02em}
+.in{background:var(--bg);border-color:var(--line);transition:border-color .15s,box-shadow .15s}
+.in:focus{border-color:var(--acc);box-shadow:0 0 0 4px var(--accSoft)}
+.op{background:var(--bg);border-color:transparent;box-shadow:var(--sh);transition:transform .08s,background .15s,border-color .15s}
+.op:active{transform:scale(.985)}
+.op:hover{border-color:var(--line)}
+.b{background:var(--bg);border-color:var(--line);transition:transform .08s,filter .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.b:active:not(:disabled){transform:scale(.98)}
+.b.p{box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 35%,transparent)}
+.b.p2{background:var(--accSoft);border-color:transparent}
+.b svg,.ac svg{width:20px;height:20px;flex:none}
+.nav{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.it,.pc,.rc{background:var(--bg);border:1px solid transparent;box-shadow:var(--sh);border-radius:var(--r)}
+.pc{transition:border-color .15s,transform .08s}.pc:active{transform:scale(.99)}
+.pn{background:var(--accSoft);color:var(--acc)}
+.bk{background:var(--bg);border:0;border-radius:var(--r);padding:16px;margin-top:22px;box-shadow:var(--sh)}
+.bk.warn{border:2px solid var(--sig);box-shadow:var(--sh)}
+.kpi div{background:var(--bg);box-shadow:var(--sh)}
+.shw .sec,.ov .in2{}
+.sec{background:var(--bg);border-radius:var(--r);padding:12px 14px 4px;box-shadow:var(--sh)}
+.sec h2{border-bottom:0;color:var(--acc);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.rw:last-child{border-bottom:0}
+.ov{background:var(--page)}
+.dlg{background:rgba(10,14,20,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fd .15s ease-out}
+.dlg>div{border-radius:22px;box-shadow:var(--sh2);animation:pop .18s ease-out}
+@media(max-width:520px){.dlg{place-items:end center;padding:0}.dlg>div{max-width:none;border-radius:22px 22px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.2,.8,.2,1)}}
+@keyframes fd{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.96)}}@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.cf{background:var(--bg);border-color:transparent;box-shadow:var(--sh)}
+.srt select{background:var(--bg)}
+.msg{background:var(--bg);box-shadow:var(--sh)}
+.upd{box-shadow:var(--sh2)}
+/* Startseite */
+.hero{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+.hero img{width:52px;height:52px;border-radius:14px;box-shadow:var(--sh);flex:none}
+.hero h1{margin:0;font-size:28px}
+.hero p{margin:2px 0 0;color:var(--mut);font-size:14px;line-height:1.35}
+.newB{width:100%;min-height:60px;font-size:19px;border-radius:16px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}
+.qa .b{min-height:56px;font-size:15px;justify-content:flex-start;padding:0 14px;text-align:left;line-height:1.2;border-color:transparent;box-shadow:var(--sh)}
+.qa .b svg{color:var(--acc)}
+.qa .b .wn{color:light-dark(#a35200,#ffb86b);margin-left:auto}
+.lh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 2px 0}
+.lh h2{margin:0;font-size:18px}
+.tools{margin-top:12px}
+.srch{padding-left:44px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a93a0' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center/20px;border-color:transparent;box-shadow:var(--sh)}
+.list{margin-top:12px}
+.it{padding:0;overflow:hidden}
+.it .hd{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 16px 10px;color:inherit}
+.it .nm{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;overflow-wrap:anywhere}.it .nm .go{margin-left:auto;font-size:24px;line-height:1}
+.it .hd p{margin:2px 0 0}
+.kt{background:var(--accSoft);padding:2px 9px;border-radius:99px;margin-bottom:6px}
+.mtr{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--mut);font-weight:600}
+.mtr .meter{flex:1;margin:0;height:6px;background:var(--line);border-radius:99px}.mtr .meter i{background:var(--acc);border-radius:99px}
+.mtr.done .meter i{background:var(--okc)}.mtr.done{color:var(--okc)}
+.it .acts{display:flex;gap:0;border-top:1px solid var(--line);padding:0}
+.it .acts .ac{flex:1;min-height:48px;border:0;border-right:1px solid var(--line);background:none;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink);padding:0 4px}
+.it .acts .ac:last-child{border-right:0}.it .acts .ac.del{flex:0 0 56px}.it .acts .ac.del{color:var(--bad)}.it .acts .ac.pr{color:var(--acc)}
+.it .acts .ac:active{background:var(--card)}
+.it .acts .ac svg{width:18px;height:18px}
+@media(max-width:360px){.it .acts .ac span{display:none}}
+.empty{text-align:center;padding:34px 18px;background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);color:var(--mut)}
+.empty svg{width:44px;height:44px;color:var(--acc);opacity:.8}.empty b{display:block;color:var(--ink);font-size:17px;margin:8px 0 4px}
+.its{padding:14px 16px}
+.op.kat{min-height:78px;gap:14px}.op.kat .ki{width:44px;height:44px;border-radius:12px;background:var(--accSoft);color:var(--acc);display:grid;place-items:center;flex:none}.op.kat .ki svg{width:24px;height:24px}.op.kat .sm{line-height:1.35;display:inline-block;margin-top:2px}
+.sync{text-align:center}
+.in:focus-visible{outline:none}
+
+
+/* ===== Messgeräte ===== */
+.pgh{display:flex;align-items:center;gap:12px;margin:0 0 6px}.pgh h1{margin:0;flex:1}
+.bkb{width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);box-shadow:var(--sh);font-size:22px;display:grid;place-items:center;flex:none}
+.gsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 4px}
+.gsum div{background:var(--bg);border-radius:12px;box-shadow:var(--sh);padding:10px 12px}.gsum b{display:block;font-size:22px;line-height:1.1}.gsum span{font-size:12px;color:var(--mut)}
+.gsum .ok b{color:var(--okc)}.gsum .warn b{color:light-dark(#a35200,#ffb86b)}.gsum .bad b{color:var(--bad)}
+.gc .hd{display:flex;gap:14px;align-items:flex-start}
+.gico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--accSoft);color:var(--acc)}.gico svg{width:24px;height:24px}
+.gico.ok{background:light-dark(#e3f5ea,#163222);color:var(--okc)}.gico.warn{background:light-dark(#fff0dc,#3a2a12);color:light-dark(#a35200,#ffb86b)}.gico.bad{background:light-dark(#fde7e5,#3a1714);color:var(--bad)}
+.gb{flex:1;display:grid;gap:3px}.gb .nm{font-size:17px}
+.gmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.sn{font:600 12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card);border-radius:6px;padding:1px 7px;color:var(--ink)}
+.gnote{font-size:13.5px;color:var(--mut);margin-top:6px;font-style:italic;overflow-wrap:anywhere}
+.gadd{width:100%;min-height:56px;margin-top:16px}
+/* Dialog Messgerät */
+.dh{font-weight:800;font-size:20px;margin:0 0 2px}.dsub{margin:0 0 6px!important;font-size:14px!important;color:var(--mut)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.dlg .in{font-size:17px;padding:12px 14px}
+.kq{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dlg p.derr{color:var(--bad);font-size:14px;font-weight:600;margin:10px 0 0}.dlg p.dh{font-size:20px;margin:0 0 2px}
+.gpk .op .st{margin-top:4px}
+.gmeta .st{white-space:normal;flex:0 1 auto}
+
+
+/* ===== Abschluss & PDF ===== */
+.finh{display:flex;gap:16px;align-items:center;background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+.finh h1{margin:0 0 2px;font-size:24px}.finh .cnt{margin:0 0 2px}.finh p.sm{margin:0}
+.ring{position:relative;width:84px;height:84px;flex:none}.ring svg{width:84px;height:84px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}.ring .rb{stroke:var(--line)}.ring .rf{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.ring.done .rf{stroke:var(--okc)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:800}
+.ckc{background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:14px;border:2px solid var(--sig)}
+.ckc.ok{border-color:transparent;background:light-dark(#e3f5ea,#163222);color:var(--okc)}
+.ckh{display:flex;gap:12px;align-items:center}.ckh b{font-size:16px;display:block}.ckh .sm{display:block}
+.ckc.ok .ckh .sm{color:inherit;opacity:.85}
+.ckh .gico{width:40px;height:40px}.ckh .gico svg{width:22px;height:22px}
+.ckc.ok .gico{background:transparent}
+.cki{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:12px 2px;font-size:15px;line-height:1.35;color:var(--ink)}
+.cki:first-of-type{margin-top:10px}.cki>span{flex:1;display:grid;gap:2px}.cki .src{font-size:10.5px}.cki .go{font-size:22px;color:var(--mut)}
+.cki>span.dot,.cki>span.go{flex:none}.cki.more{justify-content:center;color:var(--acc);font-weight:700}.msg{overflow-wrap:anywhere}
+.cki .dot{width:8px;height:8px;border-radius:50%;background:light-dark(#d98a2b,#ffb86b);flex:none}
+.fact{display:grid;gap:10px;margin-bottom:6px}.fact .b{width:100%;min-height:58px}.fact .b.y{font-size:19px}.fact .b svg{width:22px;height:22px}
+.fmiss{background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:4px 14px;margin-top:16px}
+.fmiss summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:700;list-style:none}.fmiss summary::-webkit-details-marker{display:none}
+.fmiss summary::after{content:'›';margin-left:auto;font-size:22px;color:var(--mut);transition:transform .15s}.fmiss[open] summary::after{transform:rotate(90deg)}
+.fmiss summary small{font-weight:400;color:var(--mut)}
+.fmiss h4{margin:12px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.fmiss .ol span:last-child{flex:none}.fmiss .ol span:nth-child(2){flex:1}.fmiss .ol .go{font-size:20px;color:var(--mut)}
+.fmiss .ol{border-bottom:1px solid var(--line);min-height:46px;padding:8px 2px}.fmiss .ol:last-child{border-bottom:0}
+.msg.ok{background:light-dark(#e3f5ea,#163222);color:var(--okc);font-weight:600;box-shadow:none}
+.dhx{display:flex;gap:12px;align-items:center;margin-bottom:12px}.dhx .gico{width:42px;height:42px}.dhx .gico svg{width:22px;height:22px}
+.dlg .dhx p{margin:0}.dlg .dhx .t1{font-weight:800;font-size:19px;line-height:1.2}.dlg .dhx .t2{font-size:14px;color:var(--mut)}
+.dlg .ckl .cki:first-of-type{margin-top:0}
+.pvb .t{display:grid;text-align:left;line-height:1.2}.pvb .t small{font-weight:400;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.pvw{background:light-dark(#dfe3ea,#05070a)}
+.pvp canvas{border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.pvp figcaption{display:block;width:max-content;margin:8px auto 0;background:var(--bg);color:var(--mut);border-radius:99px;padding:2px 10px;font-weight:600}
+.pvl{display:grid;place-items:center;gap:12px;padding:80px 16px;color:var(--mut);font-weight:600}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.pvn{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pvn div.s3{grid-template-columns:1fr 1fr 1.4fr}
+.pvn .b svg{width:20px;height:20px}
+/* ===== Mängelliste ===== */
+.sugc{background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);border:2px solid var(--sig);padding:14px;margin:0 0 16px}
+.sgh{display:flex;gap:12px;align-items:flex-start;margin-bottom:6px}.sgh b{font-size:17px}.sgh p{margin:2px 0 0}
+.sgh .gico{width:40px;height:40px}.sgh .gico svg{width:22px;height:22px}
+.sugc .sgr{align-items:flex-start;padding:12px 0}.sugc .sgr:last-of-type{border-bottom:0}
+.sugc .sgr>span{display:grid;gap:4px;font-size:15px;line-height:1.35}
+.src{justify-self:start;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:1px 8px;border-radius:99px;background:var(--card);color:var(--mut)}
+.src.k{background:light-dark(#fde7e5,#3a1714);color:var(--bad)}.src.p{background:light-dark(#fff0dc,#3a2a12);color:light-dark(#a35200,#ffb86b)}
+.sgb{min-height:40px!important;font-size:14px!important;padding:0 12px!important;flex:none;border-color:var(--acc)!important;color:var(--acc)}.sgb svg{width:16px!important;height:16px!important}
+.sugc #sgAll{width:100%;margin-top:8px}
+.mok{display:flex;gap:10px;align-items:center;background:light-dark(#e3f5ea,#163222);color:var(--okc);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-weight:600;font-size:14px}.mok svg{width:20px;height:20px;flex:none}
+.rc.mgl::before{background:var(--bad)}.rc.mgl b{background:light-dark(#fde7e5,#3a1714);color:var(--bad)}
+.rc.mgl .rt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;line-height:1.35}
+.rc.mgl small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rh .rsub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qc.wrap{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
+.qc.wrap .qcb{font-weight:500}
+.qlb{font-size:12px;color:var(--mut);font-weight:600;margin:10px 0 0;display:block}
+.step .qc.wrap{margin-top:12px}.step .qc.wrap .qcb{min-height:44px;font-size:16px;padding:0 16px}
+/* ===== Stromkreis-/Datensatz-Erfassung ===== */
+.rh{background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:14px 14px 12px;margin-bottom:14px}
+.rh .rt1{display:flex;align-items:center;gap:10px}
+.rh h1{flex:1;margin:0;font-size:26px}
+.pgr{display:flex;gap:6px}.pgr button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px;line-height:1;display:grid;place-items:center}.pgr button:disabled{opacity:.35}
+.rh .rsub{margin:4px 0 0;color:var(--mut);font-size:15px;overflow-wrap:anywhere;min-height:1.4em}
+.rst{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.rst:empty{display:none}
+.st{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--card);color:var(--mut)}
+.st.ok{background:light-dark(#e3f5ea,#163222);color:var(--okc)}.st.bad{background:light-dark(#fde7e5,#3a1714);color:var(--bad)}.st.warn{background:light-dark(#fff0dc,#3a2a12);color:light-dark(#a35200,#ffb86b)}
+.cpv{width:100%;min-height:48px;margin:0 0 14px;font-size:15px;border-style:dashed}
+.fgc{background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:4px 14px 14px;margin-bottom:12px}
+.fgc .fg{display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid var(--line);margin:10px 0 2px;padding-bottom:8px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.fgc .fg .st{text-transform:none;letter-spacing:0;font-size:12px;padding:2px 8px}
+.fgc .fgrid .in{background:var(--card);border-color:transparent}
+.fgc .fgrid .in:focus{background:var(--bg);border-color:var(--acc)}
+.fi:has(.lim.ok) .in{border-color:light-dark(#9fd8b3,#2f6b45)}
+.fi:has(.lim.bad) .in{background:light-dark(#fff5f4,#2a1412)}
+.qc{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.qc::-webkit-scrollbar{display:none}
+.qcb{flex:none;min-height:36px;min-width:40px;padding:0 11px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:14px;font-weight:600;color:var(--ink)}
+.qcb.on{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.rfa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.rfa .b{min-height:50px;font-size:16px}.rfa .del{color:var(--bad)}
+.rhelp{margin-top:12px;background:var(--bg);border-radius:12px;padding:10px 14px;box-shadow:var(--sh)}.rhelp summary{cursor:pointer;font-weight:600;min-height:28px}
+/* Liste */
+.rsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.rsum div{background:var(--bg);border-radius:12px;box-shadow:var(--sh);padding:8px 10px}.rsum b{display:block;font-size:20px;line-height:1.15}.rsum span{font-size:12px;color:var(--mut)}
+.rsum .bad b{color:var(--bad)}.rsum .warn b{color:light-dark(#a35200,#ffb86b)}.rsum .ok b{color:var(--okc)}
+.rc{position:relative;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:12px 12px 12px 16px;overflow:hidden}
+.rc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--line)}
+.rc.ok::before{background:var(--okc)}.rc.bad::before{background:var(--bad)}.rc.warn::before{background:light-dark(#d98a2b,#ffb86b)}
+.rc b{grid-row:span 2;width:36px;height:36px;min-width:0;border-radius:50%;background:var(--accSoft);color:var(--acc);display:grid;place-items:center;font-size:15px}
+.rc .rt{font-size:16px}.rc small{grid-column:2;line-height:1.4}
+.rc .go{grid-column:3;grid-row:1/span 2;font-size:24px}
+.rc .tag{font-size:12px;vertical-align:1px}
+.blt{text-transform:uppercase;letter-spacing:.05em;margin:14px 2px 2px}
+.radd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.radd .b{min-height:56px}.radd .b:only-child{grid-column:1/-1}
+.rinfo{text-align:center;margin-top:10px}
+.remp{text-align:center;padding:26px 16px;background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);color:var(--mut)}.remp svg{width:40px;height:40px;color:var(--acc)}.remp b{display:block;color:var(--ink);margin:6px 0 2px;font-size:16px}
+.top .b:not(.p):not(.p2):not(.y){border-color:transparent;box-shadow:var(--sh)}.rw{border-radius:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -192,6 +392,8 @@ const ready=k=>!!(TPL[k].steps&&TPL[k].steps.length);
 const LS='mp-blitz-v1';
 const maxT=s=>s.pdf.rows.length*(s.pdf.cols||COLS).length;
 const $=id=>document.getElementById(id);
+const ICP={plus:'<path d="M12 5v14M5 12h14"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dup:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',clip:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P={};
 let cur=null, idx=0, part=null, recEd=null, db=null, col=null, dl=null;
@@ -227,7 +429,7 @@ async function flush(){
   }
   const s=$('syncL'); if(s) s.textContent=syncTxt();
 }
-const syncTxt=()=>'Offline-Version 20261127-1439 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
+const syncTxt=()=>'Offline-Version 20261202-2000 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
 
 /* ---------- helpers ---------- */
 const val=id=>cur.v[id];
@@ -269,12 +471,11 @@ function home(){
   if(SEL&&!$('list'))SEL=null;cur=null;part=null;recEd=null;bars(false);
   $('view').className='home';
   purgeTrash();const n=live().length,nT=trashed().length;
-  $('view').innerHTML=`<p class="cnt">Prüfprotokolle ausfüllen</p><h1>Messprotokolle</h1>
-  <p class="hint">Fragt alle Punkte des Vordrucks nacheinander ab und füllt daraus das PDF aus.</p>
+  $('view').innerHTML=`<div class="hero"><img src="icon-192.png" alt=""><div><h1>Messprotokolle</h1><p>Schritt für Schritt durch den Vordruck – am Ende das fertige PDF.</p></div></div>
+  <button class="b p newB" id="newB">${ic('plus')}Neues Protokoll</button>
+  <div class="qa"><button class="b" id="gerB">${ic('gauge')}<span>Messgeräte${GER.length?` (${GER.length})`:''}</span>${GER.some(g=>{const k=kalSt(g);return k&&k.l!=='ok'})?'<b class="wn" title="Kalibrierung prüfen">⚠</b>':''}</button><button class="b" id="ovxB"${live().length?'':' disabled'}>${ic('table')}<span>Tabellen&shy;übersicht</span></button></div>
   ${Object.keys(TPL).every(tplOk)?'':tplCard(true)}
-  <button class="b p" id="newB" style="width:100%">+ Neues Protokoll</button>
-  <div class="ioh" style="margin:10px 0 0"><button class="b" id="gerB">Messgeräte${GER.length?` (${GER.length})`:''}${GER.some(g=>{const k=kalSt(g);return k&&k.l!=='ok'})?' ⚠':''}</button><button class="b" id="ovxB"${live().length?'':' disabled'}>Übersicht als Tabelle</button></div>
-  ${n?`<div class="tools"><input class="in srch" id="q" type="search" placeholder="Suchen: Anlage, Ort, Platz, Datum …" autocomplete="off" enterkeyhint="search" aria-label="Protokolle durchsuchen" value="${esc(Q)}">
+  ${n?`<div class="lh"><h2>Meine Protokolle</h2><span class="sm">${n}</span></div><div class="tools"><input class="in srch" id="q" type="search" placeholder="Suchen: Anlage, Ort, Platz, Datum …" autocomplete="off" enterkeyhint="search" aria-label="Protokolle durchsuchen" value="${esc(Q)}">
   <div class="chipsF" id="katF">${[['all','Alle'],...Object.entries(TPL).map(([k,t])=>[k,t.name])].map(([k,l])=>{const c=k==='all'?n:live().filter(p=>(p.kat||'blitz')===k).length;return `<button class="cf${KAT===k?' on':''}" data-k="${k}">${esc(l)} <small>${c}</small></button>`}).join('')}</div>
   <label class="srt"><span>Sortieren</span><select id="srt">${Object.entries(SORTS).map(([k,v])=>`<option value="${k}"${k===SORT?' selected':''}>${esc(v[0])}</option>`).join('')}</select></label></div>`:''}
   <div class="list" id="list"></div>
@@ -299,9 +500,10 @@ function renderList(){
   const arr=all.filter(p=>{if(!terms.length)return true;const hay=norm([tp(p).name,fmtD(p.v.datum),...strs(p.v)].join(' '));return terms.every(t=>hay.includes(t))}).sort(SORTS[SORT]?.[1]||SORTS.upd[1]);
   LASTARR=arr;$('list').innerHTML=(SEL?`<div class="selbar"><span><b id="selN">${SEL.size}</b> ausgewählt</span><button class="lnk" id="selAll">${arr.length&&arr.every(p=>SEL.has(p.id))?'Keine':'Alle'}</button><button class="lnk" id="selX">Abbrechen</button></div>`:(arr.length>1?'<button class="lnk" id="selOn">Mehrere auswählen</button>':''))+(terms.length?`<p class="sm">${arr.length} von ${all.length} Protokollen</p>`:'')+(arr.length?arr.map(p=>{const f=prog(p);
     if(SEL)return `<button class="it its${SEL.has(p.id)?' on':''}" data-sel="${esc(p.id)}"><span class="bx">${SEL.has(p.id)?'✓':''}</span><span><span class="kt">${esc(tp(p).name)}</span><h3>${esc(pname(p))}</h3><p>${esc([p.v.platz,p.v.adr||p.v.ort,fmtD(p.v.datum)].filter(Boolean).join(' · ')||'Noch keine Angaben')}</p></span></button>`;
-    return `<div class="it"><span class="kt">${esc(tp(p).name)}</span><h3>${esc(pname(p))}</h3><p>${esc([p.v.platz,p.v.adr||p.v.ort,fmtD(p.v.datum)].filter(Boolean).join(' · ')||'Noch keine Angaben')} · zuletzt ${esc(new Date(p.updated).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</p>
-    <div class="meter"><i style="width:${Math.round(f*100)}%"></i></div>
-    <div class="acts"><button class="b p" data-s="${esc(p.id)}">Anzeigen</button><button class="b p2" data-o="${esc(p.id)}">${tp(p).parts?'Öffnen':'Weiter ausfüllen'}</button><button class="b" data-pdf="${esc(p.id)}">PDF</button><button class="b" data-c="${esc(p.id)}">Kopie</button><button class="b" data-d="${esc(p.id)}" aria-label="Löschen">Löschen</button></div></div>`}).join(''):`<p class="sm">${all.length?'Kein Protokoll passt zur Suche.':(KAT!=='all'&&live().length?'Keine Protokolle in dieser Kategorie.':'Noch keine Protokolle gespeichert.')}</p>`);
+    const pc=Math.round(f*100);
+    return `<div class="it"><button class="hd" data-o="${esc(p.id)}" aria-label="${esc(pname(p))} – ${tp(p).parts?'öffnen':'weiter ausfüllen'}"><span class="kt">${esc(tp(p).name)}</span><span class="nm">${esc(pname(p))}<span class="go" aria-hidden="true">›</span></span><p>${esc([p.v.platz,p.v.adr||p.v.ort,fmtD(p.v.datum)].filter(Boolean).join(' · ')||'Noch keine Angaben')}</p>
+    <div class="mtr${pc>=100?' done':''}"><div class="meter"><i style="width:${pc}%"></i></div><span>${pc>=100?'✓ vollständig':pc+' %'} · ${esc(new Date(p.updated).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</span></div></button>
+    <div class="acts"><button class="ac" data-s="${esc(p.id)}">${ic('eye')}<span>Anzeigen</span></button><button class="ac pr" data-pdf="${esc(p.id)}">${ic('file')}<span>PDF</span></button><button class="ac" data-c="${esc(p.id)}">${ic('copy')}<span>Kopie</span></button><button class="ac del" data-d="${esc(p.id)}" aria-label="Löschen" title="Löschen">${ic('trash')}</button></div></div>`}).join(''):(all.length?'<p class="sm">Kein Protokoll passt zur Suche.</p>':`<div class="empty">${ic('clip')}<b>${KAT!=='all'&&live().length?'Keine Protokolle in dieser Kategorie':'Noch keine Protokolle'}</b>Tippe auf „Neues Protokoll“, um loszulegen.</div>`));
   if($('selOn'))$('selOn').onclick=()=>{SEL=new Set();renderList()};
   if($('selX'))$('selX').onclick=()=>{SEL=null;renderList()};
   if($('selAll'))$('selAll').onclick=()=>{const allOn=LASTARR.every(p=>SEL.has(p.id));LASTARR.forEach(p=>allOn?SEL.delete(p.id):SEL.add(p.id));renderList()};
@@ -311,7 +513,7 @@ function renderList(){
 
 function pickKat(){
   const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Neues Protokoll</p><p class="sm" style="margin:0 0 14px">Welches Protokoll möchtest du erstellen?</p>
-  <div class="opts">${Object.entries(TPL).map(([k,t])=>`<button class="op kat" data-nk="${k}"${ready(k)?'':' disabled'}><span><b>${esc(t.name)}</b><br><span class="sm">${esc(ready(k)?t.full:t.full+' – Vorlage folgt')}</span></span></button>`).join('')}</div>
+  <div class="opts">${Object.entries(TPL).map(([k,t])=>`<button class="op kat" data-nk="${k}"${ready(k)?'':' disabled'}><span class="ki">${ic(k==='blitz'?'bolt':'plug')}</span><span><b>${esc(t.name)}</b><br><span class="sm">${esc(ready(k)?t.full:t.full+' – Vorlage folgt')}</span></span></button>`).join('')}</div>
   <button class="b" id="dN" style="width:100%;margin-top:12px">Abbrechen</button></div>`;
   d.hidden=false;$('dN').onclick=()=>d.hidden=true;
   d.querySelectorAll('[data-nk]').forEach(b=>b.onclick=()=>{d.hidden=true;newProt(b.dataset.nk)});
@@ -433,32 +635,51 @@ function gerSave(){const t=Date.now();try{localStorage.setItem(LS+'-ger',JSON.st
 const gerOk=g=>g&&typeof g==='object'&&typeof g.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(g.id);
 const gerClean=g=>({id:g.id,name:String(g.name||'').slice(0,80),f:String(g.f||'').slice(0,80),t:String(g.t||'').slice(0,80),n:String(g.n||'').slice(0,80),kal:/^\d{4}-\d\d-\d\d$/.test(g.kal||'')?g.kal:'',notiz:String(g.notiz||'').slice(0,300)});
 function kalSt(g){if(!g||!g.kal)return null;const t=today();if(g.kal<t)return {l:'bad',m:'Kalibrierung abgelaufen ('+fmtD(g.kal)+')'};const d=(new Date(g.kal)-new Date(t))/864e5;return d<=30?{l:'warn',m:'Kalibrierung läuft ab am '+fmtD(g.kal)}:{l:'ok',m:'kalibriert bis '+fmtD(g.kal)}}
+const kalTage=g=>g&&g.kal?Math.round((new Date(g.kal)-new Date(today()))/864e5):null;
+const kalTxt=g=>{const k=kalSt(g),d=kalTage(g);if(!k)return '';return k.l==='bad'?`abgelaufen seit ${fmtD(g.kal)}`:`kalibriert bis ${fmtD(g.kal)}`+(d<=60?` · noch ${d} Tag${d===1?'':'e'}`:'')};
+const kalChip=g=>{const k=kalSt(g);return k?`<span class="st ${k.l}">${k.l==='ok'?'✓':k.l==='bad'?'✗':'⚠'} ${esc(kalTxt(g))}</span>`:'<span class="st">Kalibrierung nicht hinterlegt</span>'};
 const gerTitle=g=>[g.f,g.t].filter(Boolean).join(' ')||g.name||'Messgerät';
 const GFAB=['Fluke','Gossen Metrawatt','Benning','Metrel','Chauvin Arnoux','Megger','Kyoritsu','HT Instruments','Beha-Amprobe','Sonel'];
 function geraete(){
-  cur=null;part=null;recEd=null;bars(false);$('view').className='hub';
-  const warn=GER.filter(g=>{const k=kalSt(g);return k&&k.l!=='ok'}).length;
-  $('view').innerHTML=`<div class="top"><button class="b" id="bkB">← Liste</button></div>
-  <p class="cnt">Verwaltung</p><h1>Messgeräte</h1><p class="hint">Einmal anlegen, im Messprotokoll dann nur noch antippen.</p>
-  ${warn?`<p class="msg err">${warn} Messgerät${warn>1?'e':''} mit abgelaufener oder bald ablaufender Kalibrierung.</p>`:''}
-  <div class="list">${GER.map(g=>{const k=kalSt(g);return `<div class="it"><h3>${esc(gerTitle(g))}</h3><p>${esc([g.name&&gerTitle(g)!==g.name?g.name:'',g.n?'Nr. '+g.n:''].filter(Boolean).join(' · ')||'Ohne Seriennummer')}</p>${k?`<p class="lim ${k.l}" style="margin:0 0 10px">${k.l==='ok'?'✓ ':k.l==='bad'?'✗ ':'⚠ '}${esc(k.m)}</p>`:''}${g.notiz?`<p>${esc(g.notiz)}</p>`:''}
-    <div class="ioh" style="margin:0"><button class="b" data-ge="${esc(g.id)}">Bearbeiten</button><button class="b" data-gd="${esc(g.id)}" style="color:var(--bad)">Löschen</button></div></div>`}).join('')||'<p class="sm">Noch keine Messgeräte angelegt.</p>'}</div>
-  <button class="b p" id="gNew" style="width:100%;margin-top:14px">+ Messgerät</button>`;
+  cur=null;part=null;recEd=null;bars(false);$('view').className='ger';
+  const rank=g=>{const k=kalSt(g);return k?{bad:0,warn:1,ok:3}[k.l]:2};
+  const list=[...GER].sort((a,b)=>rank(a)-rank(b)||gerTitle(a).localeCompare(gerTitle(b),'de',{numeric:true}));
+  const cnt=l=>GER.filter(g=>{const k=kalSt(g);return k&&k.l===l}).length;
+  $('view').innerHTML=`<div class="pgh"><button class="bkb" id="bkB" aria-label="Zurück zur Startseite">‹</button><h1>Messgeräte</h1></div>
+  <p class="hint">Einmal anlegen – im Messprotokoll reicht dann ein Tipp. Die App erinnert dich an ablaufende Kalibrierungen.</p>
+  ${GER.length?`<div class="gsum"><div class="ok"><b>${cnt('ok')}</b><span>kalibriert</span></div><div class="warn"><b>${cnt('warn')}</b><span>läuft bald ab</span></div><div class="bad"><b>${cnt('bad')}</b><span>abgelaufen</span></div></div>`:''}
+  <button class="b p gadd" id="gNew">${ic('plus')}Messgerät hinzufügen</button>
+  <div class="list">${list.map(g=>{const k=kalSt(g);return `<div class="it gc"><button class="hd" data-ge="${esc(g.id)}" aria-label="${esc(gerTitle(g))} bearbeiten"><span class="gico ${k?k.l:''}">${ic('gauge')}</span><span class="gb"><span class="nm">${esc(gerTitle(g))}<span class="go" aria-hidden="true">›</span></span>${g.name&&gerTitle(g)!==g.name?`<span class="sm">${esc(g.name)}</span>`:''}<span class="gmeta">${g.n?`<span class="sn">SN ${esc(g.n)}</span>`:'<span class="sm">ohne Seriennummer</span>'}</span><span class="gmeta">${kalChip(g)}</span>${g.notiz?`<span class="gnote">${esc(g.notiz)}</span>`:''}</span></button>
+    <div class="acts"><button class="ac" data-ge="${esc(g.id)}">${ic('edit')}<span>Bearbeiten</span></button><button class="ac" data-gc="${esc(g.id)}">${ic('copy')}<span>Kopie</span></button><button class="ac del" data-gd="${esc(g.id)}" aria-label="Löschen" title="Löschen">${ic('trash')}</button></div></div>`}).join('')||`<div class="empty">${ic('gauge')}<b>Noch keine Messgeräte</b>Lege z. B. deinen Installationstester und dein Isolationsmessgerät an.</div>`}</div>`;
   window.scrollTo(0,0);
   $('bkB').onclick=home;$('gNew').onclick=()=>gerEdit(null);
   $('view').querySelectorAll('[data-ge]').forEach(b=>b.onclick=()=>gerEdit(b.dataset.ge));
+  $('view').querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{const g=GER.find(x=>x.id===b.dataset.gc);gerEdit(null,{name:g.name,f:g.f,t:g.t,kal:g.kal,notiz:g.notiz})});
   $('view').querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{const g=GER.find(x=>x.id===b.dataset.gd);confirmDlg(`„${gerTitle(g)}“ löschen? Bereits ausgefüllte Protokolle bleiben unverändert.`,'Löschen',()=>{GER=GER.filter(x=>x!==g);gerSave();geraete()})});
 }
 function gerEdit(id,pre,back){
-  const g=GER.find(x=>x.id===id)||{id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...(pre||{})};
-  const F=[['name','Bezeichnung (optional)','z. B. Installationstester'],['f','Fabrikat',''],['t','Typ',''],['n','Seriennummer',''],['kal','Kalibriert bis (optional)',''],['notiz','Notiz (optional)','']];
-  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:10px">${GER.some(x=>x.id===g.id)?'Messgerät bearbeiten':'Neues Messgerät'}</p>
-   ${F.map(([k,l,ph])=>`<label class="lbl" for="g_${k}">${esc(l)}</label>${k==='kal'?`<input class="in" id="g_${k}" type="date" value="${esc(g[k])}">`:`<input class="in" id="g_${k}" type="text" autocomplete="off"${k==='f'?' list="gfab"':''} placeholder="${esc(ph)}" value="${esc(g[k])}">`}`).join('')}
+  const ex=GER.find(x=>x.id===id),g=ex||{id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...(pre||{})};
+  const inp=(k,l,ph,ex2='')=>`<div><label class="lbl" for="g_${k}">${esc(l)}</label><input class="in" id="g_${k}" type="${k==='kal'?'date':'text'}" autocomplete="off"${ex2} placeholder="${esc(ph)}" value="${esc(g[k])}"></div>`;
+  const addY=n=>{const d=new Date();d.setFullYear(d.getFullYear()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const d=$('dlg');d.innerHTML=`<div><p class="dh">${ex?'Messgerät bearbeiten':'Neues Messgerät'}</p><p class="dsub">Fabrikat, Typ oder Seriennummer genügt.</p>
+   ${inp('f','Fabrikat','z. B. Fluke',' list="gfab" enterkeyhint="next"')}
+   <div class="qc" role="group" aria-label="Fabrikat schnell wählen">${GFAB.slice(0,8).map(x=>`<button type="button" class="qcb${g.f===x?' on':''}" data-fab="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+   <div class="g2">${inp('t','Typ','z. B. 1664 FC',' enterkeyhint="next"')}${inp('n','Seriennummer','',' enterkeyhint="next"')}</div>
+   ${inp('name','Bezeichnung (optional)','z. B. Installationstester',' enterkeyhint="next"')}
+   ${inp('kal','Kalibriert bis (optional)','')}
+   <div class="kq"><button type="button" class="qcb" data-ky="1">+1 Jahr ab heute</button><button type="button" class="qcb" data-ky="2">+2 Jahre</button><button type="button" class="qcb" data-ky="0">Kein Datum</button></div>
+   <label class="lbl" for="g_notiz">Notiz (optional)</label><textarea class="in" id="g_notiz" style="min-height:70px" placeholder="z. B. Standort, Zubehör, Prüfmittel-Nr.">${esc(g.notiz)}</textarea>
    <datalist id="gfab">${GFAB.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+   <p class="derr" id="gErr" hidden>Bitte mindestens Fabrikat, Typ, Seriennummer oder Bezeichnung angeben.</p>
    <div class="g" style="margin-top:16px"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY">Speichern</button></div></div>`;
   d.hidden=false;setTimeout(()=>{const e=$('g_f');if(e&&!e.value)e.focus()},60);
+  const syncFab=()=>d.querySelectorAll('[data-fab]').forEach(c=>c.classList.toggle('on',c.dataset.fab===$('g_f').value));
+  d.querySelectorAll('[data-fab]').forEach(c=>c.onclick=()=>{$('g_f').value=$('g_f').value===c.dataset.fab?'':c.dataset.fab;syncFab();$('gErr').hidden=true;$('g_t').focus()});
+  $('g_f').oninput=syncFab;
+  d.querySelectorAll('[data-ky]').forEach(c=>c.onclick=()=>{$('g_kal').value=+c.dataset.ky?addY(+c.dataset.ky):''});
+  const ins=['g_f','g_t','g_n','g_name'];ins.forEach((k,i)=>$(k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[i+1]?$(ins[i+1]).focus():$('g_kal').focus()}});
   $('dN').onclick=()=>d.hidden=true;
-  $('dY').onclick=()=>{const o={id:g.id};F.forEach(([k])=>o[k]=$('g_'+k).value.trim());if(!o.f&&!o.t&&!o.n&&!o.name){$('g_f').focus();return}
+  $('dY').onclick=()=>{const o={id:g.id};['name','f','t','n','kal','notiz'].forEach(k=>o[k]=$('g_'+k).value.trim());if(!o.f&&!o.t&&!o.n&&!o.name){$('gErr').hidden=false;$('g_f').focus();return}
     const c=gerClean(o),i=GER.findIndex(x=>x.id===c.id);if(i<0)GER.push(c);else GER[i]=c;gerSave();d.hidden=true;(back||geraete)()};
 }
 
@@ -626,16 +847,16 @@ function show(id){
 function render(){
   if(recEd){renderRec();return}
   const vs=visible();idx=Math.max(0,Math.min(idx,vs.length));
-  bars(true);$('view').className='';$('prevB').textContent='Zurück';
+  bars(true);$('view').className='';$('prevB').textContent='‹ Zurück';
   const f=vs.filter(filled).length;$('progI').style.width=Math.round(f/vs.length*100)+'%';
   $('prevB').disabled=idx===0;
   if(idx===vs.length){finish(vs,f);return}
   const s=vs[idx],v=val(s.id);$('secT').textContent=(part?partOf(cur,part).name+' · ':'')+s.sec;
-  $('nextB').textContent=idx===vs.length-1?'Zum Abschluss':'Weiter';$('nextB').className='b p';
-  let h=`<p class="cnt">Frage ${idx+1} von ${vs.length}</p><h1>${esc(s.title)}</h1>${s.hint?`<p class="hint">${esc(s.hint)}</p>`:'<p class="hint"></p>'}`;
+  $('nextB').textContent=idx===vs.length-1?'Zum Abschluss ›':'Weiter ›';$('nextB').className='b p';
+  $('view').className='step';let h=`<p class="cnt">Frage ${idx+1} von ${vs.length}<span class="pp">· ${Math.round(f/vs.length*100)} % ausgefüllt</span></p><h1>${esc(s.title)}</h1>${s.hint?`<p class="hint">${esc(s.hint)}</p>`:'<p class="hint"></p>'}`;
   const t=s.type,dlist=s.list?`<datalist id="dl-f">${s.list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:'';
   if(s.id==='mbl'){const k=recs(cur,'kreise').length;if(k)h=h.replace('<p class="hint">'+esc(s.hint)+'</p>',`<p class="hint">Leer lassen = automatisch: ${Math.ceil(k/12)} (aus ${k} Stromkreisen)</p>`)}
-  if(t==='text')h+=`<input class="in" id="f" type="text" autocomplete="off" enterkeyhint="next"${s.list?' list="dl-f"':''} value="${esc(v)}">${dlist}`;
+  if(t==='text')h+=`<input class="in" id="f" type="text" autocomplete="off" enterkeyhint="next"${s.list?' list="dl-f"':''} value="${esc(v)}">${dlist}`+(s.list&&s.list.length<=8?`<div class="qc wrap" role="group" aria-label="Schnellauswahl">${s.list.map(x=>`<button type="button" class="qcb${v===x?' on':''}" data-qt="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:'');
   else if(t==='num')h+=`<input class="in" id="f" type="text" inputmode="${s.int?'numeric':'decimal'}" enterkeyhint="next" autocomplete="off" value="${esc(v)}">`;
   else if(t==='date')h+=`<input class="in" id="f" type="date" value="${esc(v)}"><p class="sm" style="margin-top:10px"><button class="b" id="todayB" style="min-height:44px">Heute</button></p>`;
   else if(t==='lines')h+=`<textarea class="in" id="f" placeholder="Leer lassen, falls nichts">${esc(v)}</textarea><p class="sm">Wird automatisch auf die Zeilen im Vordruck verteilt.</p>`;
@@ -646,7 +867,7 @@ function render(){
     <button class="b add" id="addR"${rows.length>=maxT(s)?' disabled':''}>+ Trennstelle</button>${s.copyN?'<button class="b add" id="cpN">Nummern aus vorheriger Messung übernehmen</button>':''}<p class="sm">Bis zu ${maxT(s)} Trennstellen passen in den Vordruck.</p>`}
   else if(t==='sig')h+=`<canvas class="pad" id="pad"></canvas><p class="sm" style="display:flex;justify-content:space-between;align-items:center">Mit dem Finger unterschreiben<button class="b" id="clrS" style="min-height:44px">Löschen</button></p>`;
   else if(t==='multi'&&s.geraet){const o=v||{},sel=GER.find(g=>(g.f||'')===(o.f||'')&&(g.t||'')===(o.t||'')&&(g.n||'')===(o.n||'')&&(o.f||o.t||o.n));
-    h+=GER.length?`<p class="lbl">Aus deinen Messgeräten</p><div class="opts gpk">${GER.map(g=>{const k=kalSt(g);return `<button class="op${sel===g?' on':''}" data-gp="${esc(g.id)}"><span class="bx">${sel===g?'✓':''}</span><span>${esc(gerTitle(g))}<br><span class="sm2">${esc([g.n?'Nr. '+g.n:'',k&&k.l!=='ok'?(k.l==='bad'?'✗ ':'⚠ ')+k.m:''].filter(Boolean).join(' · '))}</span></span></button>`}).join('')}</div>${sel&&kalSt(sel)&&kalSt(sel).l!=='ok'?`<p class="msg err" style="margin:10px 0 0">${esc(kalSt(sel).m)}</p>`:''}
+    h+=GER.length?`<p class="lbl">Aus deinen Messgeräten</p><div class="opts gpk">${GER.map(g=>{const k=kalSt(g);return `<button class="op${sel===g?' on':''}" data-gp="${esc(g.id)}"><span class="bx">${sel===g?'✓':''}</span><span style="display:grid;gap:2px">${esc(gerTitle(g))}<span class="gmeta" style="margin:0">${g.n?`<span class="sn">SN ${esc(g.n)}</span>`:''}${k&&k.l!=='ok'?kalChip(g):''}</span></span></button>`}).join('')}</div>${sel&&kalSt(sel)&&kalSt(sel).l!=='ok'?`<p class="msg err" style="margin:10px 0 0">${esc(kalSt(sel).m)}</p>`:''}
       <p class="sm" style="margin:10px 0 6px">oder von Hand eintragen:</p>`:`<p class="sm" style="margin:0 0 12px">Tipp: Lege deine Messgeräte unter „Messgeräte“ auf der Startseite an – dann reicht hier ein Tipp.</p>`}
   if(t==='multi')h+=s.fields.map((f,i)=>`<label class="lbl" for="m${i}" style="margin-top:${i?14:0}px">${esc(f.l)}</label><input class="in mi" id="m${i}" data-k="${esc(f.k)}" type="text" autocomplete="off" enterkeyhint="next" value="${esc((v||{})[f.k])}">`).join('');
   else if(t==='ioGroup'){const o=v||{};h+=`<div class="ioh"><button class="b" id="allOk">Alle i.O.</button><button class="b" id="allClr">Leeren</button></div><div class="iol">${s.items.map(it=>`<div class="ior${o[it.id]?'':' off'}${o[it.id]==='n'?' nio':''}"><span class="iot">${it.r?`<input class="in sm2" data-t="${esc(it.id)}" placeholder="Sonstiges (optional) …" value="${esc(o[it.id+'_t'])}">`:esc(it.l)}</span><span class="iob"><button class="pill${o[it.id]==='i'?' on':''}" data-io="${esc(it.id)}" data-w="i">i.O.</button><button class="pill no${o[it.id]==='n'?' on':''}" data-io="${esc(it.id)}" data-w="n">n.i.O.</button></span>${tp(cur).steps.some(x=>x.id==='maengel')?`<button class="mg" data-mg="${esc(it.id)}">+ Als Mangel übernehmen</button>`:''}</div>`).join('')}</div>`}
@@ -662,6 +883,7 @@ function bind(s){
     if(!cur.v[s.id]&&s.today&&t==='date'){f.value=today();setV(s.id,f.value)}
     if(t!=='date')setTimeout(()=>{try{if(!document.activeElement||document.activeElement===document.body)f.focus({preventScroll:true})}catch(e){}},60)}
   if($('todayB'))$('todayB').onclick=()=>{f.value=today();setV(s.id,f.value)};
+  if(f&&t==='text'){const qs=[...$('view').querySelectorAll('[data-qt]')],sy=()=>qs.forEach(c=>c.classList.toggle('on',c.dataset.qt===f.value));qs.forEach(c=>c.onclick=()=>{f.value=f.value===c.dataset.qt?'':c.dataset.qt;setV(s.id,f.value);sy()});if(qs.length)f.addEventListener('input',sy)}
   if(t==='check'||t==='radio')$('view').querySelectorAll('.op').forEach(b=>b.onclick=()=>{const o=b.dataset.v;
     if(t==='radio'){const was=val(s.id)===o;setV(s.id,was?'':o);render();if(!was)setTimeout(()=>go(1),220)}
     else{const a=[...(val(s.id)||[])];const k=a.indexOf(o);k<0?a.push(o):a.splice(k,1);setV(s.id,a);render()}});
@@ -751,6 +973,7 @@ const nrm=t=>String(t||'').replace(/\s+/g,' ').trim().toLowerCase();
 function kreisName(r,i){const n=r.nr||i+1,b=[r.abg,r.ziel].filter(Boolean).join(' – ');return `Stromkreis ${n}${b?' ('+b+')':''}`}
 function kreisMaengel(s,r,i){const c=chkRec(r);return s.fields.filter(f=>c[f.k]&&c[f.k].l==='bad').map(f=>`${kreisName(r,i)}: ${shortL(f)} ${r[f.k]} ${unitOf(f)} ${c[f.k].m}`.replace(/\s+/g,' '))}
 function ioMangel(s,it,o){return `${s.sec&&s.sec!==s.title?s.sec+' '+s.title:s.title}: ${it.r?(o[it.id+'_t']||'Sonstiges'):it.l} – n.i.O.`}
+const MQ={txt:['Abdeckung fehlt','Berührungsschutz unvollständig','Beschriftung fehlt / unvollständig','Schutzleiter nicht angeschlossen','RCD löst nicht aus','Isolationswiderstand zu gering','Leitung beschädigt','Verteiler nicht verschlossen','Brandschottung fehlt','Dokumentation fehlt'],bem:['Betreiber informiert','Vor Ort behoben','Angebot folgt','Nachprüfung erforderlich']};
 function suggestions(p){const T=tp(p),out=[];
   for(const s of T.steps){const v=p.v[s.id];if(!v)continue;
     if(s.type==='ioGroup')s.items.forEach(it=>{if(v[it.id]==='n')out.push(ioMangel(s,it,v))});
@@ -763,11 +986,12 @@ function recDetail(s,r){const has=k=>s.fields.some(f=>f.k===k),out=[];
   s.fields.filter(f=>!f.main&&f.k!=='nr'&&!['typ','anz','qs','char','in','rin','idn'].includes(f.k)&&r[f.k]).forEach(f=>out.push(shortL(f)+' '+r[f.k]+(unitOf(f)?' '+unitOf(f):'')));
   const nf=Array.isArray(r.fotos)?r.fotos.length:0;if(nf)out.push(nf+(nf>1?' Fotos':' Foto'));
   return out.join(' · ')}
-function recSum(s,r,i){const nb=s.id==='kreise'?recBad(r):0,nw=s.id==='kreise'?recWarn(r):0;return `<b>${esc(r.nr||i+1)}</b><span class="rt">${nb?`<span class="tag no">✗ ${nb}</span> `:''}${nw?`<span class="tag wn">⚠ ${nw}</span> `:''}${esc(s.fields.filter(f=>f.main).map(f=>r[f.k]).filter(Boolean).join(' – ')||'(ohne Bezeichnung)')}</span><small>${esc(recDetail(s,r))}</small>`}
+const recSt=(s,r)=>{if(s.id!=='kreise')return '';const c=Object.values(chkRec(r));return c.some(x=>x.l==='bad')?'bad':c.some(x=>x.l==='warn')?'warn':c.some(x=>x.l==='ok')?'ok':''};
+function recSum(s,r,i){const nb=s.id==='kreise'?recBad(r):0,nw=s.id==='kreise'?recWarn(r):0;return `<b>${esc(r.nr||i+1)}</b><span class="rt">${nb?`<span class="tag no">✗ ${nb}</span> `:''}${nw?`<span class="tag wn">⚠ ${nw}</span> `:''}${esc(s.fields.filter(f=>f.main).map(f=>r[f.k]).filter(Boolean).join(' – ')||'(ohne Bezeichnung)')}</span><small>${esc(recDetail(s,r))||(s.id==='kreise'?'Noch keine Werte':'')}</small><span class="go" aria-hidden="true">›</span>`}
 function recList(s){const a=val(s.id)||[],per=s.rows.length,n=a.length;const sg=s.id==='maengel'?suggestions(cur):[];
-  return `${sg.length?`<div class="sug"><b>Vorschläge für die Mängelliste (${sg.length})</b><p class="sm">Aus n.i.O.-Punkten und Grenzwertüberschreitungen</p>${sg.map((t,k)=>`<div class="sgr"><span>${esc(t)}</span><button class="pill" data-sg="${k}" aria-label="Übernehmen">+</button></div>`).join('')}<button class="b p" id="sgAll" style="width:100%;margin-top:10px">Alle übernehmen</button></div>`:''}<div class="recs">${a.map((r,i)=>`${i%per===0&&n>per?`<p class="blt">Blatt ${i/per+1}</p>`:''}<button class="rc" data-r="${i}">${recSum(s,r,i)}</button>`).join('')||`<p class="sm">Noch keine ${plural(s)} erfasst.</p>`}</div>
-  <div class="ioh" style="margin-top:12px"><button class="b p" id="recNew">+ ${esc(s.unit)}</button>${n&&s.fields.some(f=>f.cfg)?'<button class="b p2" id="recLike">+ wie vorheriger</button>':''}</div>
-  ${n?`<p class="sm">${n} ${n===1?esc(s.unit):plural(s)} · ${Math.ceil(n/per)} Blatt im PDF (${per} pro Blatt)</p>`:''}`}
+  return `${sg.length?`<div class="sugc"><div class="sgh"><span class="gico warn">${ic('alert')}</span><div><b>${sg.length} ${sg.length>1?'Vorschläge':'Vorschlag'} aus der Prüfung</b><p class="sm">Gefunden in n.i.O.-Punkten und Grenzwertüberschreitungen</p></div></div>${sg.map((t,k)=>{const kk=/^Stromkreis/.test(t);return `<div class="sgr"><span><span class="src ${kk?'k':'p'}">${kk?'Grenzwert':'n.i.O.'}</span>${esc(t)}</span><button class="b sgb" data-sg="${k}">${ic('plus')}Übernehmen</button></div>`}).join('')}${sg.length>1?`<button class="b p" id="sgAll">Alle ${sg.length} übernehmen</button>`:''}</div>`:(s.id==='maengel'&&n&&(cur.v.kreise||tp(cur).steps.some(x=>x.type==='ioGroup'&&cur.v[x.id]))?`<div class="mok">${ic('check')}Alle Befunde aus der Prüfung sind in der Mängelliste.</div>`:'')}${s.id==='kreise'&&n?(()=>{const st=a.map(r=>recSt(s,r)),c=k=>st.filter(x=>x===k).length;return `<div class="rsum"><div><b>${n}</b><span>gesamt</span></div><div class="ok"><b>${c('ok')}</b><span>i. O.</span></div><div class="warn"><b>${c('warn')}</b><span>prüfen</span></div><div class="bad"><b>${c('bad')}</b><span>Grenzwert</span></div></div>`})():''}<div class="recs">${a.map((r,i)=>`${i%per===0&&n>per?`<p class="blt sm">Blatt ${i/per+1}</p>`:''}<button class="rc ${s.id==='maengel'?'mgl':recSt(s,r)}" data-r="${i}">${recSum(s,r,i)}</button>`).join('')||(s.id==='maengel'?`<div class="remp">${ic('check')}<b>Keine Mängel erfasst</b>${sg.length?'Übernimm die Vorschläge oben oder lege einen Mangel von Hand an.':'Wurde etwas beanstandet, lege hier den ersten Mangel an.'}</div>`:`<div class="remp">${ic(s.id==='kreise'?'zap':'clip')}<b>Noch keine ${plural(s)}</b>Lege den ersten ${esc(s.unit)} an.</div>`)}</div>
+  <div class="radd"><button class="b ${s.id==='maengel'&&sg.length?'':'p'}" id="recNew">${ic('plus')}${s.id==='maengel'?'Mangel von Hand':esc(s.unit)}</button>${n&&s.fields.some(f=>f.cfg)?`<button class="b p2" id="recLike" title="Übernimmt Leitung, Schutzorgane und Netzform vom letzten ${esc(s.unit)}">${ic('dup')}Wie vorher</button>`:''}</div>
+  ${n?`<p class="sm rinfo">${n} ${n===1?esc(s.unit):plural(s)} · ${Math.ceil(n/per)} Blatt im PDF (${per} pro Blatt)</p>`:''}`}
 function bindRecList(s){
   if(s.id==='maengel'){const sg=suggestions(cur);$('view').querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{addMaengel([sg[+b.dataset.sg]]);render()});if($('sgAll'))$('sgAll').onclick=()=>{addMaengel(sg);render()}}
   $('view').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{recEd={sid:s.id,i:+b.dataset.r};render()});
@@ -778,30 +1002,37 @@ function newRec(s,like){const a=[...(val(s.id)||[])],o={};
   a.push(o);setV(s.id,a);recEd={sid:s.id,i:a.length-1};render()}
 function renderRec(){
   const s=tp(cur).steps.find(x=>x.id===recEd.sid),a=val(s.id)||[],i=recEd.i,r=a[i]||{};
-  bars(true);$('view').className='';$('secT').textContent=`${s.unit} ${i+1} von ${a.length}`;
-  $('prevB').disabled=false;$('prevB').textContent='Fertig';$('nextB').textContent=`Nächster ${s.unit} →`;$('nextB').className='b p';
-  let g='',h=`<p class="cnt">${esc(partOf(cur,s.part)?.name||'')} · Blatt ${Math.floor(i/s.rows.length)+1}</p><h1>${esc(s.unit)} ${i+1}</h1>`;
-  if(i>0&&s.fields.some(f=>f.cfg))h+=`<button class="b" id="cpPrev" style="min-height:44px;margin:0 0 14px">Leitung/Schutzorgane wie ${esc(s.unit)} ${i} übernehmen</button>`;
+  bars(true);$('view').className='rec';$('secT').textContent=`${s.unit} ${i+1} von ${a.length}`;
+  $('prevB').disabled=false;$('prevB').textContent='✓ Fertig';$('nextB').textContent=i<a.length-1?`${s.unit} ${i+2} ›`:recFilled(r)?`+ Neuer ${s.unit}`:'Zur Liste';$('nextB').className='b p';
+  const kr=s.id==='kreise',subT=x=>s.fields.filter(f=>f.main).map(f=>x[f.k]).filter(Boolean).join(' – ');
+  let g='',gi=-1,h=`<div class="rh"><p class="cnt" style="margin:0 0 4px">${esc(partOf(cur,s.part)?.name||'')} · Blatt ${Math.floor(i/s.rows.length)+1}</p><div class="rt1"><h1>${esc(s.unit)} ${esc(r.nr||i+1)}</h1><div class="pgr"><button id="rPrev" aria-label="Vorheriger ${esc(s.unit)}"${i>0?'':' disabled'}>‹</button><button id="rNext" aria-label="Nächster ${esc(s.unit)}"${i<a.length-1?'':' disabled'}>›</button></div></div><p class="rsub" id="rSub">${esc(subT(r))}</p>${kr?'<div class="rst" id="rSt"></div>':''}</div>`;
+  if(i>0&&s.fields.some(f=>f.cfg))h+=`<button class="b cpv" id="cpPrev">${ic('dup')}Leitung & Schutzorgane wie ${esc(s.unit)} ${i}</button>`;
   let open=false;
-  s.fields.forEach((f,j)=>{if(f.g&&f.g!==g){if(open)h+='</div>';h+=`<h3 class="fg">${esc(f.g)}</h3><div class="fgrid">`;open=true;g=f.g}else if(!open){h+='<div class="fgrid">';open=true}
+  s.fields.forEach((f,j)=>{if((f.g&&f.g!==g)||!open){if(open)h+='</div></section>';gi++;h+=`<section class="fgc">${f.g?`<h3 class="fg"><span>${esc(f.g)}</span><span data-gs="${gi}"></span></h3>`:''}<div class="fgrid">`;open=true;g=f.g}
     const ph=f.auto?String(i+1):'';const dl=f.list?`<datalist id="dl${j}">${f.list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:'';
     const wide=f.main||f.area||f.k==='bem';
-    h+=`<div class="fi${wide?' w':''}"><label class="lbl" for="r${j}">${esc(f.l)}</label>`+(f.area?`<textarea class="in ri" id="r${j}" data-k="${esc(f.k)}" style="min-height:${f.main?110:70}px">${esc(r[f.k])}</textarea>`:
-      `<input class="in ri" id="r${j}" data-k="${esc(f.k)}" type="text" autocomplete="off" enterkeyhint="next"${f.in?` inputmode="${f.in}"`:''}${f.list?` list="dl${j}"`:''} placeholder="${esc(ph)}" value="${esc(r[f.k])}">${dl}`)+(s.id==='kreise'&&LIMS.has(f.k)?`<span class="lim" data-lim="${esc(f.k)}"></span>`:'')+'</div>'});
-  if(open)h+='</div>';
-  if(s.photos)h+=`<h3 class="fg">Fotos</h3><div class="phs" id="phs">${(r.fotos||[]).map((id,k)=>`<div class="th"><button class="thb" data-phv="${esc(id)}" aria-label="Foto ${i+1}.${k+1} ansehen"><img alt="" data-ph="${esc(id)}"></button><span>Foto ${i+1}.${k+1}</span><button class="x thx" data-phdel="${esc(id)}" aria-label="Foto löschen">×</button></div>`).join('')}</div>
-    ${imgReady()?`<div class="ioh"><label class="b fl p">Foto aufnehmen<input type="file" accept="image/*" capture="environment" id="phC"></label><label class="b fl">Aus Galerie<input type="file" accept="image/*" multiple id="phG"></label></div>`:'<p class="sm">Fotos sind hier nicht verfügbar (Speicher nicht erreichbar).</p>'}<p class="msg" id="phM" hidden></p>`;
-  if(s.id==='kreise')h+=`<div id="limBox"></div><details class="sm" style="margin-top:8px"><summary>Wie wird bewertet?</summary><p>${esc(LIMHELP)} Die Bewertung ist eine Hilfe – maßgeblich bleiben Norm und Fachkraft.</p></details>`;
-  h+=`<div class="ioh" style="margin-top:22px"><button class="b" id="recDup">Duplizieren</button><button class="b" id="recDel" style="color:var(--bad)">Löschen</button></div>`;
+    h+=`<div class="fi${wide?' w':''}"><label class="lbl" for="r${j}">${esc(f.l)}</label>`+(f.area?`<textarea class="in ri" id="r${j}" data-k="${esc(f.k)}" data-g="${gi}" style="min-height:${f.main?110:70}px">${esc(r[f.k])}</textarea>`+(s.id==='maengel'&&MQ[f.k]?`<span class="qlb">Textbausteine – antippen zum Einfügen</span><div class="qc wrap">${MQ[f.k].map(x=>`<button type="button" class="qcb" data-qa="r${j}" data-qv="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''):
+      `<input class="in ri" id="r${j}" data-k="${esc(f.k)}" data-g="${gi}" type="text" autocomplete="off" enterkeyhint="next"${f.in?` inputmode="${f.in}"`:''}${f.list?` list="dl${j}"`:''} placeholder="${esc(ph)}" value="${esc(r[f.k])}">${dl}`+(f.list&&f.cfg?`<div class="qc" role="group" aria-label="Schnellauswahl ${esc(f.l)}">${f.list.map(x=>`<button type="button" class="qcb${r[f.k]===x?' on':''}" data-qk="r${j}" data-qv="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''))+(s.id==='kreise'&&LIMS.has(f.k)?`<span class="lim" data-lim="${esc(f.k)}"></span>`:'')+'</div>'});
+  if(open)h+='</div></section>';
+  if(s.photos)h+=`<section class="fgc"><h3 class="fg"><span>Fotos</span></h3><div class="phs" id="phs" style="margin-top:10px">${(r.fotos||[]).map((id,k)=>`<div class="th"><button class="thb" data-phv="${esc(id)}" aria-label="Foto ${i+1}.${k+1} ansehen"><img alt="" data-ph="${esc(id)}"></button><span>Foto ${i+1}.${k+1}</span><button class="x thx" data-phdel="${esc(id)}" aria-label="Foto löschen">×</button></div>`).join('')}</div>
+    ${imgReady()?`<div class="ioh"><label class="b fl p">Foto aufnehmen<input type="file" accept="image/*" capture="environment" id="phC"></label><label class="b fl">Aus Galerie<input type="file" accept="image/*" multiple id="phG"></label></div>`:'<p class="sm">Fotos sind hier nicht verfügbar (Speicher nicht erreichbar).</p>'}<p class="msg" id="phM" hidden></p></section>`;
+  if(s.id==='kreise')h+=`<div id="limBox"></div><details class="sm rhelp"><summary>Wie wird bewertet?</summary><p>${esc(LIMHELP)} Die Bewertung ist eine Hilfe – maßgeblich bleiben Norm und Fachkraft.</p></details>`;
+  h+=`<div class="rfa"><button class="b" id="recDup">${ic('dup')}Duplizieren</button><button class="b del" id="recDel">${ic('trash')}Löschen</button></div>`;
   $('view').innerHTML=h;window.scrollTo(0,0);
   const ins=[...$('view').querySelectorAll('.ri')];
   const upd=(k,x)=>{const b=[...(val(s.id)||[])];b[i]={...(b[i]||{}),[k]:x};setV(s.id,b)};
   const limUp=()=>{if(s.id!=='kreise')return;const rr=(val(s.id)||[])[i]||{},c=chkRec(rr);
     $('view').querySelectorAll('[data-lim]').forEach(sp=>{const x=c[sp.dataset.lim];sp.className='lim'+(x?' '+x.l:'');sp.textContent=x?(x.l==='ok'?'✓ ':x.l==='bad'?'✗ ':x.l==='warn'?'⚠ ':'')+x.m:''});
+    const chip=(arr)=>{const n=l=>arr.filter(x=>x&&x.l===l).length;return [['bad','✗'],['warn','⚠'],['ok','✓']].filter(([l])=>n(l)).map(([l,sy])=>`<span class="st ${l}">${sy} ${n(l)}${l==='ok'?' i. O.':l==='bad'?' Grenzwert':' prüfen'}</span>`).join('')};
+    if($('rSt'))$('rSt').innerHTML=chip(Object.values(c));
+    $('view').querySelectorAll('[data-gs]').forEach(sp=>{const ks=[...$('view').querySelectorAll(`.ri[data-g="${sp.dataset.gs}"]`)].map(el=>el.dataset.k);sp.innerHTML=chip(ks.map(k=>c[k]))});
     const ms=kreisMaengel(s,rr,i),have=new Set((cur.v.maengel||[]).map(m=>nrm(m.txt))),open=ms.filter(t=>!have.has(nrm(t)));
     $('limBox').innerHTML=ms.length?`<div class="sug bad"><b>✗ ${ms.length} Grenzwert${ms.length>1?'e':''} überschritten</b>${open.length?`<button class="b p" id="toMg" style="width:100%;margin-top:10px">Als Mangel übernehmen${open.length>1?' ('+open.length+')':''}</button>`:'<p class="sm" style="margin:6px 0 0">✓ In der Mängelliste erfasst</p>'}</div>`:'';
     if($('toMg'))$('toMg').onclick=()=>{addMaengel(open);limUp()}};
-  ins.forEach((el,j)=>{el.oninput=()=>{upd(el.dataset.k,el.value);limUp()};if(el.tagName==='INPUT')el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[j+1]?ins[j+1].focus():$('nextB').click()}}});
+  const qSync=el=>{const q=el.parentNode.querySelector('.qc');if(q)q.querySelectorAll('.qcb').forEach(c=>c.classList.toggle('on',c.dataset.qv===el.value))};
+  $('view').querySelectorAll('[data-qa]').forEach(c=>c.onclick=()=>{const el=$(c.dataset.qa),t=el.value.replace(/\s+$/,'');el.value=t?(/[.;:,–-]$/.test(t)?t+' ':t+', ')+c.dataset.qv:c.dataset.qv;el.dispatchEvent(new Event('input'));el.focus()});
+  $('view').querySelectorAll('[data-qk]').forEach(c=>c.onclick=()=>{const el=$(c.dataset.qk);el.value=el.value===c.dataset.qv?'':c.dataset.qv;el.dispatchEvent(new Event('input'))});
+  ins.forEach((el,j)=>{el.oninput=()=>{upd(el.dataset.k,el.value);limUp();qSync(el);const rr=(val(s.id)||[])[i]||{};if($('rSub'))$('rSub').textContent=subT(rr);if(i===a.length-1)$('nextB').textContent=recFilled(rr)?`+ Neuer ${s.unit}`:'Zur Liste'};if(el.tagName==='INPUT')el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[j+1]?ins[j+1].focus():$('nextB').click()}}});
   limUp();
   if(s.photos){
     $('view').querySelectorAll('img[data-ph]').forEach(async im=>{const d=await imgGet(im.dataset.ph);if(jpgOk(d))im.src=d;else im.closest('.th').classList.add('miss')});
@@ -815,6 +1046,7 @@ function renderRec(){
   }
   const first=ins.find(el=>!el.value&&!s.fields.find(f=>f.k===el.dataset.k).auto)||ins[1]||ins[0];setTimeout(()=>{if(first&&(!document.activeElement||document.activeElement===document.body))first.focus({preventScroll:true})},60);
   if($('cpPrev'))$('cpPrev').onclick=()=>{const pr=a[i-1]||{},b=[...a];b[i]={...r};s.fields.forEach(f=>{if(f.cfg&&pr[f.k]&&!b[i][f.k])b[i][f.k]=pr[f.k]});setV(s.id,b);render()};
+  $('rPrev').onclick=()=>{if(i>0){recEd.i=i-1;render()}};$('rNext').onclick=()=>{if(i<a.length-1){recEd.i=i+1;render()}};
   $('recDup').onclick=()=>{const b=[...(val(s.id)||[])];const c={...b[i]};delete c.nr;delete c.fotos;s.fields.forEach(f=>{if(f.meas)delete c[f.k]});b.splice(i+1,0,c);setV(s.id,b);recEd.i=i+1;render()};
   $('recDel').onclick=()=>confirmDlg(`${s.unit} ${i+1} löschen?`,'Löschen',()=>{const b=[...(val(s.id)||[])];((b[i]||{}).fotos||[]).forEach(imgDel);b.splice(i,1);setV(s.id,b);recEd=null;render()});
 }
@@ -825,19 +1057,27 @@ function recDone(){const s=tp(cur).steps.find(x=>x.id===recEd.sid),a=val(s.id)||
   const b=a.filter((r,j)=>recFilled(r)||j!==recEd.i);if(b.length!==a.length)setV(s.id,b);recEd=null;render()}
 
 function go(d){const n=visible().length;idx=Math.max(0,Math.min(n,idx+d));touch();render()}
+const ring=(f,n)=>{const p=n?f/n:0,C=2*Math.PI*36;return `<div class="ring${p>=1?' done':''}" role="img" aria-label="${Math.round(p*100)} Prozent ausgefüllt"><svg viewBox="0 0 84 84"><circle class="rb" cx="42" cy="42" r="36"/><circle class="rf" cx="42" cy="42" r="36" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${p>=1?'✓':Math.round(p*100)+'%'}</b></div>`};
+const ckRows=(p,iss,np)=>iss.map((x,k)=>`<button class="cki" data-ck="${k}"><span class="dot"></span><span>${!np&&x.s&&tp(p).parts&&x.s.part?`<span class="src">${esc(partOf(p,x.s.part).name)}</span>`:''}${esc(x.m)}</span><span class="go" aria-hidden="true">›</span></button>`).join('');
+const ckJump=(p,x)=>{$('dlg').hidden=true;$('ov').hidden=true;const pt=tp(p).parts?x.s.part:null;const i=stepsOf(p,pt).indexOf(x.s);open(p.id,i<0?0:i,pt||undefined)};
 function finish(vs,f){
   const pn=part?partOf(cur,part):null;
   $('secT').textContent=pn?pn.name+' · Abschluss':'Abschluss';
   if(pn){$('nextB').textContent='Zur Projektübersicht';$('nextB').className='b y'}else{$('nextB').textContent='PDF erstellen';$('nextB').className='b y'}
   const miss=vs.map((s,i)=>[s,i]).filter(([s])=>!filled(s));
   const nxt=pn?tp(cur).parts.slice(tp(cur).parts.findIndex(x=>x.id===part)+1).find(x=>!x.optional):null;
-  $('view').innerHTML=`<p class="cnt">${f} von ${vs.length} Punkten ausgefüllt</p><h1>${pn?esc(pn.name)+' fertig':'Protokoll fertigstellen'}</h1>
-  <p class="hint">Leere Punkte bleiben im PDF leer. Du kannst jederzeit zurück und ergänzen.</p>
-  ${nxt?`<button class="b p" id="nxB" style="width:100%;margin-bottom:10px">Weiter mit: ${esc(nxt.name)}</button>`:''}
-  <button class="b y" id="mkB" style="width:100%">PDF erstellen und speichern</button><button class="b p2" id="shB" style="width:100%;margin-top:10px">Protokoll anzeigen</button><p class="msg" id="pmsg" hidden></p>
-  ${miss.length?`<h4 style="margin:24px 0 6px;font-size:14px">Noch leer (${miss.length})</h4>${miss.map(([s,i])=>`<button class="ol" data-j="${i}"><span class="d"></span><span>${esc(s.title)}<br><span class="sm">${esc(s.sec)}</span></span></button>`).join('')}`:''}`;
+  const iss=(pn?checkProt(cur,[part]).filter(x=>x.s&&x.s.part===part):checkProt(cur,null));
+  let lastS='';const missH=miss.map(([s,i])=>{const h=s.sec!==lastS?`<h4>${esc(s.sec)}</h4>`:'';lastS=s.sec;return h+`<button class="ol" data-j="${i}"><span class="d"></span><span>${esc(s.title)}</span><span class="go" aria-hidden="true">›</span></button>`}).join('');
+  $('view').innerHTML=`<div class="finh">${ring(f,vs.length)}<div><p class="cnt">Abschluss${pn?' dieses Teils':''}</p><h1>${pn?esc(pn.name):'Protokoll fertigstellen'}</h1><p class="sm">${f} von ${vs.length} Punkten ausgefüllt</p></div></div>
+  ${iss.length?`<div class="ckc"><div class="ckh"><span class="gico warn">${ic('alert')}</span><span><b>${iss.length} Hinweis${iss.length>1?'e':''} vor dem PDF</b><span class="sm">Fehlt oder passt nicht zusammen – antippen zum Ergänzen</span></span></div>${ckRows(cur,iss.slice(0,iss.length>5?4:5),!!pn)}${iss.length>5?`<button class="cki more" id="ckMore">${iss.length-4} weitere anzeigen</button>`:''}</div>`
+    :`<div class="ckc ok"><div class="ckh"><span class="gico">${ic('check')}</span><span><b>Vollständigkeits-Check bestanden</b><span class="sm">Alle Pflichtangaben sind da und passen zusammen.</span></span></div></div>`}
+  <div class="fact">${nxt?`<button class="b p" id="nxB">Weiter mit: ${esc(nxt.name)} ›</button>`:''}
+  <button class="b y" id="mkB">${ic('file')}PDF erstellen</button><button class="b" id="shB">${ic('eye')}Protokoll ansehen</button></div><p class="msg" id="pmsg" hidden></p>
+  ${miss.length?`<details class="fmiss"${miss.length<=6&&!iss.length?' open':''}><summary>Noch leer: ${miss.length} <small>· bleiben im PDF leer</small></summary>${missH}</details>`:''}`;
   $('mkB').onclick=()=>pdfStart(cur,$('pmsg'));$('shB').onclick=()=>{flush();show(cur.id)};
   if($('nxB'))$('nxB').onclick=()=>open(cur.id,undefined,nxt.id);
+  const bindCk=()=>$('view').querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>ckJump(cur,iss[+b.dataset.ck]));bindCk();
+  if($('ckMore'))$('ckMore').onclick=()=>{$('ckMore').outerHTML=ckRows(cur,iss,!!pn).replace(/^(?:<button[\s\S]*?<\/button>){4}/,'');bindCk()};
   $('view').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{idx=+b.dataset.j;render()});
 }
 function overview(){
@@ -878,11 +1118,11 @@ function checkProt(p,parts){
   return out}
 function checkDlg(p,parts,go){
   const iss=checkProt(p,parts);if(!iss.length){go();return}
-  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Vor dem PDF prüfen</p><p class="sm" style="margin:0 0 10px">${iss.length} Punkt${iss.length>1?'e':''} fehlen oder passen nicht zusammen. Antippen zum Ergänzen:</p>
-   <div class="ckl">${iss.map((x,k)=>`<button class="ol" data-ck="${k}"><span class="d"></span><span>${esc(x.m)}${x.s&&tp(p).parts&&x.s.part?`<br><span class="sm">${esc(partOf(p,x.s.part).name)}</span>`:''}</span></button>`).join('')}</div>
+  const d=$('dlg');d.innerHTML=`<div><div class="dhx"><span class="gico warn">${ic('alert')}</span><div><p class="t1">Vor dem PDF prüfen</p><p class="t2">${iss.length} Punkt${iss.length>1?'e fehlen':' fehlt'} oder ${iss.length>1?'passen':'passt'} nicht zusammen</p></div></div>
+   <div class="ckl">${ckRows(p,iss)}</div>
    <div class="g" style="margin-top:14px"><button class="b" id="dN">Zurück</button><button class="b y" id="dY">Trotzdem erstellen</button></div></div>`;
   d.hidden=false;$('dN').onclick=()=>d.hidden=true;$('dY').onclick=()=>{d.hidden=true;go()};
-  d.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{const x=iss[+b.dataset.ck];d.hidden=true;$('ov').hidden=true;const pt=tp(p).parts?x.s.part:null;const i=stepsOf(p,pt).indexOf(x.s);open(p.id,i<0?0:i,pt||undefined)});
+  d.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>ckJump(p,iss[+b.dataset.ck]));
 }
 
 /* ---------- PDF ---------- */
@@ -890,9 +1130,9 @@ function pdfStart(p,msg){
   const T=tp(p);if(!T.parts){checkDlg(p,null,()=>makePdf(p,msg));return}
   const opts=T.parts.filter(x=>x.pages);
   const has0=x=>T.steps.some(s=>s.part===x.id&&filledV(s,p.v[s.id])),any=opts.some(has0),has=x=>any?has0(x):!x.optional;
-  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">PDF erstellen</p><p class="sm" style="margin:0 0 14px">Welche Teile sollen ins PDF?</p>
+  const d=$('dlg');d.innerHTML=`<div><div class="dhx"><span class="gico">${ic('file')}</span><div><p class="t1">PDF erstellen</p><p class="t2 sm">Welche Teile sollen ins PDF?</p></div></div>
   <div class="opts">${opts.map(x=>`<button class="op${has(x)?' on':''}" data-x="${esc(x.id)}"><span class="bx">${has(x)?'✓':''}</span><span>${esc(x.name)}<br><span class="sm2">${esc(partInfo(p,x))}</span></span></button>`).join('')}</div>
-  <div class="g" style="margin-top:14px"><button class="b" id="dN">Abbrechen</button><button class="b y" id="dY">Erstellen</button></div></div>`;
+  <div class="g" style="margin-top:14px"><button class="b" id="dN">Abbrechen</button><button class="b y" id="dY">${ic('file')}Erstellen</button></div></div>`;
   d.hidden=false;
   d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.querySelector('.bx').textContent=b.classList.contains('on')?'✓':''});
   $('dN').onclick=()=>d.hidden=true;
@@ -902,7 +1142,7 @@ const tplBytes={};
 async function lib(){if(window.PDFLib)return window.PDFLib;throw new Error('PDF-Bibliothek nicht geladen – App einmal mit Internet neu öffnen');await new Promise((ok,no)=>{const s=document.createElement('script');s.src='pdf-lib.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});return window.PDFLib}
 const clean=t=>String(t??'').replace(/Ω/g,'Ohm').replace(/Δ/g,'d').replace(/[\t\r]/g,' ').replace(/[^\n\x20-\x7E\xA0-\xFF€–—„“”‘’‚…•]/g,'?');
 async function makePdf(p,msg,parts){
-  const say=(t,e)=>{msg.hidden=false;msg.textContent=t;msg.className='msg'+(e?' err':'')};
+  const say=(t,e)=>{msg.hidden=false;msg.textContent=(/^PDF gespeichert/.test(t)?'✓ ':'')+t;msg.className='msg'+(e?' err':/^PDF gespeichert/.test(t)?' ok':'')};
   try{say('PDF wird erstellt …');const {bytes,nm}=await buildPdf(p,parts);say('PDF erstellt – Vorschau wird geöffnet …');preview(bytes,nm,msg,say)}
   catch(e){if(e&&e.tplMissing&&typeof tplMissing==='function')tplMissing(e.tplMissing,msg);else say('PDF konnte nicht erstellt werden: '+(e&&e.message||e),true)}
 }
@@ -1017,7 +1257,9 @@ let PDFJS=null;
 async function pdfjs(){if(PDFJS)return PDFJS;const m=await import(new URL('pdfjs/pdf.min.js',location.href).href);m.GlobalWorkerOptions.workerPort=new Worker(new URL('pdfjs/pdf.worker.min.js',location.href).href,{type:'module'});PDFJS=m;return m}
 async function preview(bytes,nm,msg,say){
   const ov=$('ov');let zoom=1,doc=null;
-  ov.innerHTML=`<div class="bar"><div class="t">Vorschau · ${esc(nm)}</div><button class="ib" id="pvZ">Zoom</button><button class="ib" id="pvX">Schließen</button></div><div class="pvw" id="pvw"><p class="sm" style="padding:16px">Vorschau wird geladen …</p></div><div class="pvn"><div><button class="b" id="pvC">Schließen</button><button class="b y" id="pvS">Speichern</button></div></div>`;
+  let file=null;try{const fl=new File([bytes],nm,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[fl]}))file=fl}catch(e){}
+  ov.innerHTML=`<div class="bar pvb"><button class="ib" id="pvX" aria-label="Vorschau schließen">‹</button><div class="t"><b>PDF-Vorschau</b><small id="pvN">${esc(nm)}</small></div><button class="ib" id="pvZ" aria-label="Zoom">${ic('zoom')}</button></div><div class="pvw" id="pvw"><div class="pvl"><span class="spin"></span>Vorschau wird geladen …</div></div><div class="pvn"><div${file?' class="s3"':''}><button class="b" id="pvC">Schließen</button>${file?`<button class="b" id="pvH">${ic('share')}Teilen</button>`:''}<button class="b y" id="pvS">${ic('down')}Speichern</button></div></div>`;
+  if($('pvH'))$('pvH').onclick=()=>navigator.share({files:[file],title:nm}).then(()=>{close();say('PDF geteilt: '+nm)}).catch(()=>{});
   ov.hidden=false;ov.scrollTop=0;
   const close=()=>{ov.hidden=true;ov.innerHTML='';try{doc&&doc.destroy()}catch(e){}};
   $('pvX').onclick=$('pvC').onclick=()=>{close();say('PDF nicht gespeichert – „PDF“ erneut tippen, um es zu erstellen.')};
@@ -1028,7 +1270,8 @@ async function preview(bytes,nm,msg,say){
       const fig=document.createElement('figure');fig.className='pvp';fig.appendChild(c);const cap=document.createElement('figcaption');cap.textContent=`Seite ${i} von ${n}`;fig.appendChild(cap);w.appendChild(fig);
       await pg.render({canvas:c,canvasContext:c.getContext('2d'),viewport:vp}).promise}};
   try{const L=await pdfjs();doc=await L.getDocument({data:bytes.slice(0)}).promise;await draw();
-    $('pvZ').onclick=async()=>{zoom=zoom===1?2:1;$('pvZ').textContent=zoom===1?'Zoom':'Einpassen';await draw()}}
+    $('pvN').textContent=`${doc.numPages} Seite${doc.numPages>1?'n':''} · ${nm}`;
+    $('pvZ').onclick=async()=>{zoom=zoom===1?2:1;$('pvZ').innerHTML=zoom===1?ic('zoom'):'1:1';await draw()}}
   catch(e){const w=$('pvw');if(w)w.innerHTML='<p class="msg" style="margin:16px">Vorschau hier nicht möglich – du kannst das PDF trotzdem speichern.</p>';const z=$('pvZ');if(z)z.hidden=true}
 }
 
