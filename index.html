@@ -161,7 +161,87 @@ textarea.in{min-height:140px;resize:vertical;line-height:1.4}
 .dlg .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sync{font-size:12px;color:var(--mut);margin-top:26px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+
+/* ===== Design-Auffrischung: ruhige Flächen, weiche Karten, klare Hierarchie ===== */
+:root{--page:light-dark(#f2f4f8,#0b0e13);--bg:light-dark(#fff,#151a22);--card:light-dark(#f5f7fa,#1b212b);--line:light-dark(#dde2ea,#2b333f);--acc:light-dark(#1f3dff,#8293ff);--accSoft:light-dark(#eaeeff,#1d2550);--okc:light-dark(#1d7a44,#7fd49a);--sh:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.05);--sh2:0 10px 30px rgba(16,24,40,.18);--r:16px}
+body{background:var(--page);-webkit-font-smoothing:antialiased}
+.bar{background:color-mix(in srgb,var(--page) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 14px 10px}
+.bar .t{font-size:15px;text-align:center}
+.ib{background:var(--bg);box-shadow:var(--sh);border-color:transparent}
+.prog{height:8px;margin:0 14px;background:var(--line);border-radius:99px}
+.prog i{background:linear-gradient(90deg,var(--acc),light-dark(#5b74ff,#a9b5ff));border-radius:99px}
+main{padding:22px 16px 130px}
+.cnt{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:.01em}
+.step .cnt{display:inline-flex;gap:8px;align-items:center;background:var(--accSoft);color:var(--acc);padding:4px 12px;border-radius:99px;margin-bottom:12px}
+.step .cnt .pp{opacity:.75;font-weight:500}
+h1{letter-spacing:-.02em}
+.in{background:var(--bg);border-color:var(--line);transition:border-color .15s,box-shadow .15s}
+.in:focus{border-color:var(--acc);box-shadow:0 0 0 4px var(--accSoft)}
+.op{background:var(--bg);border-color:transparent;box-shadow:var(--sh);transition:transform .08s,background .15s,border-color .15s}
+.op:active{transform:scale(.985)}
+.op:hover{border-color:var(--line)}
+.b{background:var(--bg);border-color:var(--line);transition:transform .08s,filter .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.b:active:not(:disabled){transform:scale(.98)}
+.b.p{box-shadow:0 4px 14px color-mix(in srgb,var(--acc) 35%,transparent)}
+.b.p2{background:var(--accSoft);border-color:transparent}
+.b svg,.ac svg{width:20px;height:20px;flex:none}
+.nav{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.it,.pc,.rc{background:var(--bg);border:1px solid transparent;box-shadow:var(--sh);border-radius:var(--r)}
+.pc{transition:border-color .15s,transform .08s}.pc:active{transform:scale(.99)}
+.pn{background:var(--accSoft);color:var(--acc)}
+.bk{background:var(--bg);border:0;border-radius:var(--r);padding:16px;margin-top:22px;box-shadow:var(--sh)}
+.bk.warn{border:2px solid var(--sig);box-shadow:var(--sh)}
+.kpi div{background:var(--bg);box-shadow:var(--sh)}
+.shw .sec,.ov .in2{}
+.sec{background:var(--bg);border-radius:var(--r);padding:12px 14px 4px;box-shadow:var(--sh)}
+.sec h2{border-bottom:0;color:var(--acc);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.rw:last-child{border-bottom:0}
+.ov{background:var(--page)}
+.dlg{background:rgba(10,14,20,.5);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fd .15s ease-out}
+.dlg>div{border-radius:22px;box-shadow:var(--sh2);animation:pop .18s ease-out}
+@media(max-width:520px){.dlg{place-items:end center;padding:0}.dlg>div{max-width:none;border-radius:22px 22px 0 0;padding:22px 18px calc(18px + env(safe-area-inset-bottom));animation:up .22s cubic-bezier(.2,.8,.2,1)}}
+@keyframes fd{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.96)}}@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.cf{background:var(--bg);border-color:transparent;box-shadow:var(--sh)}
+.srt select{background:var(--bg)}
+.msg{background:var(--bg);box-shadow:var(--sh)}
+.upd{box-shadow:var(--sh2)}
+/* Startseite */
+.hero{display:flex;align-items:center;gap:14px;margin:4px 0 18px}
+.hero img{width:52px;height:52px;border-radius:14px;box-shadow:var(--sh);flex:none}
+.hero h1{margin:0;font-size:28px}
+.hero p{margin:2px 0 0;color:var(--mut);font-size:14px;line-height:1.35}
+.newB{width:100%;min-height:60px;font-size:19px;border-radius:16px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}
+.qa .b{min-height:56px;font-size:15px;justify-content:flex-start;padding:0 14px;text-align:left;line-height:1.2;border-color:transparent;box-shadow:var(--sh)}
+.qa .b svg{color:var(--acc)}
+.qa .b .wn{color:light-dark(#a35200,#ffb86b);margin-left:auto}
+.lh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 2px 0}
+.lh h2{margin:0;font-size:18px}
+.tools{margin-top:12px}
+.srch{padding-left:44px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a93a0' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center/20px;border-color:transparent;box-shadow:var(--sh)}
+.list{margin-top:12px}
+.it{padding:0;overflow:hidden}
+.it .hd{display:block;width:100%;text-align:left;border:0;background:none;padding:14px 16px 10px;color:inherit}
+.it .nm{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700;overflow-wrap:anywhere}.it .nm .go{margin-left:auto;font-size:24px;line-height:1}
+.it .hd p{margin:2px 0 0}
+.kt{background:var(--accSoft);padding:2px 9px;border-radius:99px;margin-bottom:6px}
+.mtr{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--mut);font-weight:600}
+.mtr .meter{flex:1;margin:0;height:6px;background:var(--line);border-radius:99px}.mtr .meter i{background:var(--acc);border-radius:99px}
+.mtr.done .meter i{background:var(--okc)}.mtr.done{color:var(--okc)}
+.it .acts{display:flex;gap:0;border-top:1px solid var(--line);padding:0}
+.it .acts .ac{flex:1;min-height:48px;border:0;border-right:1px solid var(--line);background:none;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;color:var(--ink);padding:0 4px}
+.it .acts .ac:last-child{border-right:0}.it .acts .ac.del{flex:0 0 56px}.it .acts .ac.del{color:var(--bad)}.it .acts .ac.pr{color:var(--acc)}
+.it .acts .ac:active{background:var(--card)}
+.it .acts .ac svg{width:18px;height:18px}
+@media(max-width:360px){.it .acts .ac span{display:none}}
+.empty{text-align:center;padding:34px 18px;background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);color:var(--mut)}
+.empty svg{width:44px;height:44px;color:var(--acc);opacity:.8}.empty b{display:block;color:var(--ink);font-size:17px;margin:8px 0 4px}
+.its{padding:14px 16px}
+.op.kat{min-height:78px;gap:14px}.op.kat .ki{width:44px;height:44px;border-radius:12px;background:var(--accSoft);color:var(--acc);display:grid;place-items:center;flex:none}.op.kat .ki svg{width:24px;height:24px}.op.kat .sm{line-height:1.35;display:inline-block;margin-top:2px}
+.sync{text-align:center}
+.in:focus-visible{outline:none}
+.top .b:not(.p):not(.p2):not(.y){border-color:transparent;box-shadow:var(--sh)}.rw{border-radius:8px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -192,6 +272,8 @@ const ready=k=>!!(TPL[k].steps&&TPL[k].steps.length);
 const LS='mp-blitz-v1';
 const maxT=s=>s.pdf.rows.length*(s.pdf.cols||COLS).length;
 const $=id=>document.getElementById(id);
+const ICP={plus:'<path d="M12 5v14M5 12h14"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',clip:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>'};
+const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P={};
 let cur=null, idx=0, part=null, recEd=null, db=null, col=null, dl=null;
@@ -227,7 +309,7 @@ async function flush(){
   }
   const s=$('syncL'); if(s) s.textContent=syncTxt();
 }
-const syncTxt=()=>'Offline-Version 20261127-1439 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
+const syncTxt=()=>'Offline-Version 20261202-1200 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
 
 /* ---------- helpers ---------- */
 const val=id=>cur.v[id];
@@ -269,12 +351,11 @@ function home(){
   if(SEL&&!$('list'))SEL=null;cur=null;part=null;recEd=null;bars(false);
   $('view').className='home';
   purgeTrash();const n=live().length,nT=trashed().length;
-  $('view').innerHTML=`<p class="cnt">Prüfprotokolle ausfüllen</p><h1>Messprotokolle</h1>
-  <p class="hint">Fragt alle Punkte des Vordrucks nacheinander ab und füllt daraus das PDF aus.</p>
+  $('view').innerHTML=`<div class="hero"><img src="icon-192.png" alt=""><div><h1>Messprotokolle</h1><p>Schritt für Schritt durch den Vordruck – am Ende das fertige PDF.</p></div></div>
+  <button class="b p newB" id="newB">${ic('plus')}Neues Protokoll</button>
+  <div class="qa"><button class="b" id="gerB">${ic('gauge')}<span>Messgeräte${GER.length?` (${GER.length})`:''}</span>${GER.some(g=>{const k=kalSt(g);return k&&k.l!=='ok'})?'<b class="wn" title="Kalibrierung prüfen">⚠</b>':''}</button><button class="b" id="ovxB"${live().length?'':' disabled'}>${ic('table')}<span>Tabellen&shy;übersicht</span></button></div>
   ${Object.keys(TPL).every(tplOk)?'':tplCard(true)}
-  <button class="b p" id="newB" style="width:100%">+ Neues Protokoll</button>
-  <div class="ioh" style="margin:10px 0 0"><button class="b" id="gerB">Messgeräte${GER.length?` (${GER.length})`:''}${GER.some(g=>{const k=kalSt(g);return k&&k.l!=='ok'})?' ⚠':''}</button><button class="b" id="ovxB"${live().length?'':' disabled'}>Übersicht als Tabelle</button></div>
-  ${n?`<div class="tools"><input class="in srch" id="q" type="search" placeholder="Suchen: Anlage, Ort, Platz, Datum …" autocomplete="off" enterkeyhint="search" aria-label="Protokolle durchsuchen" value="${esc(Q)}">
+  ${n?`<div class="lh"><h2>Meine Protokolle</h2><span class="sm">${n}</span></div><div class="tools"><input class="in srch" id="q" type="search" placeholder="Suchen: Anlage, Ort, Platz, Datum …" autocomplete="off" enterkeyhint="search" aria-label="Protokolle durchsuchen" value="${esc(Q)}">
   <div class="chipsF" id="katF">${[['all','Alle'],...Object.entries(TPL).map(([k,t])=>[k,t.name])].map(([k,l])=>{const c=k==='all'?n:live().filter(p=>(p.kat||'blitz')===k).length;return `<button class="cf${KAT===k?' on':''}" data-k="${k}">${esc(l)} <small>${c}</small></button>`}).join('')}</div>
   <label class="srt"><span>Sortieren</span><select id="srt">${Object.entries(SORTS).map(([k,v])=>`<option value="${k}"${k===SORT?' selected':''}>${esc(v[0])}</option>`).join('')}</select></label></div>`:''}
   <div class="list" id="list"></div>
@@ -299,9 +380,10 @@ function renderList(){
   const arr=all.filter(p=>{if(!terms.length)return true;const hay=norm([tp(p).name,fmtD(p.v.datum),...strs(p.v)].join(' '));return terms.every(t=>hay.includes(t))}).sort(SORTS[SORT]?.[1]||SORTS.upd[1]);
   LASTARR=arr;$('list').innerHTML=(SEL?`<div class="selbar"><span><b id="selN">${SEL.size}</b> ausgewählt</span><button class="lnk" id="selAll">${arr.length&&arr.every(p=>SEL.has(p.id))?'Keine':'Alle'}</button><button class="lnk" id="selX">Abbrechen</button></div>`:(arr.length>1?'<button class="lnk" id="selOn">Mehrere auswählen</button>':''))+(terms.length?`<p class="sm">${arr.length} von ${all.length} Protokollen</p>`:'')+(arr.length?arr.map(p=>{const f=prog(p);
     if(SEL)return `<button class="it its${SEL.has(p.id)?' on':''}" data-sel="${esc(p.id)}"><span class="bx">${SEL.has(p.id)?'✓':''}</span><span><span class="kt">${esc(tp(p).name)}</span><h3>${esc(pname(p))}</h3><p>${esc([p.v.platz,p.v.adr||p.v.ort,fmtD(p.v.datum)].filter(Boolean).join(' · ')||'Noch keine Angaben')}</p></span></button>`;
-    return `<div class="it"><span class="kt">${esc(tp(p).name)}</span><h3>${esc(pname(p))}</h3><p>${esc([p.v.platz,p.v.adr||p.v.ort,fmtD(p.v.datum)].filter(Boolean).join(' · ')||'Noch keine Angaben')} · zuletzt ${esc(new Date(p.updated).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</p>
-    <div class="meter"><i style="width:${Math.round(f*100)}%"></i></div>
-    <div class="acts"><button class="b p" data-s="${esc(p.id)}">Anzeigen</button><button class="b p2" data-o="${esc(p.id)}">${tp(p).parts?'Öffnen':'Weiter ausfüllen'}</button><button class="b" data-pdf="${esc(p.id)}">PDF</button><button class="b" data-c="${esc(p.id)}">Kopie</button><button class="b" data-d="${esc(p.id)}" aria-label="Löschen">Löschen</button></div></div>`}).join(''):`<p class="sm">${all.length?'Kein Protokoll passt zur Suche.':(KAT!=='all'&&live().length?'Keine Protokolle in dieser Kategorie.':'Noch keine Protokolle gespeichert.')}</p>`);
+    const pc=Math.round(f*100);
+    return `<div class="it"><button class="hd" data-o="${esc(p.id)}" aria-label="${esc(pname(p))} – ${tp(p).parts?'öffnen':'weiter ausfüllen'}"><span class="kt">${esc(tp(p).name)}</span><span class="nm">${esc(pname(p))}<span class="go" aria-hidden="true">›</span></span><p>${esc([p.v.platz,p.v.adr||p.v.ort,fmtD(p.v.datum)].filter(Boolean).join(' · ')||'Noch keine Angaben')}</p>
+    <div class="mtr${pc>=100?' done':''}"><div class="meter"><i style="width:${pc}%"></i></div><span>${pc>=100?'✓ vollständig':pc+' %'} · ${esc(new Date(p.updated).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</span></div></button>
+    <div class="acts"><button class="ac" data-s="${esc(p.id)}">${ic('eye')}<span>Anzeigen</span></button><button class="ac pr" data-pdf="${esc(p.id)}">${ic('file')}<span>PDF</span></button><button class="ac" data-c="${esc(p.id)}">${ic('copy')}<span>Kopie</span></button><button class="ac del" data-d="${esc(p.id)}" aria-label="Löschen" title="Löschen">${ic('trash')}</button></div></div>`}).join(''):(all.length?'<p class="sm">Kein Protokoll passt zur Suche.</p>':`<div class="empty">${ic('clip')}<b>${KAT!=='all'&&live().length?'Keine Protokolle in dieser Kategorie':'Noch keine Protokolle'}</b>Tippe auf „Neues Protokoll“, um loszulegen.</div>`));
   if($('selOn'))$('selOn').onclick=()=>{SEL=new Set();renderList()};
   if($('selX'))$('selX').onclick=()=>{SEL=null;renderList()};
   if($('selAll'))$('selAll').onclick=()=>{const allOn=LASTARR.every(p=>SEL.has(p.id));LASTARR.forEach(p=>allOn?SEL.delete(p.id):SEL.add(p.id));renderList()};
@@ -311,7 +393,7 @@ function renderList(){
 
 function pickKat(){
   const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Neues Protokoll</p><p class="sm" style="margin:0 0 14px">Welches Protokoll möchtest du erstellen?</p>
-  <div class="opts">${Object.entries(TPL).map(([k,t])=>`<button class="op kat" data-nk="${k}"${ready(k)?'':' disabled'}><span><b>${esc(t.name)}</b><br><span class="sm">${esc(ready(k)?t.full:t.full+' – Vorlage folgt')}</span></span></button>`).join('')}</div>
+  <div class="opts">${Object.entries(TPL).map(([k,t])=>`<button class="op kat" data-nk="${k}"${ready(k)?'':' disabled'}><span class="ki">${ic(k==='blitz'?'bolt':'plug')}</span><span><b>${esc(t.name)}</b><br><span class="sm">${esc(ready(k)?t.full:t.full+' – Vorlage folgt')}</span></span></button>`).join('')}</div>
   <button class="b" id="dN" style="width:100%;margin-top:12px">Abbrechen</button></div>`;
   d.hidden=false;$('dN').onclick=()=>d.hidden=true;
   d.querySelectorAll('[data-nk]').forEach(b=>b.onclick=()=>{d.hidden=true;newProt(b.dataset.nk)});
@@ -626,13 +708,13 @@ function show(id){
 function render(){
   if(recEd){renderRec();return}
   const vs=visible();idx=Math.max(0,Math.min(idx,vs.length));
-  bars(true);$('view').className='';$('prevB').textContent='Zurück';
+  bars(true);$('view').className='';$('prevB').textContent='‹ Zurück';
   const f=vs.filter(filled).length;$('progI').style.width=Math.round(f/vs.length*100)+'%';
   $('prevB').disabled=idx===0;
   if(idx===vs.length){finish(vs,f);return}
   const s=vs[idx],v=val(s.id);$('secT').textContent=(part?partOf(cur,part).name+' · ':'')+s.sec;
-  $('nextB').textContent=idx===vs.length-1?'Zum Abschluss':'Weiter';$('nextB').className='b p';
-  let h=`<p class="cnt">Frage ${idx+1} von ${vs.length}</p><h1>${esc(s.title)}</h1>${s.hint?`<p class="hint">${esc(s.hint)}</p>`:'<p class="hint"></p>'}`;
+  $('nextB').textContent=idx===vs.length-1?'Zum Abschluss ›':'Weiter ›';$('nextB').className='b p';
+  $('view').className='step';let h=`<p class="cnt">Frage ${idx+1} von ${vs.length}<span class="pp">· ${Math.round(f/vs.length*100)} % ausgefüllt</span></p><h1>${esc(s.title)}</h1>${s.hint?`<p class="hint">${esc(s.hint)}</p>`:'<p class="hint"></p>'}`;
   const t=s.type,dlist=s.list?`<datalist id="dl-f">${s.list.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`:'';
   if(s.id==='mbl'){const k=recs(cur,'kreise').length;if(k)h=h.replace('<p class="hint">'+esc(s.hint)+'</p>',`<p class="hint">Leer lassen = automatisch: ${Math.ceil(k/12)} (aus ${k} Stromkreisen)</p>`)}
   if(t==='text')h+=`<input class="in" id="f" type="text" autocomplete="off" enterkeyhint="next"${s.list?' list="dl-f"':''} value="${esc(v)}">${dlist}`;
