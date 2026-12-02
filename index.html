@@ -265,6 +265,45 @@ h1{letter-spacing:-.02em}
 .gpk .op .st{margin-top:4px}
 .gmeta .st{white-space:normal;flex:0 1 auto}
 
+
+/* ===== Abschluss & PDF ===== */
+.finh{display:flex;gap:16px;align-items:center;background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-bottom:14px}
+.finh h1{margin:0 0 2px;font-size:24px}.finh .cnt{margin:0 0 2px}.finh p.sm{margin:0}
+.ring{position:relative;width:84px;height:84px;flex:none}.ring svg{width:84px;height:84px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}.ring .rb{stroke:var(--line)}.ring .rf{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.ring.done .rf{stroke:var(--okc)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:20px;font-weight:800}
+.ckc{background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin-bottom:14px;border:2px solid var(--sig)}
+.ckc.ok{border-color:transparent;background:light-dark(#e3f5ea,#163222);color:var(--okc)}
+.ckh{display:flex;gap:12px;align-items:center}.ckh b{font-size:16px;display:block}.ckh .sm{display:block}
+.ckc.ok .ckh .sm{color:inherit;opacity:.85}
+.ckh .gico{width:40px;height:40px}.ckh .gico svg{width:22px;height:22px}
+.ckc.ok .gico{background:transparent}
+.cki{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:12px 2px;font-size:15px;line-height:1.35;color:var(--ink)}
+.cki:first-of-type{margin-top:10px}.cki>span{flex:1;display:grid;gap:2px}.cki .src{font-size:10.5px}.cki .go{font-size:22px;color:var(--mut)}
+.cki>span.dot,.cki>span.go{flex:none}.cki.more{justify-content:center;color:var(--acc);font-weight:700}.msg{overflow-wrap:anywhere}
+.cki .dot{width:8px;height:8px;border-radius:50%;background:light-dark(#d98a2b,#ffb86b);flex:none}
+.fact{display:grid;gap:10px;margin-bottom:6px}.fact .b{width:100%;min-height:58px}.fact .b.y{font-size:19px}.fact .b svg{width:22px;height:22px}
+.fmiss{background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:4px 14px;margin-top:16px}
+.fmiss summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:700;list-style:none}.fmiss summary::-webkit-details-marker{display:none}
+.fmiss summary::after{content:'›';margin-left:auto;font-size:22px;color:var(--mut);transition:transform .15s}.fmiss[open] summary::after{transform:rotate(90deg)}
+.fmiss summary small{font-weight:400;color:var(--mut)}
+.fmiss h4{margin:12px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.fmiss .ol span:last-child{flex:none}.fmiss .ol span:nth-child(2){flex:1}.fmiss .ol .go{font-size:20px;color:var(--mut)}
+.fmiss .ol{border-bottom:1px solid var(--line);min-height:46px;padding:8px 2px}.fmiss .ol:last-child{border-bottom:0}
+.msg.ok{background:light-dark(#e3f5ea,#163222);color:var(--okc);font-weight:600;box-shadow:none}
+.dhx{display:flex;gap:12px;align-items:center;margin-bottom:12px}.dhx .gico{width:42px;height:42px}.dhx .gico svg{width:22px;height:22px}
+.dlg .dhx p{margin:0}.dlg .dhx .t1{font-weight:800;font-size:19px;line-height:1.2}.dlg .dhx .t2{font-size:14px;color:var(--mut)}
+.dlg .ckl .cki:first-of-type{margin-top:0}
+.pvb .t{display:grid;text-align:left;line-height:1.2}.pvb .t small{font-weight:400;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.pvw{background:light-dark(#dfe3ea,#05070a)}
+.pvp canvas{border-radius:4px;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.pvp figcaption{display:block;width:max-content;margin:8px auto 0;background:var(--bg);color:var(--mut);border-radius:99px;padding:2px 10px;font-weight:600}
+.pvl{display:grid;place-items:center;gap:12px;padding:80px 16px;color:var(--mut);font-weight:600}
+.spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.pvn{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.pvn div.s3{grid-template-columns:1fr 1fr 1.4fr}
+.pvn .b svg{width:20px;height:20px}
 /* ===== Mängelliste ===== */
 .sugc{background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);border:2px solid var(--sig);padding:14px;margin:0 0 16px}
 .sgh{display:flex;gap:12px;align-items:flex-start;margin-bottom:6px}.sgh b{font-size:17px}.sgh p{margin:2px 0 0}
@@ -353,7 +392,7 @@ const ready=k=>!!(TPL[k].steps&&TPL[k].steps.length);
 const LS='mp-blitz-v1';
 const maxT=s=>s.pdf.rows.length*(s.pdf.cols||COLS).length;
 const $=id=>document.getElementById(id);
-const ICP={plus:'<path d="M12 5v14M5 12h14"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dup:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',clip:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>'};
+const ICP={plus:'<path d="M12 5v14M5 12h14"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dup:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',clip:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P={};
@@ -390,7 +429,7 @@ async function flush(){
   }
   const s=$('syncL'); if(s) s.textContent=syncTxt();
 }
-const syncTxt=()=>'Offline-Version 20261202-1800 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
+const syncTxt=()=>'Offline-Version 20261202-2000 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
 
 /* ---------- helpers ---------- */
 const val=id=>cur.v[id];
@@ -1018,19 +1057,27 @@ function recDone(){const s=tp(cur).steps.find(x=>x.id===recEd.sid),a=val(s.id)||
   const b=a.filter((r,j)=>recFilled(r)||j!==recEd.i);if(b.length!==a.length)setV(s.id,b);recEd=null;render()}
 
 function go(d){const n=visible().length;idx=Math.max(0,Math.min(n,idx+d));touch();render()}
+const ring=(f,n)=>{const p=n?f/n:0,C=2*Math.PI*36;return `<div class="ring${p>=1?' done':''}" role="img" aria-label="${Math.round(p*100)} Prozent ausgefüllt"><svg viewBox="0 0 84 84"><circle class="rb" cx="42" cy="42" r="36"/><circle class="rf" cx="42" cy="42" r="36" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${p>=1?'✓':Math.round(p*100)+'%'}</b></div>`};
+const ckRows=(p,iss,np)=>iss.map((x,k)=>`<button class="cki" data-ck="${k}"><span class="dot"></span><span>${!np&&x.s&&tp(p).parts&&x.s.part?`<span class="src">${esc(partOf(p,x.s.part).name)}</span>`:''}${esc(x.m)}</span><span class="go" aria-hidden="true">›</span></button>`).join('');
+const ckJump=(p,x)=>{$('dlg').hidden=true;$('ov').hidden=true;const pt=tp(p).parts?x.s.part:null;const i=stepsOf(p,pt).indexOf(x.s);open(p.id,i<0?0:i,pt||undefined)};
 function finish(vs,f){
   const pn=part?partOf(cur,part):null;
   $('secT').textContent=pn?pn.name+' · Abschluss':'Abschluss';
   if(pn){$('nextB').textContent='Zur Projektübersicht';$('nextB').className='b y'}else{$('nextB').textContent='PDF erstellen';$('nextB').className='b y'}
   const miss=vs.map((s,i)=>[s,i]).filter(([s])=>!filled(s));
   const nxt=pn?tp(cur).parts.slice(tp(cur).parts.findIndex(x=>x.id===part)+1).find(x=>!x.optional):null;
-  $('view').innerHTML=`<p class="cnt">${f} von ${vs.length} Punkten ausgefüllt</p><h1>${pn?esc(pn.name)+' fertig':'Protokoll fertigstellen'}</h1>
-  <p class="hint">Leere Punkte bleiben im PDF leer. Du kannst jederzeit zurück und ergänzen.</p>
-  ${nxt?`<button class="b p" id="nxB" style="width:100%;margin-bottom:10px">Weiter mit: ${esc(nxt.name)}</button>`:''}
-  <button class="b y" id="mkB" style="width:100%">PDF erstellen und speichern</button><button class="b p2" id="shB" style="width:100%;margin-top:10px">Protokoll anzeigen</button><p class="msg" id="pmsg" hidden></p>
-  ${miss.length?`<h4 style="margin:24px 0 6px;font-size:14px">Noch leer (${miss.length})</h4>${miss.map(([s,i])=>`<button class="ol" data-j="${i}"><span class="d"></span><span>${esc(s.title)}<br><span class="sm">${esc(s.sec)}</span></span></button>`).join('')}`:''}`;
+  const iss=(pn?checkProt(cur,[part]).filter(x=>x.s&&x.s.part===part):checkProt(cur,null));
+  let lastS='';const missH=miss.map(([s,i])=>{const h=s.sec!==lastS?`<h4>${esc(s.sec)}</h4>`:'';lastS=s.sec;return h+`<button class="ol" data-j="${i}"><span class="d"></span><span>${esc(s.title)}</span><span class="go" aria-hidden="true">›</span></button>`}).join('');
+  $('view').innerHTML=`<div class="finh">${ring(f,vs.length)}<div><p class="cnt">Abschluss${pn?' dieses Teils':''}</p><h1>${pn?esc(pn.name):'Protokoll fertigstellen'}</h1><p class="sm">${f} von ${vs.length} Punkten ausgefüllt</p></div></div>
+  ${iss.length?`<div class="ckc"><div class="ckh"><span class="gico warn">${ic('alert')}</span><span><b>${iss.length} Hinweis${iss.length>1?'e':''} vor dem PDF</b><span class="sm">Fehlt oder passt nicht zusammen – antippen zum Ergänzen</span></span></div>${ckRows(cur,iss.slice(0,iss.length>5?4:5),!!pn)}${iss.length>5?`<button class="cki more" id="ckMore">${iss.length-4} weitere anzeigen</button>`:''}</div>`
+    :`<div class="ckc ok"><div class="ckh"><span class="gico">${ic('check')}</span><span><b>Vollständigkeits-Check bestanden</b><span class="sm">Alle Pflichtangaben sind da und passen zusammen.</span></span></div></div>`}
+  <div class="fact">${nxt?`<button class="b p" id="nxB">Weiter mit: ${esc(nxt.name)} ›</button>`:''}
+  <button class="b y" id="mkB">${ic('file')}PDF erstellen</button><button class="b" id="shB">${ic('eye')}Protokoll ansehen</button></div><p class="msg" id="pmsg" hidden></p>
+  ${miss.length?`<details class="fmiss"${miss.length<=6&&!iss.length?' open':''}><summary>Noch leer: ${miss.length} <small>· bleiben im PDF leer</small></summary>${missH}</details>`:''}`;
   $('mkB').onclick=()=>pdfStart(cur,$('pmsg'));$('shB').onclick=()=>{flush();show(cur.id)};
   if($('nxB'))$('nxB').onclick=()=>open(cur.id,undefined,nxt.id);
+  const bindCk=()=>$('view').querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>ckJump(cur,iss[+b.dataset.ck]));bindCk();
+  if($('ckMore'))$('ckMore').onclick=()=>{$('ckMore').outerHTML=ckRows(cur,iss,!!pn).replace(/^(?:<button[\s\S]*?<\/button>){4}/,'');bindCk()};
   $('view').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{idx=+b.dataset.j;render()});
 }
 function overview(){
@@ -1071,11 +1118,11 @@ function checkProt(p,parts){
   return out}
 function checkDlg(p,parts,go){
   const iss=checkProt(p,parts);if(!iss.length){go();return}
-  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Vor dem PDF prüfen</p><p class="sm" style="margin:0 0 10px">${iss.length} Punkt${iss.length>1?'e':''} fehlen oder passen nicht zusammen. Antippen zum Ergänzen:</p>
-   <div class="ckl">${iss.map((x,k)=>`<button class="ol" data-ck="${k}"><span class="d"></span><span>${esc(x.m)}${x.s&&tp(p).parts&&x.s.part?`<br><span class="sm">${esc(partOf(p,x.s.part).name)}</span>`:''}</span></button>`).join('')}</div>
+  const d=$('dlg');d.innerHTML=`<div><div class="dhx"><span class="gico warn">${ic('alert')}</span><div><p class="t1">Vor dem PDF prüfen</p><p class="t2">${iss.length} Punkt${iss.length>1?'e fehlen':' fehlt'} oder ${iss.length>1?'passen':'passt'} nicht zusammen</p></div></div>
+   <div class="ckl">${ckRows(p,iss)}</div>
    <div class="g" style="margin-top:14px"><button class="b" id="dN">Zurück</button><button class="b y" id="dY">Trotzdem erstellen</button></div></div>`;
   d.hidden=false;$('dN').onclick=()=>d.hidden=true;$('dY').onclick=()=>{d.hidden=true;go()};
-  d.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>{const x=iss[+b.dataset.ck];d.hidden=true;$('ov').hidden=true;const pt=tp(p).parts?x.s.part:null;const i=stepsOf(p,pt).indexOf(x.s);open(p.id,i<0?0:i,pt||undefined)});
+  d.querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>ckJump(p,iss[+b.dataset.ck]));
 }
 
 /* ---------- PDF ---------- */
@@ -1083,9 +1130,9 @@ function pdfStart(p,msg){
   const T=tp(p);if(!T.parts){checkDlg(p,null,()=>makePdf(p,msg));return}
   const opts=T.parts.filter(x=>x.pages);
   const has0=x=>T.steps.some(s=>s.part===x.id&&filledV(s,p.v[s.id])),any=opts.some(has0),has=x=>any?has0(x):!x.optional;
-  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">PDF erstellen</p><p class="sm" style="margin:0 0 14px">Welche Teile sollen ins PDF?</p>
+  const d=$('dlg');d.innerHTML=`<div><div class="dhx"><span class="gico">${ic('file')}</span><div><p class="t1">PDF erstellen</p><p class="t2 sm">Welche Teile sollen ins PDF?</p></div></div>
   <div class="opts">${opts.map(x=>`<button class="op${has(x)?' on':''}" data-x="${esc(x.id)}"><span class="bx">${has(x)?'✓':''}</span><span>${esc(x.name)}<br><span class="sm2">${esc(partInfo(p,x))}</span></span></button>`).join('')}</div>
-  <div class="g" style="margin-top:14px"><button class="b" id="dN">Abbrechen</button><button class="b y" id="dY">Erstellen</button></div></div>`;
+  <div class="g" style="margin-top:14px"><button class="b" id="dN">Abbrechen</button><button class="b y" id="dY">${ic('file')}Erstellen</button></div></div>`;
   d.hidden=false;
   d.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{b.classList.toggle('on');b.querySelector('.bx').textContent=b.classList.contains('on')?'✓':''});
   $('dN').onclick=()=>d.hidden=true;
@@ -1095,7 +1142,7 @@ const tplBytes={};
 async function lib(){if(window.PDFLib)return window.PDFLib;throw new Error('PDF-Bibliothek nicht geladen – App einmal mit Internet neu öffnen');await new Promise((ok,no)=>{const s=document.createElement('script');s.src='pdf-lib.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});return window.PDFLib}
 const clean=t=>String(t??'').replace(/Ω/g,'Ohm').replace(/Δ/g,'d').replace(/[\t\r]/g,' ').replace(/[^\n\x20-\x7E\xA0-\xFF€–—„“”‘’‚…•]/g,'?');
 async function makePdf(p,msg,parts){
-  const say=(t,e)=>{msg.hidden=false;msg.textContent=t;msg.className='msg'+(e?' err':'')};
+  const say=(t,e)=>{msg.hidden=false;msg.textContent=(/^PDF gespeichert/.test(t)?'✓ ':'')+t;msg.className='msg'+(e?' err':/^PDF gespeichert/.test(t)?' ok':'')};
   try{say('PDF wird erstellt …');const {bytes,nm}=await buildPdf(p,parts);say('PDF erstellt – Vorschau wird geöffnet …');preview(bytes,nm,msg,say)}
   catch(e){if(e&&e.tplMissing&&typeof tplMissing==='function')tplMissing(e.tplMissing,msg);else say('PDF konnte nicht erstellt werden: '+(e&&e.message||e),true)}
 }
@@ -1210,7 +1257,9 @@ let PDFJS=null;
 async function pdfjs(){if(PDFJS)return PDFJS;const m=await import(new URL('pdfjs/pdf.min.js',location.href).href);m.GlobalWorkerOptions.workerPort=new Worker(new URL('pdfjs/pdf.worker.min.js',location.href).href,{type:'module'});PDFJS=m;return m}
 async function preview(bytes,nm,msg,say){
   const ov=$('ov');let zoom=1,doc=null;
-  ov.innerHTML=`<div class="bar"><div class="t">Vorschau · ${esc(nm)}</div><button class="ib" id="pvZ">Zoom</button><button class="ib" id="pvX">Schließen</button></div><div class="pvw" id="pvw"><p class="sm" style="padding:16px">Vorschau wird geladen …</p></div><div class="pvn"><div><button class="b" id="pvC">Schließen</button><button class="b y" id="pvS">Speichern</button></div></div>`;
+  let file=null;try{const fl=new File([bytes],nm,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[fl]}))file=fl}catch(e){}
+  ov.innerHTML=`<div class="bar pvb"><button class="ib" id="pvX" aria-label="Vorschau schließen">‹</button><div class="t"><b>PDF-Vorschau</b><small id="pvN">${esc(nm)}</small></div><button class="ib" id="pvZ" aria-label="Zoom">${ic('zoom')}</button></div><div class="pvw" id="pvw"><div class="pvl"><span class="spin"></span>Vorschau wird geladen …</div></div><div class="pvn"><div${file?' class="s3"':''}><button class="b" id="pvC">Schließen</button>${file?`<button class="b" id="pvH">${ic('share')}Teilen</button>`:''}<button class="b y" id="pvS">${ic('down')}Speichern</button></div></div>`;
+  if($('pvH'))$('pvH').onclick=()=>navigator.share({files:[file],title:nm}).then(()=>{close();say('PDF geteilt: '+nm)}).catch(()=>{});
   ov.hidden=false;ov.scrollTop=0;
   const close=()=>{ov.hidden=true;ov.innerHTML='';try{doc&&doc.destroy()}catch(e){}};
   $('pvX').onclick=$('pvC').onclick=()=>{close();say('PDF nicht gespeichert – „PDF“ erneut tippen, um es zu erstellen.')};
@@ -1221,7 +1270,8 @@ async function preview(bytes,nm,msg,say){
       const fig=document.createElement('figure');fig.className='pvp';fig.appendChild(c);const cap=document.createElement('figcaption');cap.textContent=`Seite ${i} von ${n}`;fig.appendChild(cap);w.appendChild(fig);
       await pg.render({canvas:c,canvasContext:c.getContext('2d'),viewport:vp}).promise}};
   try{const L=await pdfjs();doc=await L.getDocument({data:bytes.slice(0)}).promise;await draw();
-    $('pvZ').onclick=async()=>{zoom=zoom===1?2:1;$('pvZ').textContent=zoom===1?'Zoom':'Einpassen';await draw()}}
+    $('pvN').textContent=`${doc.numPages} Seite${doc.numPages>1?'n':''} · ${nm}`;
+    $('pvZ').onclick=async()=>{zoom=zoom===1?2:1;$('pvZ').innerHTML=zoom===1?ic('zoom'):'1:1';await draw()}}
   catch(e){const w=$('pvw');if(w)w.innerHTML='<p class="msg" style="margin:16px">Vorschau hier nicht möglich – du kannst das PDF trotzdem speichern.</p>';const z=$('pvZ');if(z)z.hidden=true}
 }
 
