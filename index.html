@@ -241,6 +241,29 @@ h1{letter-spacing:-.02em}
 .sync{text-align:center}
 .in:focus-visible{outline:none}
 
+
+/* ===== Messgeräte ===== */
+.pgh{display:flex;align-items:center;gap:12px;margin:0 0 6px}.pgh h1{margin:0;flex:1}
+.bkb{width:44px;height:44px;border-radius:12px;border:0;background:var(--bg);box-shadow:var(--sh);font-size:22px;display:grid;place-items:center;flex:none}
+.gsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 4px}
+.gsum div{background:var(--bg);border-radius:12px;box-shadow:var(--sh);padding:10px 12px}.gsum b{display:block;font-size:22px;line-height:1.1}.gsum span{font-size:12px;color:var(--mut)}
+.gsum .ok b{color:var(--okc)}.gsum .warn b{color:light-dark(#a35200,#ffb86b)}.gsum .bad b{color:var(--bad)}
+.gc .hd{display:flex;gap:14px;align-items:flex-start}
+.gico{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;flex:none;background:var(--accSoft);color:var(--acc)}.gico svg{width:24px;height:24px}
+.gico.ok{background:light-dark(#e3f5ea,#163222);color:var(--okc)}.gico.warn{background:light-dark(#fff0dc,#3a2a12);color:light-dark(#a35200,#ffb86b)}.gico.bad{background:light-dark(#fde7e5,#3a1714);color:var(--bad)}
+.gb{flex:1;display:grid;gap:3px}.gb .nm{font-size:17px}
+.gmeta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+.sn{font:600 12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card);border-radius:6px;padding:1px 7px;color:var(--ink)}
+.gnote{font-size:13.5px;color:var(--mut);margin-top:6px;font-style:italic;overflow-wrap:anywhere}
+.gadd{width:100%;min-height:56px;margin-top:16px}
+/* Dialog Messgerät */
+.dh{font-weight:800;font-size:20px;margin:0 0 2px}.dsub{margin:0 0 6px!important;font-size:14px!important;color:var(--mut)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.dlg .in{font-size:17px;padding:12px 14px}
+.kq{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dlg p.derr{color:var(--bad);font-size:14px;font-weight:600;margin:10px 0 0}.dlg p.dh{font-size:20px;margin:0 0 2px}
+.gpk .op .st{margin-top:4px}
+.gmeta .st{white-space:normal;flex:0 1 auto}
 /* ===== Stromkreis-/Datensatz-Erfassung ===== */
 .rh{background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:14px 14px 12px;margin-bottom:14px}
 .rh .rt1{display:flex;align-items:center;gap:10px}
@@ -347,7 +370,7 @@ async function flush(){
   }
   const s=$('syncL'); if(s) s.textContent=syncTxt();
 }
-const syncTxt=()=>'Offline-Version 20261202-1400 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
+const syncTxt=()=>'Offline-Version 20261202-1600 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
 
 /* ---------- helpers ---------- */
 const val=id=>cur.v[id];
@@ -553,32 +576,51 @@ function gerSave(){const t=Date.now();try{localStorage.setItem(LS+'-ger',JSON.st
 const gerOk=g=>g&&typeof g==='object'&&typeof g.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(g.id);
 const gerClean=g=>({id:g.id,name:String(g.name||'').slice(0,80),f:String(g.f||'').slice(0,80),t:String(g.t||'').slice(0,80),n:String(g.n||'').slice(0,80),kal:/^\d{4}-\d\d-\d\d$/.test(g.kal||'')?g.kal:'',notiz:String(g.notiz||'').slice(0,300)});
 function kalSt(g){if(!g||!g.kal)return null;const t=today();if(g.kal<t)return {l:'bad',m:'Kalibrierung abgelaufen ('+fmtD(g.kal)+')'};const d=(new Date(g.kal)-new Date(t))/864e5;return d<=30?{l:'warn',m:'Kalibrierung läuft ab am '+fmtD(g.kal)}:{l:'ok',m:'kalibriert bis '+fmtD(g.kal)}}
+const kalTage=g=>g&&g.kal?Math.round((new Date(g.kal)-new Date(today()))/864e5):null;
+const kalTxt=g=>{const k=kalSt(g),d=kalTage(g);if(!k)return '';return k.l==='bad'?`abgelaufen seit ${fmtD(g.kal)}`:`kalibriert bis ${fmtD(g.kal)}`+(d<=60?` · noch ${d} Tag${d===1?'':'e'}`:'')};
+const kalChip=g=>{const k=kalSt(g);return k?`<span class="st ${k.l}">${k.l==='ok'?'✓':k.l==='bad'?'✗':'⚠'} ${esc(kalTxt(g))}</span>`:'<span class="st">Kalibrierung nicht hinterlegt</span>'};
 const gerTitle=g=>[g.f,g.t].filter(Boolean).join(' ')||g.name||'Messgerät';
 const GFAB=['Fluke','Gossen Metrawatt','Benning','Metrel','Chauvin Arnoux','Megger','Kyoritsu','HT Instruments','Beha-Amprobe','Sonel'];
 function geraete(){
-  cur=null;part=null;recEd=null;bars(false);$('view').className='hub';
-  const warn=GER.filter(g=>{const k=kalSt(g);return k&&k.l!=='ok'}).length;
-  $('view').innerHTML=`<div class="top"><button class="b" id="bkB">← Liste</button></div>
-  <p class="cnt">Verwaltung</p><h1>Messgeräte</h1><p class="hint">Einmal anlegen, im Messprotokoll dann nur noch antippen.</p>
-  ${warn?`<p class="msg err">${warn} Messgerät${warn>1?'e':''} mit abgelaufener oder bald ablaufender Kalibrierung.</p>`:''}
-  <div class="list">${GER.map(g=>{const k=kalSt(g);return `<div class="it"><h3>${esc(gerTitle(g))}</h3><p>${esc([g.name&&gerTitle(g)!==g.name?g.name:'',g.n?'Nr. '+g.n:''].filter(Boolean).join(' · ')||'Ohne Seriennummer')}</p>${k?`<p class="lim ${k.l}" style="margin:0 0 10px">${k.l==='ok'?'✓ ':k.l==='bad'?'✗ ':'⚠ '}${esc(k.m)}</p>`:''}${g.notiz?`<p>${esc(g.notiz)}</p>`:''}
-    <div class="ioh" style="margin:0"><button class="b" data-ge="${esc(g.id)}">Bearbeiten</button><button class="b" data-gd="${esc(g.id)}" style="color:var(--bad)">Löschen</button></div></div>`}).join('')||'<p class="sm">Noch keine Messgeräte angelegt.</p>'}</div>
-  <button class="b p" id="gNew" style="width:100%;margin-top:14px">+ Messgerät</button>`;
+  cur=null;part=null;recEd=null;bars(false);$('view').className='ger';
+  const rank=g=>{const k=kalSt(g);return k?{bad:0,warn:1,ok:3}[k.l]:2};
+  const list=[...GER].sort((a,b)=>rank(a)-rank(b)||gerTitle(a).localeCompare(gerTitle(b),'de',{numeric:true}));
+  const cnt=l=>GER.filter(g=>{const k=kalSt(g);return k&&k.l===l}).length;
+  $('view').innerHTML=`<div class="pgh"><button class="bkb" id="bkB" aria-label="Zurück zur Startseite">‹</button><h1>Messgeräte</h1></div>
+  <p class="hint">Einmal anlegen – im Messprotokoll reicht dann ein Tipp. Die App erinnert dich an ablaufende Kalibrierungen.</p>
+  ${GER.length?`<div class="gsum"><div class="ok"><b>${cnt('ok')}</b><span>kalibriert</span></div><div class="warn"><b>${cnt('warn')}</b><span>läuft bald ab</span></div><div class="bad"><b>${cnt('bad')}</b><span>abgelaufen</span></div></div>`:''}
+  <button class="b p gadd" id="gNew">${ic('plus')}Messgerät hinzufügen</button>
+  <div class="list">${list.map(g=>{const k=kalSt(g);return `<div class="it gc"><button class="hd" data-ge="${esc(g.id)}" aria-label="${esc(gerTitle(g))} bearbeiten"><span class="gico ${k?k.l:''}">${ic('gauge')}</span><span class="gb"><span class="nm">${esc(gerTitle(g))}<span class="go" aria-hidden="true">›</span></span>${g.name&&gerTitle(g)!==g.name?`<span class="sm">${esc(g.name)}</span>`:''}<span class="gmeta">${g.n?`<span class="sn">SN ${esc(g.n)}</span>`:'<span class="sm">ohne Seriennummer</span>'}</span><span class="gmeta">${kalChip(g)}</span>${g.notiz?`<span class="gnote">${esc(g.notiz)}</span>`:''}</span></button>
+    <div class="acts"><button class="ac" data-ge="${esc(g.id)}">${ic('edit')}<span>Bearbeiten</span></button><button class="ac" data-gc="${esc(g.id)}">${ic('copy')}<span>Kopie</span></button><button class="ac del" data-gd="${esc(g.id)}" aria-label="Löschen" title="Löschen">${ic('trash')}</button></div></div>`}).join('')||`<div class="empty">${ic('gauge')}<b>Noch keine Messgeräte</b>Lege z. B. deinen Installationstester und dein Isolationsmessgerät an.</div>`}</div>`;
   window.scrollTo(0,0);
   $('bkB').onclick=home;$('gNew').onclick=()=>gerEdit(null);
   $('view').querySelectorAll('[data-ge]').forEach(b=>b.onclick=()=>gerEdit(b.dataset.ge));
+  $('view').querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{const g=GER.find(x=>x.id===b.dataset.gc);gerEdit(null,{name:g.name,f:g.f,t:g.t,kal:g.kal,notiz:g.notiz})});
   $('view').querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{const g=GER.find(x=>x.id===b.dataset.gd);confirmDlg(`„${gerTitle(g)}“ löschen? Bereits ausgefüllte Protokolle bleiben unverändert.`,'Löschen',()=>{GER=GER.filter(x=>x!==g);gerSave();geraete()})});
 }
 function gerEdit(id,pre,back){
-  const g=GER.find(x=>x.id===id)||{id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...(pre||{})};
-  const F=[['name','Bezeichnung (optional)','z. B. Installationstester'],['f','Fabrikat',''],['t','Typ',''],['n','Seriennummer',''],['kal','Kalibriert bis (optional)',''],['notiz','Notiz (optional)','']];
-  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:10px">${GER.some(x=>x.id===g.id)?'Messgerät bearbeiten':'Neues Messgerät'}</p>
-   ${F.map(([k,l,ph])=>`<label class="lbl" for="g_${k}">${esc(l)}</label>${k==='kal'?`<input class="in" id="g_${k}" type="date" value="${esc(g[k])}">`:`<input class="in" id="g_${k}" type="text" autocomplete="off"${k==='f'?' list="gfab"':''} placeholder="${esc(ph)}" value="${esc(g[k])}">`}`).join('')}
+  const ex=GER.find(x=>x.id===id),g=ex||{id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...(pre||{})};
+  const inp=(k,l,ph,ex2='')=>`<div><label class="lbl" for="g_${k}">${esc(l)}</label><input class="in" id="g_${k}" type="${k==='kal'?'date':'text'}" autocomplete="off"${ex2} placeholder="${esc(ph)}" value="${esc(g[k])}"></div>`;
+  const addY=n=>{const d=new Date();d.setFullYear(d.getFullYear()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const d=$('dlg');d.innerHTML=`<div><p class="dh">${ex?'Messgerät bearbeiten':'Neues Messgerät'}</p><p class="dsub">Fabrikat, Typ oder Seriennummer genügt.</p>
+   ${inp('f','Fabrikat','z. B. Fluke',' list="gfab" enterkeyhint="next"')}
+   <div class="qc" role="group" aria-label="Fabrikat schnell wählen">${GFAB.slice(0,8).map(x=>`<button type="button" class="qcb${g.f===x?' on':''}" data-fab="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+   <div class="g2">${inp('t','Typ','z. B. 1664 FC',' enterkeyhint="next"')}${inp('n','Seriennummer','',' enterkeyhint="next"')}</div>
+   ${inp('name','Bezeichnung (optional)','z. B. Installationstester',' enterkeyhint="next"')}
+   ${inp('kal','Kalibriert bis (optional)','')}
+   <div class="kq"><button type="button" class="qcb" data-ky="1">+1 Jahr ab heute</button><button type="button" class="qcb" data-ky="2">+2 Jahre</button><button type="button" class="qcb" data-ky="0">Kein Datum</button></div>
+   <label class="lbl" for="g_notiz">Notiz (optional)</label><textarea class="in" id="g_notiz" style="min-height:70px" placeholder="z. B. Standort, Zubehör, Prüfmittel-Nr.">${esc(g.notiz)}</textarea>
    <datalist id="gfab">${GFAB.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+   <p class="derr" id="gErr" hidden>Bitte mindestens Fabrikat, Typ, Seriennummer oder Bezeichnung angeben.</p>
    <div class="g" style="margin-top:16px"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY">Speichern</button></div></div>`;
   d.hidden=false;setTimeout(()=>{const e=$('g_f');if(e&&!e.value)e.focus()},60);
+  const syncFab=()=>d.querySelectorAll('[data-fab]').forEach(c=>c.classList.toggle('on',c.dataset.fab===$('g_f').value));
+  d.querySelectorAll('[data-fab]').forEach(c=>c.onclick=()=>{$('g_f').value=$('g_f').value===c.dataset.fab?'':c.dataset.fab;syncFab();$('gErr').hidden=true;$('g_t').focus()});
+  $('g_f').oninput=syncFab;
+  d.querySelectorAll('[data-ky]').forEach(c=>c.onclick=()=>{$('g_kal').value=+c.dataset.ky?addY(+c.dataset.ky):''});
+  const ins=['g_f','g_t','g_n','g_name'];ins.forEach((k,i)=>$(k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[i+1]?$(ins[i+1]).focus():$('g_kal').focus()}});
   $('dN').onclick=()=>d.hidden=true;
-  $('dY').onclick=()=>{const o={id:g.id};F.forEach(([k])=>o[k]=$('g_'+k).value.trim());if(!o.f&&!o.t&&!o.n&&!o.name){$('g_f').focus();return}
+  $('dY').onclick=()=>{const o={id:g.id};['name','f','t','n','kal','notiz'].forEach(k=>o[k]=$('g_'+k).value.trim());if(!o.f&&!o.t&&!o.n&&!o.name){$('gErr').hidden=false;$('g_f').focus();return}
     const c=gerClean(o),i=GER.findIndex(x=>x.id===c.id);if(i<0)GER.push(c);else GER[i]=c;gerSave();d.hidden=true;(back||geraete)()};
 }
 
@@ -766,7 +808,7 @@ function render(){
     <button class="b add" id="addR"${rows.length>=maxT(s)?' disabled':''}>+ Trennstelle</button>${s.copyN?'<button class="b add" id="cpN">Nummern aus vorheriger Messung übernehmen</button>':''}<p class="sm">Bis zu ${maxT(s)} Trennstellen passen in den Vordruck.</p>`}
   else if(t==='sig')h+=`<canvas class="pad" id="pad"></canvas><p class="sm" style="display:flex;justify-content:space-between;align-items:center">Mit dem Finger unterschreiben<button class="b" id="clrS" style="min-height:44px">Löschen</button></p>`;
   else if(t==='multi'&&s.geraet){const o=v||{},sel=GER.find(g=>(g.f||'')===(o.f||'')&&(g.t||'')===(o.t||'')&&(g.n||'')===(o.n||'')&&(o.f||o.t||o.n));
-    h+=GER.length?`<p class="lbl">Aus deinen Messgeräten</p><div class="opts gpk">${GER.map(g=>{const k=kalSt(g);return `<button class="op${sel===g?' on':''}" data-gp="${esc(g.id)}"><span class="bx">${sel===g?'✓':''}</span><span>${esc(gerTitle(g))}<br><span class="sm2">${esc([g.n?'Nr. '+g.n:'',k&&k.l!=='ok'?(k.l==='bad'?'✗ ':'⚠ ')+k.m:''].filter(Boolean).join(' · '))}</span></span></button>`}).join('')}</div>${sel&&kalSt(sel)&&kalSt(sel).l!=='ok'?`<p class="msg err" style="margin:10px 0 0">${esc(kalSt(sel).m)}</p>`:''}
+    h+=GER.length?`<p class="lbl">Aus deinen Messgeräten</p><div class="opts gpk">${GER.map(g=>{const k=kalSt(g);return `<button class="op${sel===g?' on':''}" data-gp="${esc(g.id)}"><span class="bx">${sel===g?'✓':''}</span><span style="display:grid;gap:2px">${esc(gerTitle(g))}<span class="gmeta" style="margin:0">${g.n?`<span class="sn">SN ${esc(g.n)}</span>`:''}${k&&k.l!=='ok'?kalChip(g):''}</span></span></button>`}).join('')}</div>${sel&&kalSt(sel)&&kalSt(sel).l!=='ok'?`<p class="msg err" style="margin:10px 0 0">${esc(kalSt(sel).m)}</p>`:''}
       <p class="sm" style="margin:10px 0 6px">oder von Hand eintragen:</p>`:`<p class="sm" style="margin:0 0 12px">Tipp: Lege deine Messgeräte unter „Messgeräte“ auf der Startseite an – dann reicht hier ein Tipp.</p>`}
   if(t==='multi')h+=s.fields.map((f,i)=>`<label class="lbl" for="m${i}" style="margin-top:${i?14:0}px">${esc(f.l)}</label><input class="in mi" id="m${i}" data-k="${esc(f.k)}" type="text" autocomplete="off" enterkeyhint="next" value="${esc((v||{})[f.k])}">`).join('');
   else if(t==='ioGroup'){const o=v||{};h+=`<div class="ioh"><button class="b" id="allOk">Alle i.O.</button><button class="b" id="allClr">Leeren</button></div><div class="iol">${s.items.map(it=>`<div class="ior${o[it.id]?'':' off'}${o[it.id]==='n'?' nio':''}"><span class="iot">${it.r?`<input class="in sm2" data-t="${esc(it.id)}" placeholder="Sonstiges (optional) …" value="${esc(o[it.id+'_t'])}">`:esc(it.l)}</span><span class="iob"><button class="pill${o[it.id]==='i'?' on':''}" data-io="${esc(it.id)}" data-w="i">i.O.</button><button class="pill no${o[it.id]==='n'?' on':''}" data-io="${esc(it.id)}" data-w="n">n.i.O.</button></span>${tp(cur).steps.some(x=>x.id==='maengel')?`<button class="mg" data-mg="${esc(it.id)}">+ Als Mangel übernehmen</button>`:''}</div>`).join('')}</div>`}
