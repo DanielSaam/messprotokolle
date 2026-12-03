@@ -457,8 +457,8 @@ h1{letter-spacing:-.02em}
 .msg .tpr{border-bottom:0;color:var(--ink)}
 .ovcnt{display:flex;gap:10px;align-items:center;background:var(--accSoft);color:var(--acc);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px;margin:14px 0 0}.ovcnt svg{width:20px;height:20px;flex:none}
 .ovcnt.z{background:light-dark(#fff0dc,#3a2a12);color:light-dark(#a35200,#ffb86b)}
-.dlg .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:14px 0 6px}
-.dlg .chipsF .cf{background:var(--card);box-shadow:none}.dlg .chipsF .cf.on{background:var(--ink)}
+.dlg>div:has(#ovZ) .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:14px 0 6px}
+.dlg>div:has(#ovZ) .cf{background:var(--card);box-shadow:none}.dlg>div:has(#ovZ) .cf.on{background:var(--ink)}
 .dlg #ovC .in{font-size:16px;padding:10px 12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -528,7 +528,7 @@ async function flush(){
   }
   const s=$('syncL'); if(s) s.textContent=syncTxt();
 }
-const syncTxt=()=>'Offline-Version 20261202-2000 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
+const syncTxt=()=>'Offline-Version 20261203-1200 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
 
 /* ---------- helpers ---------- */
 const val=id=>cur.v[id];
