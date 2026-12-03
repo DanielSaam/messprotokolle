@@ -445,6 +445,21 @@ h1{letter-spacing:-.02em}
 .iln>span:first-child{flex:1;display:grid;line-height:1.3;overflow-wrap:anywhere}.iln small{color:var(--mut);font-size:12px}.iln .st{font-size:11.5px;padding:2px 8px}
 .ilst .more{color:var(--mut);font-size:13px;justify-content:center}
 .dlg p.inote{font-size:13.5px;color:var(--mut);margin:0 0 14px;line-height:1.4}
+/* ===== Vordrucke & Tabellenübersicht ===== */
+.tpl .tpr{gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.tpl .tpr:last-of-type{border-bottom:0;padding-bottom:4px}
+.tpl .bkh{margin-bottom:6px}
+.tpi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:light-dark(#fff0dc,#3a2a12);color:light-dark(#a35200,#ffb86b)}.tpi svg{width:19px;height:19px}
+.tpr.ok .tpi{background:light-dark(#e3f5ea,#163222);color:var(--okc)}
+.tpr>.tps{flex:1;display:grid;gap:1px;line-height:1.3}.tps .sm{font-size:13px;overflow-wrap:anywhere}
+.tpr.ok .tps .sm{color:var(--mut)}
+.b.tpb{flex:none;min-width:0;min-height:44px;font-size:15px;padding:0 14px;gap:6px}.b.tpb svg{width:18px;height:18px}
+.tpr.ok .b.tpb{border-color:transparent;background:var(--card)}
+.msg .tpr{border-bottom:0;color:var(--ink)}
+.ovcnt{display:flex;gap:10px;align-items:center;background:var(--accSoft);color:var(--acc);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px;margin:14px 0 0}.ovcnt svg{width:20px;height:20px;flex:none}
+.ovcnt.z{background:light-dark(#fff0dc,#3a2a12);color:light-dark(#a35200,#ffb86b)}
+.dlg .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:14px 0 6px}
+.dlg .chipsF .cf{background:var(--card);box-shadow:none}.dlg .chipsF .cf.on{background:var(--ink)}
+.dlg #ovC .in{font-size:16px;padding:10px 12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -686,17 +701,17 @@ const OVH=['Datum','Uhrzeit (Beginn)','Kategorie','Art der Prüfung','Ort / Ört
 const OVW=[12,15,16,30,28,26,22,16,28,16,8,14,20,20,20,18,26,12,17];
 function overviewDlg(){
   const yr=new Date().getFullYear();
-  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Übersicht als Tabelle</p><p class="sm" style="margin:0 0 6px">Eine Zeile pro Protokoll: Datum, Uhrzeit, Ort, Anlage, Prüfungsart, Ergebnis …</p>
+  const d=$('dlg');d.innerHTML=`<div><div class="dhx"><span class="gico">${ic('table')}</span><div><p class="t1">Übersicht als Tabelle</p><p class="t2">Eine Zeile pro Protokoll: Datum, Ort, Anlage, Prüfungsart, Ergebnis …</p></div></div>
    <label class="lbl">Zeitraum (Prüfdatum)</label><div class="chipsF" id="ovZ">${[['all','Alle'],['y','Dieses Jahr'],['m','Letzte 30 Tage'],['c','Eigener']].map(([k,l],i)=>`<button class="cf${i?'':' on'}" data-z="${k}">${l}</button>`).join('')}</div>
    <div id="ovC" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><input class="in" type="date" id="ovF" aria-label="von" value="${yr}-01-01"><input class="in" type="date" id="ovT" aria-label="bis" value="${today()}"></div>
    <label class="lbl">Kategorie</label><div class="chipsF" id="ovK">${[['all','Alle'],...Object.entries(TPL).map(([k,t])=>[k,t.name])].map(([k,l],i)=>`<button class="cf${i?'':' on'}" data-k="${k}">${esc(l)}</button>`).join('')}</div>
    <label class="lbl">Format</label><div class="chipsF" id="ovM"><button class="cf on" data-m="xlsx">Excel (.xlsx)</button><button class="cf" data-m="csv">CSV</button></div>
-   <p class="sm" id="ovN" style="margin:12px 0 0"></p>
-   <div class="g" style="margin-top:14px"><button class="b" id="dN">Abbrechen</button><button class="b y" id="dY">Exportieren</button></div></div>`;
+   <p class="ovcnt" id="ovN"></p>
+   <div class="g" style="margin-top:14px"><button class="b" id="dN">Abbrechen</button><button class="b y" id="dY">${ic('down')}Exportieren</button></div></div>`;
   d.hidden=false;let Z='all',K='all',M='xlsx';
   const sel=()=>{const t=today(),from=Z==='y'?yr+'-01-01':Z==='m'?new Date(Date.now()-30*864e5).toISOString().slice(0,10):Z==='c'?$('ovF').value:'',to=Z==='c'?$('ovT').value:'';
     return live().filter(p=>(K==='all'||(p.kat||'blitz')===K)&&(!from||(p.v.datum||'')>=from)&&(!to||(p.v.datum||'')<=to)).sort((a,b)=>String(a.v.datum||'').localeCompare(String(b.v.datum||''))||(a.created||0)-(b.created||0))};
-  const upd=()=>{const n=sel().length;$('ovN').textContent=n?`${n} Protokoll${n>1?'e':''} im Export`:'Keine Protokolle im gewählten Zeitraum.';$('dY').disabled=!n};
+  const upd=()=>{const n=sel().length,o=$('ovN');o.className='ovcnt'+(n?'':' z');o.innerHTML=ic(n?'table':'alert')+esc(n?`${n} Protokoll${n>1?'e':''} im Export`:'Keine Protokolle im gewählten Zeitraum.');$('dY').disabled=!n};
   const chip=(id,cb)=>$(id).onclick=e=>{const b=e.target.closest('.cf');if(!b)return;$(id).querySelectorAll('.cf').forEach(x=>x.classList.toggle('on',x===b));cb(b);upd()};
   chip('ovZ',b=>{Z=b.dataset.z;$('ovC').hidden=Z!=='c'});chip('ovK',b=>K=b.dataset.k);chip('ovM',b=>M=b.dataset.m);
   $('ovF').onchange=$('ovT').onchange=upd;upd();
@@ -806,10 +821,10 @@ async function tplLoad(kat,f,msgEl){
     delete tplBytes[T.file];await tplInfo();say('Vordruck „'+T.name+'“ gespeichert.');return true}
   catch(e){say('Vordruck konnte nicht gespeichert werden: '+(e&&e.message||e),true);return false}}
 const tplOk=k=>!!TINFO[TPL[k].file];
-const tplRow=k=>{const t=TPL[k];return `<div class="tpr"><span><b>${esc(t.name)}</b><br><span class="sm">${tplOk(k)?'✓ '+esc(TINFO[t.file].name)+' · '+esc(new Date(TINFO[t.file].at).toLocaleDateString('de-DE')):'Fehlt – '+esc(TCHK[k].hint)}</span></span><label class="b fl${tplOk(k)?'':' p'}" style="flex:none;min-width:110px">${tplOk(k)?'Ersetzen':'Laden'}<input type="file" accept="application/pdf,.pdf" data-tk="${k}"></label></div>`};
+const tplRow=k=>{const t=TPL[k],ok=tplOk(k);return `<div class="tpr${ok?' ok':''}"><span class="tpi">${ic(ok?'ok':'alert')}</span><span class="tps"><b>${esc(t.name)}</b><span class="sm">${ok?esc(TINFO[t.file].name)+' · geladen am '+esc(new Date(TINFO[t.file].at).toLocaleDateString('de-DE')):'Fehlt – '+esc(TCHK[k].hint)}</span></span><label class="b fl tpb${ok?'':' p'}">${ic(ok?'redo':'up')}${ok?'Ersetzen':'Laden'}<input type="file" accept="application/pdf,.pdf" data-tk="${k}" aria-label="Vordruck ${esc(t.name)} ${ok?'ersetzen':'laden'}"></label></div>`};
 const tplRows=()=>Object.keys(TPL).map(tplRow).join('');
 function bindTplInputs(root,msgEl,after){if(!root)return;root.querySelectorAll('input[data-tk]').forEach(el=>el.onchange=async e=>{const f=el.files&&el.files[0];el.value='';if(!f)return;const ok=await tplLoad(el.dataset.tk,f,msgEl);if(ok&&after)after()})}
-const tplCard=top=>`<div class="bk tpl${top?' warn':''}" id="tplC"><h3>Vordrucke</h3><p class="sm">${top?'Bevor du PDFs erstellen kannst, lade einmalig die leeren Vordrucke (z. B. aus der Mail oder OneDrive). Sie bleiben nur auf diesem Gerät.':'Die leeren Vordrucke liegen nur auf diesem Gerät.'}</p>${tplRows()}<p class="msg" id="tplM" hidden></p></div>`;
+const tplCard=top=>{const ks=Object.keys(TPL),n=ks.filter(tplOk).length,all=n===ks.length;return `<div class="bk tpl${top?' warn':''}" id="tplC"><div class="bkh"><span class="gico${all?' ok':' warn'}">${ic('file')}</span><div><h3>Vordrucke <span class="st${all?' ok':' warn'}">${all?ic('ok')+' alle bereit':n+' von '+ks.length+' geladen'}</span></h3><p class="sm">${top?'Bevor du PDFs erstellen kannst, lade einmalig die leeren Vordrucke (z. B. aus der Mail oder OneDrive). Sie bleiben nur auf diesem Gerät.':'Die leeren Vordrucke liegen nur auf diesem Gerät.'}</p></div></div>${tplRows()}<p class="msg" id="tplM" hidden></p></div>`};
 function tplMissing(T,msg){const k=Object.keys(TPL).find(x=>TPL[x]===T);msg.hidden=false;msg.className='msg err';
   msg.innerHTML=`Für das PDF fehlt noch der Vordruck „${esc(T.name)}“. Bitte die leere PDF-Vorlage auswählen – einmalig, sie bleibt auf dem Gerät.<div style="margin-top:8px">${tplRow(k)}</div><p class="msg" hidden></p>`;
   bindTplInputs(msg,msg.querySelector('p.msg'),()=>{msg.textContent='Vordruck gespeichert – tippe jetzt nochmal auf PDF.';msg.className='msg'})}
