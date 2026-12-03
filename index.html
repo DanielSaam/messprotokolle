@@ -528,7 +528,7 @@ async function flush(){
   }
   const s=$('syncL'); if(s) s.textContent=syncTxt();
 }
-const syncTxt=()=>'Offline-Version 20261203-1700 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
+const syncTxt=()=>'Offline-Version 20261203-1800 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
 
 /* ---------- helpers ---------- */
 const val=id=>cur.v[id];
@@ -836,13 +836,27 @@ function bkSet(){const l=$('bkL');if(!l)return;const v=bkLvl();l.className='bks'
 function hsay(t,e,ok){const m=$('hmsg');if(!m)return;m.hidden=false;m.textContent=t;m.className='msg'+(e?' err':ok?' ok':'')}
 async function exportAll(){
   const list=live();if(!list.length&&!GER.length)return;
-  hsay('Export wird vorbereitet …');const fotos={};for(const p of list)for(const id of photoIds(p)){const d=await imgGet(id);if(jpgOk(d))fotos[id]=d}
-  const data=JSON.stringify({app:'messprotokolle',version:1,exported:new Date().toISOString(),count:list.length,protokolle:list,fotos,geraete:GER},null,1);
-  const nm='Messprotokolle_Sicherung_'+today()+'.json';
-  const ok=()=>{try{localStorage.setItem(LS+'-bk',String(Date.now()))}catch(e){}bkSet()};
-  if(dl){try{await dl.save({filename:nm,data:new Blob([data],{type:'application/json'})});ok();hsay(`${list.length} Protokolle exportiert: ${nm}`,false,true)}
-    catch(e){const c=e&&e.code;hsay(c==='declined'?'Export abgebrochen.':c==='host_unavailable'?'Die App kann hier keine Dateien speichern. Öffne sie im Browser (Chrome), dann klappt der Export.':c==='rate_limited'?'Bitte kurz warten und erneut tippen.':'Export nicht möglich ('+(c||'Fehler')+').',c!=='declined')}}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();ok();hsay(`${list.length} Protokolle exportiert: ${nm}`,false,true)}
+  const btn=$('expB');if(btn)btn.disabled=true;
+  try{
+    hsay('Export wird vorbereitet …');
+    // Fotos einsammeln – ein fehlerhaftes Protokoll darf den Export nicht abbrechen
+    const ids=[];for(const p of list){try{photoIds(p).forEach(id=>{if(typeof id==='string'&&!ids.includes(id))ids.push(id)})}catch(e){console.error('Fotos von',p.id,e)}}
+    const parts=[],nFoto={n:0};
+    for(let i=0;i<ids.length;i++){if(i%5===0)hsay(`Export wird vorbereitet … Fotos ${i} von ${ids.length}`);const d=await imgGet(ids[i]);if(jpgOk(d)){parts.push(JSON.stringify(ids[i])+':'+JSON.stringify(d));nFoto.n++}}
+    hsay('Datei wird erstellt …');
+    // Datei stückweise zusammensetzen statt eines einzigen riesigen Texts (sonst Speicherfehler bei vielen Fotos)
+    const head=JSON.stringify({app:'messprotokolle',version:1,exported:new Date().toISOString(),count:list.length}).slice(0,-1);
+    const chunks=[head,',"protokolle":['];list.forEach((p,i)=>chunks.push((i?',':'')+JSON.stringify(p)));
+    chunks.push('],"fotos":{');parts.forEach((x,i)=>chunks.push((i?',':'')+x));chunks.push('},"geraete":'+JSON.stringify(GER)+'}');
+    const blob=new Blob(chunks,{type:'application/json'});
+    const nm='Messprotokolle_Sicherung_'+today()+'.json',mb=blob.size>1e6?` (${(blob.size/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})} MB)`:'';
+    const ok=()=>{try{localStorage.setItem(LS+'-bk',String(Date.now()))}catch(e){}bkSet()};
+    const done=`${list.length} Protokolle${nFoto.n?` und ${nFoto.n} Fotos`:''} exportiert: ${nm}${mb}`;
+    if(dl){try{await dl.save({filename:nm,data:blob});ok();hsay(done,false,true)}
+      catch(e){const c=e&&e.code;hsay(c==='declined'?'Export abgebrochen.':c==='host_unavailable'?'Die App kann hier keine Dateien speichern. Öffne sie im Browser (Chrome), dann klappt der Export.':c==='rate_limited'?'Bitte kurz warten und erneut tippen.':'Export nicht möglich ('+(c||'Fehler')+').',c!=='declined')}}
+    else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);ok();hsay(done,false,true)}
+  }catch(e){console.error(e);hsay('Export fehlgeschlagen: '+((e&&(e.message||e.name))||e)+'. Bitte diese Meldung weitergeben.',true)}
+  finally{if(btn&&document.contains(btn))btn.disabled=false}
 }
 function validProt(x){
   if(!x||typeof x!=='object'||Array.isArray(x))return null;
