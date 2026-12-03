@@ -361,6 +361,105 @@ h1{letter-spacing:-.02em}
 .rinfo{text-align:center;margin-top:10px}
 .remp{text-align:center;padding:26px 16px;background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);color:var(--mut)}.remp svg{width:40px;height:40px;color:var(--acc)}.remp b{display:block;color:var(--ink);margin:6px 0 2px;font-size:16px}
 .top .b:not(.p):not(.p2):not(.y){border-color:transparent;box-shadow:var(--sh)}.rw{border-radius:8px}
+/* ===== Fotos ===== */
+.phb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 12px}
+.phb .b{min-height:68px;flex-direction:column;gap:4px;font-size:15px;line-height:1.2;padding:8px;text-align:center}
+.phb .b svg{width:24px;height:24px}.phb .b:not(.p){border-color:transparent;box-shadow:var(--sh)}.fgc .phb .b:not(.p){background:var(--card);box-shadow:none}
+.phe{display:grid;justify-items:center;gap:2px;text-align:center;padding:20px 16px;border:2px dashed var(--line);border-radius:var(--r);color:var(--mut);font-size:14px}
+.phe svg{width:34px;height:34px;color:var(--acc);opacity:.8;margin-bottom:4px}.phe b{color:var(--ink);font-size:16px}
+.phl{gap:10px}
+.phr{background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:10px;grid-template-columns:96px minmax(0,1fr);align-items:center}
+.phr .thb{width:96px}
+.thb{border:0;border-radius:12px;background:var(--card)}
+.phc{gap:8px}.phn{display:flex;align-items:center;gap:8px;min-height:40px}.phn b{flex:1}
+.phd{width:40px;height:40px;border-radius:10px;border:0;background:light-dark(#fde7e5,#3a1714);color:var(--bad);display:grid;place-items:center;flex:none;padding:0}.phd svg{width:19px;height:19px}
+.phc .in{background:var(--card);border-color:transparent}.phc .in:focus{background:var(--bg);border-color:var(--acc)}
+.phs{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.th{font-size:12px;font-weight:600}.th .thb{box-shadow:var(--sh)}
+.thx{top:6px;right:6px;width:32px;height:32px;border:0;padding:0;display:grid;place-items:center;background:rgba(10,14,20,.62);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}.thx svg{width:16px;height:16px}
+.th.miss .thb::after,.phr.miss .thb::after{color:var(--mut);text-align:center;padding:6px}
+.phs:empty{display:none}.phs+.sm.phz{margin:6px 0 12px}
+.fg .st{font-size:12px;padding:2px 8px}
+.phbig img{border-radius:14px}
+/* ===== Unterschrift ===== */
+.sigc{display:grid;gap:12px}
+.sigp{position:relative;background:#fff;border:2px dashed light-dark(#c3cad6,#4a5566);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);transition:border-color .15s}
+.sigp.on{border-style:solid;border-color:light-dark(#9fd8b3,#2f6b45)}
+.sigp .pad{position:relative;z-index:1;height:clamp(210px,36vh,320px);border:0;border-radius:0;background:transparent}
+.sigl{position:absolute;left:20px;right:20px;bottom:26%;border-bottom:2px solid #d5dae2;color:#a0a8b4;font-size:22px;line-height:1;padding-bottom:4px;pointer-events:none}
+.sigh{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:13px;color:#a0a8b4;pointer-events:none;transition:opacity .2s}.sigp.on .sigh{opacity:0}
+.sigr{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sigr .b{min-height:48px;font-size:16px}.sigr .b:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.sigv{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:12px;box-shadow:var(--sh);padding:8px 12px}
+.sigv img{height:48px;max-width:150px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line);padding:2px 6px;flex:none}
+.sigv .sm{line-height:1.3}
+.sigi{border-radius:8px;padding:2px 6px}
+.st svg{width:14px;height:14px;flex:none}
+@media(orientation:landscape) and (max-height:520px){
+  main.step:has(.sigc){padding-top:8px}.step:has(.sigc) h1{font-size:20px;margin-bottom:8px}.step:has(.sigc) .hint,.step:has(.sigc) .cnt,.sigv .sm{display:none}
+  .sigc{width:calc(100vw - 24px);margin-left:calc(50% - 50vw + 12px);grid-template-columns:minmax(0,1fr) auto;align-items:start}
+  .sigp{grid-row:span 2}.sigp .pad{height:max(140px,calc(100vh - 212px))}.sigh{display:none}
+  .sigr{flex-direction:column;align-items:stretch}.sigv{justify-content:center}
+}
+/* ===== Projektübersicht ===== */
+.ov .in2{padding:6px 14px 0}
+.ovh{background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:14px;margin:8px 0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+.ovh b{display:block;font-size:26px;line-height:1.1;letter-spacing:-.02em}.ovh .sm{display:block}
+.ovh .chipsF{flex-wrap:nowrap}.ovh .cf{min-height:36px;padding:0 12px;font-size:14px;background:var(--card);box-shadow:none}.ovh .cf.on{background:var(--ink)}
+.ovp{grid-column:1/-1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}.ovp i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.ovc{background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px 4px;margin-bottom:12px}
+.ovc.cur{box-shadow:var(--sh),inset 0 0 0 2px var(--accSoft)}
+.ovt{display:flex;align-items:center;gap:10px}.ovt b{flex:1;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.ovc .ovp{margin:8px 0 4px;height:4px}.ovc.done .ovp i{background:var(--okc)}
+.ov .ol{border-bottom:1px solid var(--line);padding:8px 2px;gap:12px;color:var(--ink);font-size:15.5px;line-height:1.3}.ov .ol:last-child{border-bottom:0}
+.ov .ol>span:nth-child(2){flex:1}.ov .ol .st{flex:none;font-size:12px;padding:2px 8px}
+.ov .ol .d{width:22px;height:22px;border:2px solid var(--line);display:grid;place-items:center}
+.ov .ol .d.f{background:var(--okc);border-color:var(--okc);color:light-dark(#fff,#0b0e13)}.ov .ol .d svg{width:14px;height:14px;stroke-width:3}
+.ov .ol.cur{font-weight:700;background:var(--accSoft);border-radius:10px;padding-left:8px;padding-right:8px;margin:2px -6px;width:calc(100% + 12px);border-bottom-color:transparent}
+.ov .ol.cur .d:not(.f){border-color:var(--acc)}.ov .ol.cur .st{background:var(--acc);color:var(--accInk)}
+.ovo .ol.f,.ovo .ovc.done{display:none}
+.ovf{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:14px;color:var(--ink);margin-bottom:12px}
+.ovf>span:nth-child(2){flex:1;display:grid;gap:2px}.ovf .gico{width:42px;height:42px}.ovf .gico svg{width:22px;height:22px}
+.ove{text-align:center;color:var(--okc);font-weight:600;padding:14px;display:none}.ovo .ove:not(:empty){display:block}
+/* ===== Datensicherung & Import ===== */
+.bkh{display:flex;gap:12px;align-items:flex-start}.bkh>div{flex:1}.bkh h3{margin:2px 0 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bkh p.sm{margin:0;line-height:1.4}
+.bkh .gico{width:42px;height:42px}.bkh .gico svg{width:22px;height:22px}
+.bks{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.35;border-radius:12px;padding:9px 12px;margin:14px 0 0;background:var(--card);color:var(--mut)}
+.bks.ok{background:light-dark(#e3f5ea,#163222);color:var(--okc)}.bks.warn{background:light-dark(#fff0dc,#3a2a12);color:light-dark(#a35200,#ffb86b)}
+.bks svg{width:18px;height:18px;flex:none;margin-top:1px}
+.bkc .ioh{margin:12px 0 0}.bkc .ioh .b{min-height:52px}.bkc .lnk{margin-top:2px}
+.pst{margin:0 0 12px;padding:0;list-style:none;counter-reset:pst;display:grid;gap:6px}
+.pst li{counter-increment:pst;display:flex;gap:10px;align-items:center;font-size:14.5px;line-height:1.3}
+.pst li::before{content:counter(pst);width:24px;height:24px;border-radius:50%;background:var(--accSoft);color:var(--acc);font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
+.dlg #pT{min-height:150px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card);border-color:transparent}.dlg #pT:focus{background:var(--bg);border-color:var(--acc)}
+.pin{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}.pin .lnk{padding:0;display:inline-flex;gap:6px;align-items:center;text-decoration:none;font-weight:600}.pin .lnk svg{width:18px;height:18px}
+.pin .st{white-space:normal}
+.isum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 10px}
+.isum div{background:var(--card);border-radius:12px;padding:10px 12px}.isum b{display:block;font-size:24px;line-height:1.1}.isum span{font-size:12.5px;color:var(--mut)}
+.isum .nw b{color:var(--acc)}.isum .up b{color:var(--okc)}.isum .sk b{color:var(--mut)}
+.isum .z b{opacity:.45}
+.iex{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.iex .st{white-space:normal}
+.st.nw{background:var(--accSoft);color:var(--acc)}
+.ilst{background:var(--card);border-radius:12px;padding:2px 12px;margin:0 0 10px}
+.iln{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}.iln:last-child{border-bottom:0}
+.iln>span:first-child{flex:1;display:grid;line-height:1.3;overflow-wrap:anywhere}.iln small{color:var(--mut);font-size:12px}.iln .st{font-size:11.5px;padding:2px 8px}
+.ilst .more{color:var(--mut);font-size:13px;justify-content:center}
+.dlg p.inote{font-size:13.5px;color:var(--mut);margin:0 0 14px;line-height:1.4}
+/* ===== Vordrucke & Tabellenübersicht ===== */
+.tpl .tpr{gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.tpl .tpr:last-of-type{border-bottom:0;padding-bottom:4px}
+.tpl .bkh{margin-bottom:6px}
+.tpi{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:light-dark(#fff0dc,#3a2a12);color:light-dark(#a35200,#ffb86b)}.tpi svg{width:19px;height:19px}
+.tpr.ok .tpi{background:light-dark(#e3f5ea,#163222);color:var(--okc)}
+.tpr>.tps{flex:1;display:grid;gap:1px;line-height:1.3}.tps .sm{font-size:13px;overflow-wrap:anywhere}
+.tpr.ok .tps .sm{color:var(--mut)}
+.b.tpb{flex:none;min-width:0;min-height:44px;font-size:15px;padding:0 14px;gap:6px}.b.tpb svg{width:18px;height:18px}
+.tpr.ok .b.tpb{border-color:transparent;background:var(--card)}
+.msg .tpr{border-bottom:0;color:var(--ink)}
+.ovcnt{display:flex;gap:10px;align-items:center;background:var(--accSoft);color:var(--acc);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px;margin:14px 0 0}.ovcnt svg{width:20px;height:20px;flex:none}
+.ovcnt.z{background:light-dark(#fff0dc,#3a2a12);color:light-dark(#a35200,#ffb86b)}
+.dlg>div:has(#ovZ) .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:14px 0 6px}
+.dlg>div:has(#ovZ) .cf{background:var(--card);box-shadow:none}.dlg>div:has(#ovZ) .cf.on{background:var(--ink)}
+.dlg #ovC .in{font-size:16px;padding:10px 12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -392,7 +491,7 @@ const ready=k=>!!(TPL[k].steps&&TPL[k].steps.length);
 const LS='mp-blitz-v1';
 const maxT=s=>s.pdf.rows.length*(s.pdf.cols||COLS).length;
 const $=id=>document.getElementById(id);
-const ICP={plus:'<path d="M12 5v14M5 12h14"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dup:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',clip:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>'};
+const ICP={plus:'<path d="M12 5v14M5 12h14"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dup:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',clip:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7"/>',redo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',up:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',pen:'<path d="M16 3l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M5 21V4h12l-2.5 4L17 12H5"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P={};
@@ -429,7 +528,7 @@ async function flush(){
   }
   const s=$('syncL'); if(s) s.textContent=syncTxt();
 }
-const syncTxt=()=>'Offline-Version 20261202-2000 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
+const syncTxt=()=>'Offline-Version 20261203-1200 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
 
 /* ---------- helpers ---------- */
 const val=id=>cur.v[id];
@@ -481,13 +580,13 @@ function home(){
   <div class="list" id="list"></div>
   <p class="msg" id="hmsg" hidden></p>
   ${Object.keys(TPL).every(tplOk)?tplCard():''}
-  <div class="bk"><h3>Datensicherung</h3><p class="sm">Speichert alle Protokolle als Datei – z. B. zum Ablegen in OneDrive oder per Mail. Mit „Importieren“ holst du sie zurück oder auf ein anderes Gerät.</p>
-  <div class="ioh"><button class="b" id="expB"${n||GER.length?'':' disabled'}>Exportieren</button><label class="b fl" for="impF">Importieren<input type="file" id="impF" accept=".json,application/json,text/plain,*/*"></label></div>
-  <button class="lnk" id="pasteB">Datei lässt sich nicht öffnen? Inhalt einfügen</button>
-  <p class="sm" id="bkL">${esc(lastBk())}</p></div>
+  <div class="bk bkc"><div class="bkh"><span class="gico">${ic('shield')}</span><div><h3>Datensicherung</h3><p class="sm">Alle Protokolle, Fotos und Messgeräte als Datei – z. B. für OneDrive oder per Mail. Mit „Importieren“ holst du sie zurück oder auf ein anderes Gerät.</p></div></div>
+  <p class="bks" id="bkL"></p>
+  <div class="ioh"><button class="b p2" id="expB"${n||GER.length?'':' disabled'}>${ic('down')}Exportieren</button><label class="b fl" for="impF">${ic('up')}Importieren<input type="file" id="impF" accept=".json,application/json,text/plain,*/*"></label></div>
+  <button class="lnk" id="pasteB">Datei lässt sich nicht öffnen? Inhalt einfügen</button></div>
   ${nT?`<button class="lnk" id="trB">Papierkorb (${nT})</button>`:''}
   <p class="sync" id="syncL">${esc(syncTxt())}</p>`;
-  bindTplInputs($('tplC'),$('tplM'),home);$('expB').onclick=()=>exportAll();$('impF').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importFile(f);e.target.value=''};$('pasteB').onclick=pasteDlg;
+  bkSet();bindTplInputs($('tplC'),$('tplM'),home);$('expB').onclick=()=>exportAll();$('impF').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importFile(f);e.target.value=''};$('pasteB').onclick=pasteDlg;
   $('gerB').onclick=geraete;$('ovxB').onclick=overviewDlg;if($('trB'))$('trB').onclick=trash;
   if(n){$('katF').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;KAT=b.dataset.k;try{localStorage.setItem(LS+'-kat',KAT)}catch(_){}$('katF').querySelectorAll('.cf').forEach(x=>x.classList.toggle('on',x===b));renderList()};$('q').oninput=e=>{Q=e.target.value;renderList()};$('srt').onchange=e=>{SORT=e.target.value;try{localStorage.setItem(LS+'-sort',SORT)}catch(_){}renderList()}}
   renderList();
@@ -602,17 +701,17 @@ const OVH=['Datum','Uhrzeit (Beginn)','Kategorie','Art der Prüfung','Ort / Ört
 const OVW=[12,15,16,30,28,26,22,16,28,16,8,14,20,20,20,18,26,12,17];
 function overviewDlg(){
   const yr=new Date().getFullYear();
-  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Übersicht als Tabelle</p><p class="sm" style="margin:0 0 6px">Eine Zeile pro Protokoll: Datum, Uhrzeit, Ort, Anlage, Prüfungsart, Ergebnis …</p>
+  const d=$('dlg');d.innerHTML=`<div><div class="dhx"><span class="gico">${ic('table')}</span><div><p class="t1">Übersicht als Tabelle</p><p class="t2">Eine Zeile pro Protokoll: Datum, Ort, Anlage, Prüfungsart, Ergebnis …</p></div></div>
    <label class="lbl">Zeitraum (Prüfdatum)</label><div class="chipsF" id="ovZ">${[['all','Alle'],['y','Dieses Jahr'],['m','Letzte 30 Tage'],['c','Eigener']].map(([k,l],i)=>`<button class="cf${i?'':' on'}" data-z="${k}">${l}</button>`).join('')}</div>
    <div id="ovC" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><input class="in" type="date" id="ovF" aria-label="von" value="${yr}-01-01"><input class="in" type="date" id="ovT" aria-label="bis" value="${today()}"></div>
    <label class="lbl">Kategorie</label><div class="chipsF" id="ovK">${[['all','Alle'],...Object.entries(TPL).map(([k,t])=>[k,t.name])].map(([k,l],i)=>`<button class="cf${i?'':' on'}" data-k="${k}">${esc(l)}</button>`).join('')}</div>
    <label class="lbl">Format</label><div class="chipsF" id="ovM"><button class="cf on" data-m="xlsx">Excel (.xlsx)</button><button class="cf" data-m="csv">CSV</button></div>
-   <p class="sm" id="ovN" style="margin:12px 0 0"></p>
-   <div class="g" style="margin-top:14px"><button class="b" id="dN">Abbrechen</button><button class="b y" id="dY">Exportieren</button></div></div>`;
+   <p class="ovcnt" id="ovN"></p>
+   <div class="g" style="margin-top:14px"><button class="b" id="dN">Abbrechen</button><button class="b y" id="dY">${ic('down')}Exportieren</button></div></div>`;
   d.hidden=false;let Z='all',K='all',M='xlsx';
   const sel=()=>{const t=today(),from=Z==='y'?yr+'-01-01':Z==='m'?new Date(Date.now()-30*864e5).toISOString().slice(0,10):Z==='c'?$('ovF').value:'',to=Z==='c'?$('ovT').value:'';
     return live().filter(p=>(K==='all'||(p.kat||'blitz')===K)&&(!from||(p.v.datum||'')>=from)&&(!to||(p.v.datum||'')<=to)).sort((a,b)=>String(a.v.datum||'').localeCompare(String(b.v.datum||''))||(a.created||0)-(b.created||0))};
-  const upd=()=>{const n=sel().length;$('ovN').textContent=n?`${n} Protokoll${n>1?'e':''} im Export`:'Keine Protokolle im gewählten Zeitraum.';$('dY').disabled=!n};
+  const upd=()=>{const n=sel().length,o=$('ovN');o.className='ovcnt'+(n?'':' z');o.innerHTML=ic(n?'table':'alert')+esc(n?`${n} Protokoll${n>1?'e':''} im Export`:'Keine Protokolle im gewählten Zeitraum.');$('dY').disabled=!n};
   const chip=(id,cb)=>$(id).onclick=e=>{const b=e.target.closest('.cf');if(!b)return;$(id).querySelectorAll('.cf').forEach(x=>x.classList.toggle('on',x===b));cb(b);upd()};
   chip('ovZ',b=>{Z=b.dataset.z;$('ovC').hidden=Z!=='c'});chip('ovK',b=>K=b.dataset.k);chip('ovM',b=>M=b.dataset.m);
   $('ovF').onchange=$('ovT').onchange=upd;upd();
@@ -692,7 +791,7 @@ async function takePhotos(fl,m){const files=[...fl].filter(f=>/^image\//.test(f.
   m.hidden=true;return ids}
 function bindThumbs(root){root.querySelectorAll('img[data-ph]').forEach(async im=>{const d=await imgGet(im.dataset.ph);if(jpgOk(d))im.src=d;else im.closest('.th,.phr').classList.add('miss')});
   root.querySelectorAll('[data-phv]').forEach(bt=>bt.onclick=async()=>{const d=await imgGet(bt.dataset.phv);if(!jpgOk(d))return;const dl=$('dlg');dl.innerHTML=`<div class="phbig"><img alt="Foto" src="${d}"><button class="b" id="dN" style="width:100%;margin-top:10px">Schließen</button></div>`;dl.hidden=false;$('dN').onclick=()=>dl.hidden=true})}
-const photoBtns=()=>imgReady()?`<div class="ioh"><label class="b fl p">Foto aufnehmen<input type="file" accept="image/*" capture="environment" id="phC"></label><label class="b fl">Aus Galerie<input type="file" accept="image/*" multiple id="phG"></label></div>`:'<p class="sm">Fotos sind hier nicht verfügbar (Speicher nicht erreichbar).</p>';
+const photoBtns=()=>imgReady()?`<div class="phb"><label class="b fl p">${ic('cam')}Foto aufnehmen<input type="file" accept="image/*" capture="environment" id="phC"></label><label class="b fl">${ic('img')}Aus Galerie<input type="file" accept="image/*" multiple id="phG"></label></div>`:'<p class="sm">Fotos sind hier nicht verfügbar (Speicher nicht erreichbar).</p>';
 async function shrink(file){
   const url=URL.createObjectURL(file);
   try{const im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('Bild konnte nicht gelesen werden'));i.src=url});
@@ -722,26 +821,28 @@ async function tplLoad(kat,f,msgEl){
     delete tplBytes[T.file];await tplInfo();say('Vordruck „'+T.name+'“ gespeichert.');return true}
   catch(e){say('Vordruck konnte nicht gespeichert werden: '+(e&&e.message||e),true);return false}}
 const tplOk=k=>!!TINFO[TPL[k].file];
-const tplRow=k=>{const t=TPL[k];return `<div class="tpr"><span><b>${esc(t.name)}</b><br><span class="sm">${tplOk(k)?'✓ '+esc(TINFO[t.file].name)+' · '+esc(new Date(TINFO[t.file].at).toLocaleDateString('de-DE')):'Fehlt – '+esc(TCHK[k].hint)}</span></span><label class="b fl${tplOk(k)?'':' p'}" style="flex:none;min-width:110px">${tplOk(k)?'Ersetzen':'Laden'}<input type="file" accept="application/pdf,.pdf" data-tk="${k}"></label></div>`};
+const tplRow=k=>{const t=TPL[k],ok=tplOk(k);return `<div class="tpr${ok?' ok':''}"><span class="tpi">${ic(ok?'ok':'alert')}</span><span class="tps"><b>${esc(t.name)}</b><span class="sm">${ok?esc(TINFO[t.file].name)+' · geladen am '+esc(new Date(TINFO[t.file].at).toLocaleDateString('de-DE')):'Fehlt – '+esc(TCHK[k].hint)}</span></span><label class="b fl tpb${ok?'':' p'}">${ic(ok?'redo':'up')}${ok?'Ersetzen':'Laden'}<input type="file" accept="application/pdf,.pdf" data-tk="${k}" aria-label="Vordruck ${esc(t.name)} ${ok?'ersetzen':'laden'}"></label></div>`};
 const tplRows=()=>Object.keys(TPL).map(tplRow).join('');
 function bindTplInputs(root,msgEl,after){if(!root)return;root.querySelectorAll('input[data-tk]').forEach(el=>el.onchange=async e=>{const f=el.files&&el.files[0];el.value='';if(!f)return;const ok=await tplLoad(el.dataset.tk,f,msgEl);if(ok&&after)after()})}
-const tplCard=top=>`<div class="bk tpl${top?' warn':''}" id="tplC"><h3>Vordrucke</h3><p class="sm">${top?'Bevor du PDFs erstellen kannst, lade einmalig die leeren Vordrucke (z. B. aus der Mail oder OneDrive). Sie bleiben nur auf diesem Gerät.':'Die leeren Vordrucke liegen nur auf diesem Gerät.'}</p>${tplRows()}<p class="msg" id="tplM" hidden></p></div>`;
+const tplCard=top=>{const ks=Object.keys(TPL),n=ks.filter(tplOk).length,all=n===ks.length;return `<div class="bk tpl${top?' warn':''}" id="tplC"><div class="bkh"><span class="gico${all?' ok':' warn'}">${ic('file')}</span><div><h3>Vordrucke <span class="st${all?' ok':' warn'}">${all?ic('ok')+' alle bereit':n+' von '+ks.length+' geladen'}</span></h3><p class="sm">${top?'Bevor du PDFs erstellen kannst, lade einmalig die leeren Vordrucke (z. B. aus der Mail oder OneDrive). Sie bleiben nur auf diesem Gerät.':'Die leeren Vordrucke liegen nur auf diesem Gerät.'}</p></div></div>${tplRows()}<p class="msg" id="tplM" hidden></p></div>`};
 function tplMissing(T,msg){const k=Object.keys(TPL).find(x=>TPL[x]===T);msg.hidden=false;msg.className='msg err';
   msg.innerHTML=`Für das PDF fehlt noch der Vordruck „${esc(T.name)}“. Bitte die leere PDF-Vorlage auswählen – einmalig, sie bleibt auf dem Gerät.<div style="margin-top:8px">${tplRow(k)}</div><p class="msg" hidden></p>`;
   bindTplInputs(msg,msg.querySelector('p.msg'),()=>{msg.textContent='Vordruck gespeichert – tippe jetzt nochmal auf PDF.';msg.className='msg'})}
 
 /* ---------- Datensicherung ---------- */
 const lastBk=()=>{try{const t=+localStorage.getItem(LS+'-bk')||0,ch=Object.values(P).filter(p=>(p.updated||0)>t).length;return (t?'Letzter Export: '+new Date(t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'Noch kein Export.')+(ch?` ⚠ ${ch} Protokoll${ch>1?'e':''} seit dem letzten Export geändert.`:' Alles gesichert.')}catch(e){return ''}};
-function hsay(t,e){const m=$('hmsg');if(!m)return;m.hidden=false;m.textContent=t;m.className='msg'+(e?' err':'')}
+const bkLvl=()=>{try{const t=+localStorage.getItem(LS+'-bk')||0,ch=Object.values(P).filter(p=>(p.updated||0)>t).length;return ch?'warn':t?'ok':''}catch(e){return ''}};
+function bkSet(){const l=$('bkL');if(!l)return;const v=bkLvl();l.className='bks'+(v?' '+v:'');l.innerHTML=ic(v==='ok'?'check':v==='warn'?'alert':'shield')+`<span>${esc(lastBk().replace('⚠ ',''))}</span>`}
+function hsay(t,e,ok){const m=$('hmsg');if(!m)return;m.hidden=false;m.textContent=t;m.className='msg'+(e?' err':ok?' ok':'')}
 async function exportAll(){
   const list=live();if(!list.length&&!GER.length)return;
   hsay('Export wird vorbereitet …');const fotos={};for(const p of list)for(const id of photoIds(p)){const d=await imgGet(id);if(jpgOk(d))fotos[id]=d}
   const data=JSON.stringify({app:'messprotokolle',version:1,exported:new Date().toISOString(),count:list.length,protokolle:list,fotos,geraete:GER},null,1);
   const nm='Messprotokolle_Sicherung_'+today()+'.json';
-  const ok=()=>{try{localStorage.setItem(LS+'-bk',String(Date.now()))}catch(e){}const l=$('bkL');if(l)l.textContent=lastBk()};
-  if(dl){try{await dl.save({filename:nm,data:new Blob([data],{type:'application/json'})});ok();hsay(`${list.length} Protokolle exportiert: ${nm}`)}
+  const ok=()=>{try{localStorage.setItem(LS+'-bk',String(Date.now()))}catch(e){}bkSet()};
+  if(dl){try{await dl.save({filename:nm,data:new Blob([data],{type:'application/json'})});ok();hsay(`${list.length} Protokolle exportiert: ${nm}`,false,true)}
     catch(e){const c=e&&e.code;hsay(c==='declined'?'Export abgebrochen.':c==='host_unavailable'?'Die App kann hier keine Dateien speichern. Öffne sie im Browser (Chrome), dann klappt der Export.':c==='rate_limited'?'Bitte kurz warten und erneut tippen.':'Export nicht möglich ('+(c||'Fehler')+').',c!=='declined')}}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();ok();hsay(`${list.length} Protokolle exportiert: ${nm}`)}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();ok();hsay(`${list.length} Protokolle exportiert: ${nm}`,false,true)}
 }
 function validProt(x){
   if(!x||typeof x!=='object'||Array.isArray(x))return null;
@@ -753,10 +854,15 @@ function validProt(x){
   if(JSON.stringify(p).length>250000)return null;
   return p;
 }
-function pasteDlg(){const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Sicherung einfügen</p><p class="sm" style="margin:0 0 10px">Öffne die Sicherungsdatei (z. B. in OneDrive oder einer Text-App), kopiere den gesamten Inhalt und füge ihn hier ein.</p>
-  <textarea class="in" id="pT" style="min-height:160px;font-size:14px" placeholder="{ &quot;app&quot;: &quot;messprotokolle&quot;, … }"></textarea>
-  <div class="g" style="margin-top:12px"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY">Prüfen</button></div></div>`;
-  d.hidden=false;$('dN').onclick=()=>d.hidden=true;$('dY').onclick=()=>{const t=$('pT').value.trim();if(!t)return;d.hidden=true;importText(t,'Eingefügter Text')}}
+function pasteDlg(){const d=$('dlg'),cb=!!(navigator.clipboard&&navigator.clipboard.readText);d.innerHTML=`<div><div class="dhx"><span class="gico">${ic('clip')}</span><div><p class="t1">Sicherung einfügen</p><p class="t2">Wenn sich die Datei nicht direkt öffnen lässt</p></div></div>
+  <ol class="pst"><li>Sicherungsdatei öffnen (z. B. OneDrive, Text-App)</li><li>Gesamten Inhalt kopieren</li><li>Hier einfügen und „Prüfen“ tippen</li></ol>
+  <textarea class="in" id="pT" spellcheck="false" autocomplete="off" aria-label="Inhalt der Sicherungsdatei" placeholder="{ &quot;app&quot;: &quot;messprotokolle&quot;, … }"></textarea>
+  <div class="pin">${cb?`<button class="lnk" id="pCl">${ic('clip')}Aus Zwischenablage</button>`:'<span></span>'}<span class="st" id="pI" hidden></span></div>
+  <div class="g" style="margin-top:10px"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY" disabled>Prüfen</button></div></div>`;
+  d.hidden=false;const ta=$('pT'),chk=()=>{const t=ta.value.trim(),i=$('pI');$('dY').disabled=!t;i.hidden=!t;if(!t)return;
+    const k=Math.max(1,Math.round(t.length/1024))+' KB',like=/^[\[{]/.test(t)&&/"(protokolle|kat)"/.test(t);i.className='st'+(like?' ok':' warn');i.innerHTML=like?ic('ok')+' '+k+' · sieht gut aus':'⚠ '+k+' · keine Sicherung erkannt'};
+  ta.oninput=chk;if(cb)$('pCl').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){ta.value=t;chk()}}catch(e){ta.focus()}};
+  $('dN').onclick=()=>d.hidden=true;$('dY').onclick=()=>{const t=ta.value.trim();if(!t)return;d.hidden=true;importText(t,'Eingefügter Text')}}
 async function importFile(f){
   let t;try{if(f.size>30e6)throw 0;t=await f.text()}catch(e){hsay('Die Datei konnte nicht gelesen werden.',true);return}
   importText(t,f.name)}
@@ -768,15 +874,18 @@ function importText(t,fname){
   const gIn=(j&&Array.isArray(j.geraete)?j.geraete:[]).filter(gerOk).map(gerClean),gNeu=gIn.filter(g=>!GER.some(x=>x.id===g.id||(x.f===g.f&&x.t===g.t&&x.n===g.n)));
   if(!ok.length&&!gNeu.length){hsay('In der Datei wurden keine gültigen Protokolle gefunden.',true);return}
   const neu=ok.filter(p=>!P[p.id]),upd=ok.filter(p=>P[p.id]&&p.updated>(P[p.id].updated||0)),old=ok.filter(p=>P[p.id]&&p.updated<=(P[p.id].updated||0));
-  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Sicherung importieren</p>
-   <p class="sm" style="margin:0 0 12px">${esc(f.name)}${j&&j.exported?' · vom '+esc(new Date(j.exported).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})):''}</p>
-   <ul class="iml"><li><b>${neu.length}</b> neue Protokolle</li><li><b>${upd.length}</b> werden aktualisiert (Sicherung ist neuer)</li><li><b>${old.length}</b> übersprungen (hier schon aktueller)</li>${gNeu.length?`<li><b>${gNeu.length}</b> neue Messgeräte</li>`:''}${bad?`<li><b>${bad}</b> ungültige Einträge ignoriert</li>`:''}</ul>
-   <p class="sm" style="margin:10px 0 14px">Vorhandene Protokolle werden nicht gelöscht.</p>
+  const exD=j&&j.exported&&!isNaN(new Date(j.exported))?' · vom '+new Date(j.exported).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
+  const rows=[...neu.map(p=>[p,'nw','neu']),...upd.map(p=>[p,'ok','aktualisiert']),...old.map(p=>[p,'','übersprungen'])],MX=6;
+  const d=$('dlg');d.innerHTML=`<div><div class="dhx"><span class="gico">${ic('up')}</span><div><p class="t1">Sicherung importieren</p><p class="t2">${esc(f.name+exD)}</p></div></div>
+   <div class="isum"><div class="nw${neu.length?'':' z'}"><b>${neu.length}</b><span>neu</span></div><div class="up${upd.length?'':' z'}"><b>${upd.length}</b><span>aktualisiert</span></div><div class="sk${old.length?'':' z'}"><b>${old.length}</b><span>übersprungen</span></div></div>
+   ${gNeu.length||bad?`<div class="iex">${gNeu.length?`<span class="st nw">${ic('gauge')} ${gNeu.length} neue${gNeu.length>1?'':'s'} Messgerä${gNeu.length>1?'te':'t'}</span>`:''}${bad?`<span class="st warn">⚠ ${bad} ungültige${bad>1?'':'r'} Eintr${bad>1?'äge':'ag'} ignoriert</span>`:''}</div>`:''}
+   ${rows.length?`<div class="ilst">${rows.slice(0,MX).map(([p,c,l])=>`<div class="iln"><span>${esc(pname(p))}<small>${esc([tp(p).name,fmtD(p.v.datum)].filter(Boolean).join(' · '))}</small></span><span class="st${c?' '+c:''}">${l}</span></div>`).join('')}${rows.length>MX?`<div class="iln more">+ ${rows.length-MX} weitere</div>`:''}</div>`:''}
+   <p class="inote">Vorhandene Protokolle werden nicht gelöscht. Übersprungen wird, was auf diesem Gerät schon aktueller ist.</p>
    <div class="g"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY"${neu.length+upd.length+gNeu.length?'':' disabled'}>Importieren</button></div></div>`;
   d.hidden=false;$('dN').onclick=()=>d.hidden=true;
   $('dY').onclick=async()=>{d.hidden=true;for(const p of [...neu,...upd]){P[p.id]=p;dirty.add(p.id)}if(gNeu.length){GER.push(...gNeu);gerSave()}lsSave();flush();home();
     const fo=j&&j.fotos&&typeof j.fotos==='object'?j.fotos:{};let nf=0,ff=0;for(const p of [...neu,...upd])for(const id of photoIds(p)){if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,60}$/.test(id))continue;const dd=fo[id];if(!jpgOk(dd))continue;try{await imgPut(id,dd);nf++}catch(e){ff++}}
-    hsay(`${neu.length+upd.length} Protokolle importiert${nf?`, ${nf} Fotos`:''}${gNeu.length?`, ${gNeu.length} Messgeräte`:''}.${ff?` ${ff} Fotos konnten nicht gespeichert werden.`:''}`)};
+    hsay(`${neu.length+upd.length} Protokolle importiert${nf?`, ${nf} Fotos`:''}${gNeu.length?`, ${gNeu.length} Messgeräte`:''}.${ff?` ${ff} Fotos konnten nicht gespeichert werden.`:''}`,!!ff,!ff)};
 }
 
 /* ---------- Projekt-Übersicht (Teile) ---------- */
@@ -865,14 +974,16 @@ function render(){
   else if(t==='yn'){const a=v&&v.a;h+=`<div class="yn"><button class="op${a==='ja'?' on':''}" data-a="ja">Ja</button><button class="op no${a==='nein'?' on':''}" data-a="nein">Nein</button></div><label class="lbl" for="f">Bemerkung (optional)</label><textarea class="in" id="f" style="min-height:${s.pdf.rem.length>1?120:80}px" enterkeyhint="next">${esc(v&&v.r)}</textarea>`}
   else if(t==='table'){const rows=(v&&v.length)?v:[{n:'',v:''}];h+=`<div class="tb" id="tb">${rows.map((r,i)=>trow(r,i,s.unit)).join('')}</div>
     <button class="b add" id="addR"${rows.length>=maxT(s)?' disabled':''}>+ Trennstelle</button>${s.copyN?'<button class="b add" id="cpN">Nummern aus vorheriger Messung übernehmen</button>':''}<p class="sm">Bis zu ${maxT(s)} Trennstellen passen in den Vordruck.</p>`}
-  else if(t==='sig')h+=`<canvas class="pad" id="pad"></canvas><p class="sm" style="display:flex;justify-content:space-between;align-items:center">Mit dem Finger unterschreiben<button class="b" id="clrS" style="min-height:44px">Löschen</button></p>`;
+  else if(t==='sig')h+=`<div class="sigc"><div class="sigp" id="sigP"><span class="sigh">Mit dem Finger oder Stift unterschreiben</span><span class="sigl" aria-hidden="true">×</span><canvas class="pad" id="pad" role="img" aria-label="Unterschriftsfeld"></canvas></div>
+    <div class="sigr"><span class="st" id="sigSt"></span><button class="b" id="clrS">${ic('redo')}Neu zeichnen</button></div>
+    <div class="sigv" id="sigV" hidden><img id="sigI" alt="Gespeicherte Unterschrift"><span class="sm">Gespeichert – so erscheint die Unterschrift im PDF.</span></div></div>`;
   else if(t==='multi'&&s.geraet){const o=v||{},sel=GER.find(g=>(g.f||'')===(o.f||'')&&(g.t||'')===(o.t||'')&&(g.n||'')===(o.n||'')&&(o.f||o.t||o.n));
     h+=GER.length?`<p class="lbl">Aus deinen Messgeräten</p><div class="opts gpk">${GER.map(g=>{const k=kalSt(g);return `<button class="op${sel===g?' on':''}" data-gp="${esc(g.id)}"><span class="bx">${sel===g?'✓':''}</span><span style="display:grid;gap:2px">${esc(gerTitle(g))}<span class="gmeta" style="margin:0">${g.n?`<span class="sn">SN ${esc(g.n)}</span>`:''}${k&&k.l!=='ok'?kalChip(g):''}</span></span></button>`}).join('')}</div>${sel&&kalSt(sel)&&kalSt(sel).l!=='ok'?`<p class="msg err" style="margin:10px 0 0">${esc(kalSt(sel).m)}</p>`:''}
       <p class="sm" style="margin:10px 0 6px">oder von Hand eintragen:</p>`:`<p class="sm" style="margin:0 0 12px">Tipp: Lege deine Messgeräte unter „Messgeräte“ auf der Startseite an – dann reicht hier ein Tipp.</p>`}
   if(t==='multi')h+=s.fields.map((f,i)=>`<label class="lbl" for="m${i}" style="margin-top:${i?14:0}px">${esc(f.l)}</label><input class="in mi" id="m${i}" data-k="${esc(f.k)}" type="text" autocomplete="off" enterkeyhint="next" value="${esc((v||{})[f.k])}">`).join('');
   else if(t==='ioGroup'){const o=v||{};h+=`<div class="ioh"><button class="b" id="allOk">Alle i.O.</button><button class="b" id="allClr">Leeren</button></div><div class="iol">${s.items.map(it=>`<div class="ior${o[it.id]?'':' off'}${o[it.id]==='n'?' nio':''}"><span class="iot">${it.r?`<input class="in sm2" data-t="${esc(it.id)}" placeholder="Sonstiges (optional) …" value="${esc(o[it.id+'_t'])}">`:esc(it.l)}</span><span class="iob"><button class="pill${o[it.id]==='i'?' on':''}" data-io="${esc(it.id)}" data-w="i">i.O.</button><button class="pill no${o[it.id]==='n'?' on':''}" data-io="${esc(it.id)}" data-w="n">n.i.O.</button></span>${tp(cur).steps.some(x=>x.id==='maengel')?`<button class="mg" data-mg="${esc(it.id)}">+ Als Mangel übernehmen</button>`:''}</div>`).join('')}</div>`}
   else if(t==='records')h+=recList(s);
-  else if(t==='photos'){const a=v||[];h+=`<div class="phl">${a.map((x,k)=>`<div class="phr"><button class="thb" data-phv="${esc(x.id)}" aria-label="Foto ${k+1} ansehen"><img alt="" data-ph="${esc(x.id)}"></button><div class="phc"><b>Foto ${k+1}</b><input class="in sm2" data-cap="${k}" placeholder="Beschreibung (optional)" enterkeyhint="done" value="${esc(x.cap)}"><button class="lnk" data-pdel="${k}" style="color:var(--bad)">Foto löschen</button></div></div>`).join('')||'<p class="sm">Noch keine Fotos.</p>'}</div>${photoBtns()}<p class="msg" id="phM" hidden></p>`}
+  else if(t==='photos'){const a=v||[];h+=`<div class="phl">${a.map((x,k)=>`<div class="phr"><button class="thb" data-phv="${esc(x.id)}" aria-label="Foto ${k+1} ansehen"><img alt="" data-ph="${esc(x.id)}"></button><div class="phc"><div class="phn"><b>Foto ${k+1}</b><button class="phd" data-pdel="${k}" aria-label="Foto ${k+1} löschen">${ic('trash')}</button></div><input class="in sm2" data-cap="${k}" placeholder="Beschriftung (optional)" aria-label="Beschriftung Foto ${k+1}" enterkeyhint="done" value="${esc(x.cap)}"></div></div>`).join('')||`<div class="phe">${ic('cam')}<b>Noch keine Fotos</b><span>Aufnehmen oder aus der Galerie wählen – mit Beschriftung im PDF-Anhang.</span></div>`}</div>${photoBtns()}<p class="msg" id="phM" hidden></p>`}
   $('view').innerHTML=h;bind(s);window.scrollTo(0,0);
 }
 const trow=(r,i,u)=>`<div class="tr"><span class="k">${i+1}</span><input class="in" data-i="${i}" data-k="n" placeholder="Nr." inputmode="text" enterkeyhint="next" value="${esc(r.n)}"><input class="in" data-i="${i}" data-k="v" placeholder="${esc(u)} in Ω" inputmode="decimal" enterkeyhint="next" value="${esc(r.v)}"><button class="x" data-del="${i}" aria-label="Zeile entfernen">×</button></div>`;
@@ -932,15 +1043,23 @@ function bindTable(s){
 function addRow(s,focus){const a=[...(val(s.id)||[])];if(!a.length)a.push({n:'',v:''});const last=a[a.length-1];
   let n='';const m=/^(.*?)(\d+)$/.exec(last.n||'');if(m)n=m[1]+String(+m[2]+1).padStart(m[2].length,'0');
   a.push({n,v:''});setV(s.id,a.slice(0,maxT(s)));render();if(focus){const ins=$('tb').querySelectorAll(n?'[data-k="v"]':'[data-k="n"]');ins[ins.length-1].focus()}}
+let sigRO=null;
 function bindSig(s){
-  const c=$('pad'),r=c.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);c.width=r.width*dpr;c.height=r.height*dpr;
-  const x=c.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.4;x.lineCap=x.lineJoin='round';x.strokeStyle='#0d1a73';
-  const v=val(s.id);if(v){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=v}
-  let dn=false,lp=null;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
-  c.onpointerdown=e=>{dn=true;lp=pt(e);c.setPointerCapture(e.pointerId)};
+  if(sigRO){sigRO.disconnect();sigRO=null}
+  const c=$('pad'),dpr=Math.min(2,window.devicePixelRatio||1),x=c.getContext('2d');let r={width:0,height:0},dn=false,lp=null;
+  const ui=()=>{const v=val(s.id),ok=sigOk(v);$('sigP').classList.toggle('on',ok);$('clrS').disabled=!v;
+    const st=$('sigSt');st.className='st'+(ok?' ok':'');st.innerHTML=ok?ic('ok')+' Unterschrieben':'Noch nicht unterschrieben';
+    $('sigV').hidden=!ok;if(ok)$('sigI').src=v};
+  const size=()=>{const b=c.getBoundingClientRect();if(!b.width||(b.width===r.width&&b.height===r.height))return;r={width:b.width,height:b.height};
+    c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);x.setTransform(dpr,0,0,dpr,0,0);x.lineWidth=2.4;x.lineCap=x.lineJoin='round';x.strokeStyle='#0d1a73';
+    const v=val(s.id);if(sigOk(v)){const im=new Image();im.onload=()=>{if(!im.width||!im.height)return;const k=Math.min(r.width/im.width,r.height/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(r.width-w)/2,(r.height-h)/2,w,h)};im.src=v}};
+  size();ui();
+  if(window.ResizeObserver){sigRO=new ResizeObserver(()=>{if(!c.isConnected){sigRO&&sigRO.disconnect();return}if(!dn)size()});sigRO.observe(c)}
+  const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  c.onpointerdown=e=>{dn=true;lp=pt(e);c.setPointerCapture(e.pointerId);x.beginPath();x.arc(lp[0],lp[1],1.1,0,7);x.fillStyle='#0d1a73';x.fill()};
   c.onpointermove=e=>{if(!dn)return;const p=pt(e);x.beginPath();x.moveTo(...lp);x.lineTo(...p);x.stroke();lp=p};
-  c.onpointerup=c.onpointercancel=()=>{if(!dn)return;dn=false;const o=document.createElement('canvas');o.width=Math.round(r.width*1.5);o.height=Math.round(r.height*1.5);o.getContext('2d').drawImage(c,0,0,o.width,o.height);setV(s.id,o.toDataURL('image/png'))};
-  $('clrS').onclick=()=>{x.clearRect(0,0,r.width,r.height);setV(s.id,'')};
+  c.onpointerup=c.onpointercancel=()=>{if(!dn)return;dn=false;const o=document.createElement('canvas');o.width=Math.round(r.width*1.5);o.height=Math.round(r.height*1.5);o.getContext('2d').drawImage(c,0,0,o.width,o.height);setV(s.id,o.toDataURL('image/png'));ui()};
+  $('clrS').onclick=()=>{x.clearRect(0,0,r.width,r.height);setV(s.id,'');ui()};
 }
 
 /* ---------- Datensätze (Stromkreise, Mängel) ---------- */
@@ -1014,8 +1133,8 @@ function renderRec(){
     h+=`<div class="fi${wide?' w':''}"><label class="lbl" for="r${j}">${esc(f.l)}</label>`+(f.area?`<textarea class="in ri" id="r${j}" data-k="${esc(f.k)}" data-g="${gi}" style="min-height:${f.main?110:70}px">${esc(r[f.k])}</textarea>`+(s.id==='maengel'&&MQ[f.k]?`<span class="qlb">Textbausteine – antippen zum Einfügen</span><div class="qc wrap">${MQ[f.k].map(x=>`<button type="button" class="qcb" data-qa="r${j}" data-qv="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''):
       `<input class="in ri" id="r${j}" data-k="${esc(f.k)}" data-g="${gi}" type="text" autocomplete="off" enterkeyhint="next"${f.in?` inputmode="${f.in}"`:''}${f.list?` list="dl${j}"`:''} placeholder="${esc(ph)}" value="${esc(r[f.k])}">${dl}`+(f.list&&f.cfg?`<div class="qc" role="group" aria-label="Schnellauswahl ${esc(f.l)}">${f.list.map(x=>`<button type="button" class="qcb${r[f.k]===x?' on':''}" data-qk="r${j}" data-qv="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''))+(s.id==='kreise'&&LIMS.has(f.k)?`<span class="lim" data-lim="${esc(f.k)}"></span>`:'')+'</div>'});
   if(open)h+='</div></section>';
-  if(s.photos)h+=`<section class="fgc"><h3 class="fg"><span>Fotos</span></h3><div class="phs" id="phs" style="margin-top:10px">${(r.fotos||[]).map((id,k)=>`<div class="th"><button class="thb" data-phv="${esc(id)}" aria-label="Foto ${i+1}.${k+1} ansehen"><img alt="" data-ph="${esc(id)}"></button><span>Foto ${i+1}.${k+1}</span><button class="x thx" data-phdel="${esc(id)}" aria-label="Foto löschen">×</button></div>`).join('')}</div>
-    ${imgReady()?`<div class="ioh"><label class="b fl p">Foto aufnehmen<input type="file" accept="image/*" capture="environment" id="phC"></label><label class="b fl">Aus Galerie<input type="file" accept="image/*" multiple id="phG"></label></div>`:'<p class="sm">Fotos sind hier nicht verfügbar (Speicher nicht erreichbar).</p>'}<p class="msg" id="phM" hidden></p></section>`;
+  if(s.photos)h+=`<section class="fgc"><h3 class="fg"><span>Fotos</span>${(r.fotos||[]).length?`<span class="st">${(r.fotos||[]).length}</span>`:''}</h3><div class="phs" id="phs" style="margin-top:10px">${(r.fotos||[]).map((id,k)=>`<div class="th"><button class="thb" data-phv="${esc(id)}" aria-label="Foto ${i+1}.${k+1} ansehen"><img alt="" data-ph="${esc(id)}"></button><span>Foto ${i+1}.${k+1}</span><button class="x thx" data-phdel="${esc(id)}" aria-label="Foto ${i+1}.${k+1} löschen">${ic('x')}</button></div>`).join('')}</div>${(r.fotos||[]).length?'':'<p class="sm phz">Noch keine Fotos zu diesem Eintrag.</p>'}
+    ${photoBtns()}<p class="msg" id="phM" hidden></p></section>`;
   if(s.id==='kreise')h+=`<div id="limBox"></div><details class="sm rhelp"><summary>Wie wird bewertet?</summary><p>${esc(LIMHELP)} Die Bewertung ist eine Hilfe – maßgeblich bleiben Norm und Fachkraft.</p></details>`;
   h+=`<div class="rfa"><button class="b" id="recDup">${ic('dup')}Duplizieren</button><button class="b del" id="recDel">${ic('trash')}Löschen</button></div>`;
   $('view').innerHTML=h;window.scrollTo(0,0);
@@ -1082,11 +1201,15 @@ function finish(vs,f){
 }
 function overview(){
   if(recEd)recDone();
-  const vs=visible();let last='';
-  $('ov').innerHTML=`<div class="bar"><div class="t">Übersicht${part?' · '+esc(partOf(cur,part).name):''}</div><button class="ib" id="ovS">Anzeigen</button><button class="ib" id="ovX">Schließen</button></div><div class="in2">${vs.map((s,i)=>{const h=s.sec!==last?`<h4>${esc(s.sec)}</h4>`:'';last=s.sec;
-    return h+`<button class="ol${i===idx?' cur':''}" data-j="${i}"><span class="d${filled(s)?' f':''}"></span><span>${esc(s.title)}</span></button>`}).join('')}
-    <h4>Abschluss</h4><button class="ol" data-j="${vs.length}"><span class="d"></span><span>${part?'Abschluss dieses Teils':'PDF erstellen'}</span></button></div>`;
-  $('ov').hidden=false;$('ovX').onclick=()=>$('ov').hidden=true;$('ovS').onclick=()=>{$('ov').hidden=true;flush();show(cur.id)};
+  const vs=visible(),secs=[];vs.forEach((s,i)=>{let g=secs[secs.length-1];if(!g||g.n!==s.sec){g={n:s.sec,it:[]};secs.push(g)}g.it.push([s,i,filled(s)])});
+  const nf=vs.filter(filled).length,pc=vs.length?Math.round(nf/vs.length*100):0,open=vs.length-nf;
+  $('ov').innerHTML=`<div class="bar"><div class="t">Übersicht${part?' · '+esc(partOf(cur,part).name):''}</div><button class="ib" id="ovS">Anzeigen</button><button class="ib" id="ovX">Schließen</button></div><div class="in2" id="ovL">
+    <div class="ovh"><div><b>${pc} %</b><span class="sm">${nf} von ${vs.length} Fragen ausgefüllt</span></div><div class="chipsF" id="ovFl" role="group" aria-label="Filter"><button class="cf on" data-f="all">Alle</button><button class="cf" data-f="open">Offen <small>${open}</small></button></div><div class="ovp"><i style="width:${pc}%"></i></div></div>
+    ${secs.map(g=>{const n=g.it.length,f=g.it.filter(x=>x[2]).length,c=g.it.some(x=>x[1]===idx);
+      return `<section class="ovc${f===n?' done':''}${c?' cur':''}"><div class="ovt"><b>${esc(g.n)}</b><span class="st${f===n?' ok':''}">${f===n?ic('ok'):''}${f}/${n}</span></div><div class="ovp"><i style="width:${Math.round(f/n*100)}%"></i></div>${g.it.map(([s,i,fi])=>`<button class="ol${i===idx?' cur':''}${fi?' f':''}" data-j="${i}"><span class="d${fi?' f':''}">${fi?ic('ok'):''}</span><span>${esc(s.title)}</span>${i===idx?'<span class="st">Aktuell</span>':''}</button>`).join('')}</section>`}).join('')}
+    <p class="ove">${open?'':'✓ Alle Fragen sind ausgefüllt.'}</p>
+    <button class="ovf" data-j="${vs.length}"><span class="gico${open?'':' ok'}">${ic('flag')}</span><span><b>${part?'Abschluss dieses Teils':'Abschluss & PDF'}</b><span class="sm">${open?`Noch ${open} offen – Vollständigkeit prüfen`:'Alles ausgefüllt – weiter zum PDF'}</span></span><span class="go">›</span></button></div>`;
+  $('ov').hidden=false;$('ovFl').onclick=e=>{const b=e.target.closest('.cf');if(!b)return;$('ovFl').querySelectorAll('.cf').forEach(x=>x.classList.toggle('on',x===b));$('ovL').classList.toggle('ovo',b.dataset.f==='open')};$('ovX').onclick=()=>$('ov').hidden=true;$('ovS').onclick=()=>{$('ov').hidden=true;flush();show(cur.id)};
   $('ov').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{idx=+b.dataset.j;$('ov').hidden=true;touch();render()});
   const c=$('ov').querySelector('.cur');c&&c.scrollIntoView({block:'center'});
 }
