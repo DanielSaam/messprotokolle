@@ -9,6 +9,7 @@
 | `manifest.webmanifest`, `icon-*.png` | Name und Symbol für den Startbildschirm |
 | `pdf-lib.min.js` | Bibliothek zum Erzeugen der PDFs |
 | Ordner `pdfjs/` | Bibliothek für die PDF-Vorschau (Ordner mit hochladen!) |
+| `archiv.html`, `archiv.webmanifest` | Archiv zum Ansehen der Protokolle am PC (siehe unten) |
 | `ANLEITUNG.md` | Diese Anleitung (wird von der App nicht gebraucht) |
 
 Alle Dateien müssen **zusammen im selben Ordner** auf dem Webserver liegen – der Unterordner `pdfjs` mit seinen zwei Dateien ebenfalls.
@@ -61,6 +62,27 @@ Fehlt ein Vordruck, kann man trotzdem Protokolle ausfüllen – erst beim PDF-Er
 - **Browserdaten löschen oder App deinstallieren löscht die Protokolle.** Deshalb regelmäßig **Exportieren** und die Datei z. B. in OneDrive ablegen. Die App zeigt unten an, wie viele Protokolle seit dem letzten Export geändert wurden.
 - Jeder Kollege hat seine eigenen Protokolle. Weitergeben geht über Export/Import (enthält Protokolle, Fotos und Messgeräte – keine Vordrucke).
 - Gelöschte Protokolle liegen 30 Tage im **Papierkorb** (Link unten auf der Startseite) und lassen sich wiederherstellen.
+
+## Protokolle am PC ansehen (Archiv)
+
+Zur App gehört eine zweite Seite für den Windows-PC: **`archiv.html`**. Sie zeigt alle exportierten Protokolle als Tabelle (sortierbar, mit Suche und Filtern) und jedes Protokoll in einer großen Detailansicht mit Mängeln, Fotos, Stromkreis-Tabelle mit Grenzwertbewertung und Unterschriften. Das Archiv **liest nur** – geändert wird weiterhin am Handy.
+
+Einrichten (einmal):
+
+1. Am Handy: *Datensicherung* → **Exportieren** und die Datei in einem OneDrive-Ordner speichern, z. B. `OneDrive › Messprotokolle`.
+2. Am PC in **Edge oder Chrome** die Adresse der App mit `archiv.html` am Ende öffnen, z. B. `https://DEINNAME.github.io/messprotokolle/archiv.html`.
+3. Menü **⋯ → Apps → „Diese Seite als App installieren“** – dann liegt „MP Archiv“ im Startmenü.
+4. Im Archiv **Ordner wählen** und denselben OneDrive-Ordner auswählen.
+
+Danach: Am Handy exportieren, am PC das Archiv öffnen – neue Sicherungen werden automatisch eingelesen (oder **Aktualisieren** / F5). Nach einem Neustart fragt der Browser ggf. einmal nach („Zugriff erlauben“).
+
+Gut zu wissen:
+
+- Alte Sicherungsdateien können im Ordner liegen bleiben. Von jedem Protokoll wird immer die zuletzt bearbeitete Fassung gezeigt.
+- Protokolle, die am Handy gelöscht wurden, fehlen in der neuesten Sicherung. Das Archiv blendet sie aus; mit **„Gelöschte zeigen“** sind sie weiter einsehbar.
+- Einzelne Dateien lassen sich auch einfach ins Fenster ziehen (geht auch in Firefox, dort aber ohne automatisches Ordner-Einlesen).
+- Die Daten liegen nur im Browser dieses PCs. **„Archiv leeren“** entfernt sie dort; die Dateien im OneDrive-Ordner bleiben unberührt.
+- Tastatur: ↑/↓ in der Tabelle und im Protokoll blättern, Enter öffnet, Esc zurück, `/` springt in die Suche, ←/→ blättert Fotos.
 
 ## An Kollegen weitergeben
 

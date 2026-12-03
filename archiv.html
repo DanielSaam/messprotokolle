@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Messprotokolle Archiv</title>
+<link rel="manifest" href="archiv.webmanifest">
+<meta name="theme-color" content="#1f3dff">
+<link rel="icon" href="icon-192.png">
+<style>
+/* Archiv für den PC: liest die Sicherungsdateien der Handy-App (nur lesen) und zeigt sie
+   als sortierbare Tabelle mit Detailansicht. Gleiche Farben wie die Handy-App. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#eef0f3);--mut:light-dark(#5b6470,#9aa3ae);--line:light-dark(#d9dde3,#2a3038);--card:light-dark(#f4f5f7,#171b22);--hov:light-dark(#eef1ff,#1c2233);--acc:light-dark(#1f3dff,#7d90ff);--accInk:light-dark(#fff,#0e1116);--sig:#ffd60a;--bad:light-dark(#c4261a,#ff7a6e);--badBg:light-dark(#fdeceb,#3a1d1b);--ok:light-dark(#137a3a,#5fd38d);--okBg:light-dark(#e6f5ec,#15301f);--warn:light-dark(#8a5a00,#ffc65c);--warnBg:light-dark(#fff4d6,#33290f)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{flex:none}
+.ic{width:18px;height:18px}
+h1,h2,h3,p{margin:0}
+
+/* Kopfzeile */
+.hdr{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.hdr>div{max-width:1500px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand img{width:32px;height:32px;border-radius:8px}
+.brand b{font-size:16px}.brand span{color:var(--mut)}
+.src{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px}
+.src .ic{width:16px;height:16px}
+.b{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:7px 12px;font-weight:600;white-space:nowrap}
+.b:hover{background:var(--card)}
+.b.p{background:var(--acc);border-color:var(--acc);color:var(--accInk)}
+.b.p:hover{filter:brightness(1.08)}
+.b:disabled{opacity:.45;cursor:default}
+.b.ico{padding:7px}
+.lnk{background:none;border:0;padding:0;color:var(--acc);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+main{max-width:1500px;margin:0 auto;padding:20px 24px 60px}
+.banner{display:flex;align-items:center;gap:12px;background:var(--warnBg);color:var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:16px}
+.banner.info{background:var(--card)}
+.banner p{flex:1}
+.msg{margin:0 0 14px;color:var(--mut)}.msg.err{color:var(--bad)}
+
+/* Leerzustand */
+.empty{max-width:640px;margin:60px auto;text-align:center}
+.empty img{width:72px;height:72px;border-radius:16px}
+.empty h1{font-size:26px;margin:16px 0 8px}
+.empty ol{text-align:left;background:var(--card);border-radius:14px;padding:18px 18px 18px 40px;margin:22px 0;line-height:1.7}
+.empty .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.empty .sm{color:var(--mut);margin-top:14px}
+
+/* Kennzahlen */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.kpi b{font-size:26px;line-height:1.1}.kpi span{color:var(--mut);font-size:13px}
+.kpi:hover{background:var(--card)}
+.kpi.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.kpi.nok b{color:var(--bad)}.kpi.ok b{color:var(--ok)}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,1fr)}}
+
+/* Werkzeugleiste */
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.srch{flex:1 1 260px;max-width:420px;border:1px solid var(--line);border-radius:9px;padding:8px 12px 8px 34px;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a929c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center/16px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:none;padding:7px 12px;font-weight:600;color:var(--mut)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--acc);color:var(--accInk)}
+select.sel{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:var(--bg)}
+.chk{display:inline-flex;align-items:center;gap:6px;color:var(--mut)}
+.chk input{accent-color:var(--acc);width:16px;height:16px}
+.cnt{margin-left:auto;color:var(--mut)}
+
+/* Tabelle */
+.tw{border:1px solid var(--line);border-radius:12px;overflow:auto}
+table.list{width:100%;border-collapse:collapse}
+.list th{position:sticky;top:0;background:var(--card);text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);padding:0;border-bottom:1px solid var(--line);white-space:nowrap}
+.list th button{all:unset;cursor:pointer;display:flex;align-items:center;gap:4px;padding:10px 12px;width:100%;box-sizing:border-box}
+.list th button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.list th.n button{justify-content:flex-end}
+.list th .ar{opacity:0;font-size:10px}.list th.on .ar{opacity:1;color:var(--acc)}
+.list td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.list td.n{text-align:right;font-variant-numeric:tabular-nums}
+.list tr.r{cursor:pointer}
+.list tr.r:hover td{background:var(--hov)}
+.list tr.r:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.list tr.r.rm td{color:var(--mut)}
+.list tr.g td{background:var(--bg);font-weight:700;padding:16px 12px 6px;border-bottom:2px solid var(--ink)}
+.list tr.g td span{color:var(--mut);font-weight:400;margin-left:6px}
+.list tr:last-child td{border-bottom:0}
+.t1{font-weight:650}.t2{color:var(--mut);font-size:12.5px}
+.nw{white-space:nowrap}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:650;background:var(--card);color:var(--mut);white-space:nowrap}
+.tag.ok{background:var(--okBg);color:var(--ok)}.tag.no{background:var(--badBg);color:var(--bad)}.tag.wn{background:var(--warnBg);color:var(--warn)}
+.tag.blitz{background:light-dark(#fff6cc,#332b05);color:light-dark(#6b5600,#ffd60a)}.tag.nsp{background:var(--hov);color:var(--acc)}
+.meter{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.meter i{display:block;width:56px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.meter i b{display:block;height:100%;background:var(--acc)}
+.meter.done i b{background:var(--ok)}
+.none{padding:40px;text-align:center;color:var(--mut)}
+
+/* Detail */
+.dtop{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.dtop .pos{color:var(--mut);margin-left:auto}
+.dh{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px}
+.dh h1{font-size:28px;line-height:1.2;margin:6px 0 4px}
+.dh .sub{color:var(--mut)}
+.erg{font-size:15px;padding:6px 14px}
+.rmn{margin-top:8px}
+.dk{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:22px}
+.dk div{background:var(--card);border-radius:12px;padding:10px 14px}
+.dk b{display:block;font-size:22px}.dk span{color:var(--mut);font-size:12.5px}
+.dk .bad b{color:var(--bad)}
+@media(max-width:800px){.dk{grid-template-columns:repeat(2,1fr)}}
+.dg{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+@media(max-width:1100px){.dg{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:18px}
+.card>h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card>h2 .t2{font-weight:400;margin-left:auto}
+.aside{position:sticky;top:76px}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}
+dl.kv dt{color:var(--mut)}dl.kv dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.sigs{display:grid;gap:10px}
+.sigs figure{margin:0}.sigs img{width:100%;max-height:90px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
+.sigs figcaption{color:var(--mut);font-size:12.5px;margin-top:3px}
+
+.mg{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mg li{display:grid;grid-template-columns:34px 1fr;gap:10px;background:var(--card);border-radius:10px;padding:10px 12px}
+.mg .nr{font-weight:800;color:var(--bad)}
+.mg .tx{white-space:pre-line}.mg .bm{color:var(--mut);margin-top:2px;white-space:pre-line}
+.mg .th{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.mg .th img{width:72px;height:54px;object-fit:cover;border-radius:6px;cursor:zoom-in;background:var(--line)}
+.fl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.fl li{display:flex;gap:8px;align-items:baseline}
+.fl li .tag{flex:none}
+h3.sh{font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);margin:14px 0 6px}
+
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.gal button{all:unset;cursor:zoom-in;display:flex;flex-direction:column;gap:5px}
+.gal button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:8px}
+.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;background:var(--line)}
+.gal span{font-size:12.5px;color:var(--mut);overflow-wrap:anywhere}
+
+.mt{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table.mx{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+.mx th{background:var(--card);text-align:left;font-weight:650;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;vertical-align:bottom}
+.mx th small{display:block;font-weight:400;color:var(--mut)}
+.mx td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mx td.w{white-space:normal;min-width:140px}
+.mx tr:last-child td{border-bottom:0}
+.mx td.bad{background:var(--badBg);color:var(--bad);font-weight:700}
+.mx td.warn{background:var(--warnBg);color:var(--warn);font-weight:700}
+.mx td.ok{color:var(--ok)}
+.lg{display:flex;gap:14px;color:var(--mut);font-size:12.5px;margin-top:8px;flex-wrap:wrap}
+
+.sec+.sec{margin-top:18px}
+.sec h3{font-size:14px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+@media(max-width:800px){.rows{grid-template-columns:1fr}}
+.rw{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:12px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rw.full{grid-column:1/-1;grid-template-columns:minmax(0,23%) minmax(0,1fr)}
+.rw .l{color:var(--mut)}
+.rw .v{white-space:pre-line;overflow-wrap:anywhere}
+.rw .e{color:var(--mut)}
+.rw .r{display:block;color:var(--mut)}
+.io{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.io li{display:flex;gap:8px;align-items:baseline}
+.io li.off{color:var(--mut);text-decoration:line-through}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:var(--card);border-radius:7px;padding:2px 8px}
+.chips small{color:var(--mut)}
+
+/* Großansicht Foto */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.88);display:grid;grid-template-rows:1fr auto;color:#fff}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;place-self:center;padding:20px 70px 0}
+.lb .cap{text-align:center;padding:12px 20px 18px}
+.lb .cap small{color:#bbb;margin-left:8px}
+.lb button{position:absolute;background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
+.lb button:hover{background:rgba(255,255,255,.25)}
+.lb .x{top:14px;right:14px}.lb .pv{left:14px;top:50%}.lb .nx{right:14px;top:50%}
+
+.drop{position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--acc) 18%,transparent);border:3px dashed var(--acc);display:grid;place-items:center;font-size:22px;font-weight:700;color:var(--acc);pointer-events:none}
+.upd{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:70}
+.foot{margin-top:28px;color:var(--mut);font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap}
+
+@media print{
+  .hdr,.dtop,.banner,.foot,.tools,.kpis,.upd{display:none!important}
+  main{padding:0;max-width:none}.dg{grid-template-columns:1fr}.aside{position:static}
+  .card{break-inside:avoid}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="hdr"><div>
+  <a class="brand" href="#" style="color:inherit;text-decoration:none"><img src="icon-192.png" alt=""><div><b>Messprotokolle</b> <span>· Archiv</span></div></a>
+  <span class="src" id="src"></span>
+  <button class="b" id="refB" hidden></button>
+  <button class="b" id="dirB"></button>
+  <button class="b" id="addB"></button>
+  <input type="file" id="fileI" accept=".json,application/json" multiple hidden>
+</div></header>
+<main id="view"></main>
+<div class="drop" id="drop" hidden>Sicherungsdateien hier ablegen</div>
+<script>
+'use strict';
+/* ---------- kleine Helfer ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICP={folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 12v6M9 15h6"/>',
+  ref:'<path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/>',
+  back:'<path d="M15 18l-6-6 6-6"/>',next:'<path d="M9 18l6-6-6-6"/>',up:'<path d="M18 15l-6-6-6 6"/>',down:'<path d="M6 9l6 6 6-6"/>',
+  x:'<path d="M18 6 6 18M6 6l12 12"/>',print:'<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/>',
+  alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+  cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+  table:'<path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
+const fmtD=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?`${m[3]}.${m[2]}.${m[1]}`:(v||'')};
+const fmtTs=t=>t?new Date(t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
+const norm=t=>String(t||'').toLocaleLowerCase('de').normalize('NFD').replace(/[̀-ͯ]/g,'');
+const first=x=>String(x||'').split('\n')[0].trim();
+const lines=v=>(Array.isArray(v)?v:String(v||'').split('\n')).map(x=>String(x).trim()).filter(Boolean);
+const store={get(k,d){try{const v=localStorage.getItem('mparchiv-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mparchiv-'+k,JSON.stringify(v))}catch(e){}}};
+const jpgOk=d=>typeof d==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(d);
+const sigOk=v=>/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v||'');
+
+/* ---------- Vordruck-Definitionen: kommen aus der Handy-App (index.html), damit nichts doppelt gepflegt wird ---------- */
+let TPL=null;
+async function loadDefs(){
+  const t=await (await fetch('index.html')).text();
+  const m=/<script type="application\/json" id="steps">([\s\S]*?)<\/script>/.exec(t);
+  if(!m)throw new Error('Formulardefinitionen nicht gefunden');
+  const S=JSON.parse(m[1]);
+  TPL={blitz:{name:'Blitzschutz',steps:S.blitz,title:['geb','der','platz']},
+       nsp:{name:'Niederspannung',...(S.nsp||{}),title:['geb','platz','ort']}};
+}
+const tp=p=>TPL[(p&&p.kat)||'blitz']||TPL.blitz;
+const isN=p=>(p.kat||'blitz')==='nsp';
+const condOk=(s,p)=>!s.cond||(p.v[s.cond[0]]||[]).includes(s.cond[1]);
+const stepsOf=(p,pt)=>(tp(p).steps||[]).filter(s=>s.type!=='auto'&&condOk(s,p)&&(!pt||s.part===pt));
+const recFilled=r=>r&&Object.entries(r).some(([k,x])=>k!=='nr'&&(Array.isArray(x)?x.length>0:String(x??'').trim()));
+function filledV(s,v){
+  if(s.type==='check')return Array.isArray(v)&&v.length>0;
+  if(s.type==='yn')return !!(v&&(v.a||v.r));
+  if(s.type==='table')return Array.isArray(v)&&v.some(r=>r.n||r.v);
+  if(s.type==='records')return Array.isArray(v)&&v.some(recFilled);
+  if(s.type==='photos')return Array.isArray(v)&&v.length>0;
+  if(s.type==='ioGroup'||s.type==='multi')return !!(v&&typeof v==='object'&&Object.values(v).some(x=>String(x??'').trim()));
+  return !!(v&&String(v).trim());}
+const prog=p=>{const vs=stepsOf(p);return vs.length?vs.filter(s=>filledV(s,p.v[s.id])).length/vs.length:0};
+const pname=p=>{for(const k of tp(p).title)if(p.v[k]&&String(p.v[k]).trim())return first(p.v[k]);return 'Ohne Namen'};
+const recs=(p,id)=>(Array.isArray(p.v[id])?p.v[id]:[]).filter(recFilled);
+const optL=(p,id)=>{const s=tp(p).steps.find(x=>x.id===id),v=p.v[id];if(!s||!s.opts||v==null)return [];const a=Array.isArray(v)?v:[v];return s.opts.filter(o=>a.includes(o.v)).map(o=>o.l)};
+const photoIds=p=>[...(Array.isArray(p.v.maengel)?p.v.maengel:[]).flatMap(m=>m&&Array.isArray(m.fotos)?m.fotos:[]),...tp(p).steps.filter(s=>s.type==='photos').flatMap(s=>Array.isArray(p.v[s.id])?p.v[s.id].map(x=>x&&x.id).filter(Boolean):[])];
+const unitOf=f=>(f.l.match(/\[(.*)\]/)||[])[1]||'';
+const shortL=f=>f.l.replace(/ \[.*\]/,'').replace(' (RCD)','').replace(/^PE\/PA Durchgang /,'');
+
+/* Grenzwerte der Stromkreise – gleiche Regeln wie in der Handy-App (index.html, „Grenzwerte (Stromkreise)“) */
+const numP=x=>{if(x==null)return null;const m=String(x).replace(/\s/g,'').replace(',','.').match(/^([<>≤≥]?)(-?\d+(?:\.\d+)?)/);return m?{op:m[1],v:+m[2]}:null};
+const fx=n=>n.toLocaleString('de-DE',{maximumFractionDigits:n<10?2:0});
+const FAK={B:5,C:10,D:20,K:14,Z:3};
+function chkRec(r){const o={};if(!r)return o;
+  const In=numP(r.in),ch=String(r.char||'').trim().toUpperCase(),nf=String(r.nf||'').toUpperCase(),f=FAK[ch];
+  const zs=numP(r.zs),ik=numP(r.ik);
+  if(In&&In.v>0&&f&&!nf.startsWith('TT')){const Ia=f*In.v,zmax=230/Ia,tag=`${ch}${fx(In.v)} A`;
+    if(zs)o.zs=zs.v>zmax&&zs.op!=='<'&&zs.op!=='≤'?{l:'bad',m:`über Grenzwert ${fx(zmax)} Ω (${tag})`}:zs.v>zmax*2/3&&zs.op!=='<'?{l:'warn',m:`knapp – Grenzwert ${fx(zmax)} Ω, Reserve < 1/3`}:{l:'ok',m:`≤ ${fx(zmax)} Ω (${tag})`};
+    if(ik)o.ik=ik.v<Ia&&ik.op!=='>'&&ik.op!=='≥'?{l:'bad',m:`unter Abschaltstrom Ia ${fx(Ia)} A (${tag})`}:{l:'ok',m:`≥ Ia ${fx(Ia)} A`};
+  }else if(zs||ik){const m=nf.startsWith('TT')?'TT-System: keine Bewertung nach Ia':ch&&!f?`Charakteristik „${r.char}“ wird nicht automatisch bewertet`:'Für die Bewertung In und Charakteristik (B, C, D, K, Z) angeben';if(zs)o.zs={l:'info',m};if(ik)o.ik={l:'info',m}}
+  const idn=numP(r.idn),idm=numP(r.idm);
+  if(idm){if(idn&&idn.v>0)o.idm=idm.v>idn.v&&idm.op!=='<'?{l:'bad',m:`über IΔn ${fx(idn.v)} mA`}:idm.v<idn.v/2&&idm.op!=='>'?{l:'warn',m:`unter 50 % IΔn (${fx(idn.v/2)} mA)`}:{l:'ok',m:`${fx(idn.v/2)}–${fx(idn.v)} mA`};else o.idm={l:'info',m:'IΔn angeben für die Bewertung'}}
+  const ta=numP(r.ta);if(ta){const tmax=/\bS\b|S$/i.test(String(r.rin||'').split('/').pop().trim())?500:300;o.ta=ta.v>tmax&&ta.op!=='<'?{l:'bad',m:`über ${tmax} ms`}:{l:'ok',m:`≤ ${tmax} ms`}}
+  const ub=numP(r.ub);if(ub)o.ub=ub.v>50&&ub.op!=='<'?{l:'bad',m:'über 50 V'}:{l:'ok',m:'≤ 50 V'};
+  const ri=numP(r.riso);if(ri)o.riso=ri.v<1&&ri.op!=='>'&&ri.op!=='≥'?{l:'bad',m:'unter 1 MΩ'}:{l:'ok',m:'≥ 1 MΩ'};
+  const rd=numP(r.rd);if(rd)o.rd=rd.v>=1&&rd.op!=='<'?{l:'warn',m:'Richtwert < 1 Ω überschritten'}:{l:'ok',m:'< 1 Ω'};
+  return o}
+
+/* ---------- Speicher des Archivs (nur auf diesem PC) ---------- */
+let IDB=null,P={},FILES={},DIR=null,LATEST=0;
+const IMGC=new Map();
+const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+function idbOpen(){return new Promise((ok,no)=>{const r=indexedDB.open('messarchiv',1);
+  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('kv');d.createObjectStore('files',{keyPath:'name'});d.createObjectStore('p',{keyPath:'id'});d.createObjectStore('img')};
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+const os=(n,m)=>IDB.transaction(n,m).objectStore(n);
+async function loadAll(){
+  const [ps,fs]=await Promise.all([rq(os('p').getAll()),rq(os('files').getAll())]);
+  P={};ps.forEach(p=>P[p.id]=p);FILES={};fs.forEach(f=>FILES[f.name]=f);
+  DIR=await rq(os('kv').get('dir'))||null;calcLatest();
+}
+function calcLatest(){LATEST=Math.max(0,...Object.values(FILES).filter(f=>f.n>0).map(f=>f.exported||0))}
+async function imgGet(id){if(IMGC.has(id))return IMGC.get(id);try{const d=await rq(os('img').get(id));if(d)IMGC.set(id,d);return d||null}catch(e){return null}}
+
+/* Eine Sicherungsdatei übernehmen: je Protokoll gewinnt die zuletzt bearbeitete Fassung. */
+function validProt(x){
+  if(!x||typeof x!=='object'||Array.isArray(x))return null;
+  if(typeof x.id!=='string'||!x.id||x.id.length>100)return null;
+  const kat=x.kat==null?'blitz':x.kat;if(!TPL[kat])return null;
+  if(!x.v||typeof x.v!=='object'||Array.isArray(x.v))return null;
+  return {id:x.id,kat,created:+x.created||+x.updated||0,updated:+x.updated||0,v:x.v};
+}
+async function ingest(name,lm,size,text){
+  let j;try{j=JSON.parse(text)}catch(e){j=null}
+  const arr=Array.isArray(j)?j:j&&Array.isArray(j.protokolle)?j.protokolle:null;
+  const exported=(j&&Date.parse(j.exported))||lm||Date.now();
+  const meta={name,lm,size,exported,n:0,neu:0,upd:0,err:arr?'':'keine Sicherungsdatei der App'};
+  const put=[];
+  if(arr)for(const x of arr){const p=validProt(x);if(!p)continue;meta.n++;
+    const old=P[p.id],seen=Math.max(old?old._seen||0:0,exported);
+    if(!old||p.updated>old.updated){P[p.id]={...p,_src:name,_exp:exported,_seen:seen};old?meta.upd++:meta.neu++;put.push(P[p.id])}
+    else if(seen!==old._seen){old._seen=seen;put.push(old)}}
+  const fotos=j&&j.fotos&&typeof j.fotos==='object'?Object.entries(j.fotos).filter(([k,d])=>jpgOk(d)):[];
+  await new Promise((ok,no)=>{const tx=IDB.transaction(['p','files','img'],'readwrite');
+    put.forEach(p=>tx.objectStore('p').put(p));fotos.forEach(([k,d])=>{tx.objectStore('img').put(d,k);IMGC.delete(k)});tx.objectStore('files').put(meta);
+    tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error)});
+  FILES[name]=meta;calcLatest();return meta;
+}
+
+/* ---------- Ordner (OneDrive) lesen ---------- */
+const canDir='showDirectoryPicker' in window;
+let busy=false,lastScan=null,scanMsg='';
+async function pickDir(){
+  try{const h=await window.showDirectoryPicker({id:'messarchiv',mode:'read'});DIR=h;await rq(os('kv','readwrite').put(h,'dir'));await scan(false)}
+  catch(e){if(e&&e.name!=='AbortError')say('Ordner konnte nicht geöffnet werden: '+(e.message||e),true)}
+}
+async function dirState(){if(!DIR)return 'none';try{return await DIR.queryPermission({mode:'read'})}catch(e){return 'denied'}}
+async function scan(force){
+  if(!DIR||busy)return;
+  if(await dirState()!=='granted'){try{if(await DIR.requestPermission({mode:'read'})!=='granted'){route();return}}catch(e){route();return}}
+  busy=true;head();say('Ordner wird gelesen …');
+  let nFiles=0,nNew=0,nUpd=0,bad=[];
+  try{
+    const hs=[];for await(const h of DIR.values())if(h.kind==='file'&&/\.json$/i.test(h.name))hs.push(h);
+    hs.sort((a,b)=>a.name.localeCompare(b.name));
+    for(const h of hs){const f=await h.getFile(),m=FILES[h.name];nFiles++;
+      if(!force&&m&&m.lm===f.lastModified&&m.size===f.size)continue;
+      say(`Lese ${h.name} …`);
+      const r=await ingest(h.name,f.lastModified,f.size,await f.text());nNew+=r.neu;nUpd+=r.upd;if(r.err)bad.push(h.name)}
+    lastScan={t:Date.now(),n:nFiles};
+    scanMsg=(nNew||nUpd?[nNew&&`${nNew} neu`,nUpd&&`${nUpd} aktualisiert`].filter(Boolean).join(', '):'Keine Änderungen')+(bad.length?` · übersprungen: ${bad.join(', ')}`:'');
+  }catch(e){scanMsg='';say('Lesen fehlgeschlagen: '+(e.message||e),true);busy=false;head();return}
+  busy=false;head();say('');route();
+}
+async function addFiles(list){
+  const fs=[...list].filter(f=>/\.json$/i.test(f.name)||f.type==='application/json');if(!fs.length)return;
+  let nNew=0,nUpd=0;busy=true;head();
+  for(const f of fs){say(`Lese ${f.name} …`);try{const r=await ingest(f.name,f.lastModified,f.size,await f.text());nNew+=r.neu;nUpd+=r.upd}catch(e){say(`${f.name}: ${e.message||e}`,true)}}
+  busy=false;scanMsg=nNew||nUpd?[nNew&&`${nNew} neu`,nUpd&&`${nUpd} aktualisiert`].filter(Boolean).join(', '):'Keine Änderungen';head();say('');route();
+}
+function say(t,err){const m=$('msg');if(!m)return;m.hidden=!t;m.textContent=t;m.className='msg'+(err?' err':'')}
+
+function head(){
+  const nf=Object.keys(FILES).length;
+  $('src').innerHTML=DIR?`${ic('folder')}<span><b>${esc(DIR.name)}</b> · ${nf} Datei${nf===1?'':'en'}${lastScan?' · gelesen '+new Date(lastScan.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):''}${scanMsg?' · '+esc(scanMsg):''}</span>`
+    :nf?`${ic('file')}<span>${nf} Datei${nf===1?'':'en'} eingelesen${scanMsg?' · '+esc(scanMsg):''}</span>`:'';
+  $('refB').hidden=!DIR;$('refB').disabled=busy;$('refB').innerHTML=ic('ref')+(busy?'Liest …':'Aktualisieren');$('refB').title='Neue oder geänderte Sicherungen im Ordner einlesen (F5)';
+  $('dirB').hidden=!canDir;$('dirB').innerHTML=ic('folder')+(DIR?'Ordner ändern':'Ordner wählen');
+  $('addB').innerHTML=ic('file')+'Dateien hinzufügen';$('addB').title='Einzelne Sicherungsdateien (.json) einlesen – oder einfach ins Fenster ziehen';
+}
+
+/* ---------- Übersicht ---------- */
+const UI={q:'',kat:store.get('kat','all'),jahr:store.get('jahr','all'),erg:'all',rm:store.get('rm',false),sort:store.get('sort',{k:'datum',d:-1})};
+function rowOf(p){const n=isN(p);
+  const erg=n?(p.v.erg==='ok'?'ok':p.v.erg==='nok'?'nok':''):(p.v.ohne==='ja'?'ok':p.v.ohne==='nein'?'nok':'');
+  const nM=n?recs(p,'maengel').length:lines(p.v.maengel).length+lines(p.v.massn).length;
+  return {p,id:p.id,kat:p.kat||'blitz',datum:p.v.datum||'',jahr:(/^\d{4}/.exec(p.v.datum||'')||[''])[0],anlage:pname(p),
+    platz:String(p.v.platz||'').trim(),ort:first(n?p.v.ort:(p.v.adr||p.v.ort)),ag:first(n?p.v.ag:p.v.der),pruefer:first(n?p.v.pruefer:p.v.fach),
+    art:optL(p,'art').join(', '),erg,nM,nF:photoIds(p).length,prog:prog(p),updated:p.updated,removed:LATEST&&(p._seen||0)<LATEST}}
+const ERG={ok:['mängelfrei','ok'],nok:['nicht mängelfrei','no'],'':['offen','']};
+const COLS=[
+  {k:'datum',l:'Prüfdatum'},{k:'kat',l:'Art'},{k:'anlage',l:'Anlage'},{k:'ort',l:'Ort / Adresse'},{k:'ag',l:'Auftraggeber / Betreiber'},
+  {k:'pruefer',l:'Prüfer'},{k:'erg',l:'Ergebnis'},{k:'nM',l:'Mängel',n:1},{k:'nF',l:'Fotos',n:1},{k:'prog',l:'Stand',n:1},{k:'updated',l:'Bearbeitet',n:1}];
+const cmp=(k)=>(a,b)=>{const x=a[k],y=b[k];if(typeof x==='number')return x-y;
+  if(k==='erg'){const o={nok:0,'':1,ok:2};return o[x]-o[y]}
+  if(!x&&y)return 1;if(x&&!y)return -1;return String(x).localeCompare(String(y),'de',{numeric:true})};
+let ROWS=[],VIS=[];
+function filtered(){
+  const terms=norm(UI.q).split(/\s+/).filter(Boolean);
+  return ROWS.filter(r=>(UI.rm||!r.removed)&&(UI.kat==='all'||r.kat===UI.kat)&&(UI.jahr==='all'||r.jahr===UI.jahr))
+    .filter(r=>{if(!terms.length)return true;const hay=r._hay||(r._hay=norm([TPL[r.kat].name,fmtD(r.datum),r.art,...strs(r.p.v)].join(' ')));return terms.every(t=>hay.includes(t))});
+}
+const strs=x=>typeof x==='string'?(x.startsWith('data:')?[]:[x]):x&&typeof x==='object'?Object.values(x).flatMap(strs):[];
+function list(){
+  ROWS=Object.values(P).map(rowOf);
+  if(!ROWS.length){emptyState();return}
+  const base=filtered(),c={all:base.length,ok:0,nok:0,'':0};base.forEach(r=>c[r.erg]++);
+  const s=UI.sort,arr=base.filter(r=>UI.erg==='all'||r.erg===UI.erg).sort((a,b)=>cmp(s.k)(a,b)*s.d||cmp('datum')(b,a)||b.updated-a.updated);
+  VIS=arr.map(r=>r.id);
+  const years=[...new Set(ROWS.filter(r=>UI.rm||!r.removed).map(r=>r.jahr).filter(Boolean))].sort().reverse();
+  const nRm=ROWS.filter(r=>r.removed).length;
+  const kpi=(k,l,n,cl)=>`<button class="kpi ${cl||''}${UI.erg===k?' on':''}" data-erg="${k}" aria-pressed="${UI.erg===k}"><b>${n}</b><span>${l}</span></button>`;
+  const grp=s.k==='datum';let lastG=null,body='';
+  const mon=d=>{const m=/^(\d{4})-(\d\d)/.exec(d||'');return m?new Date(+m[1],+m[2]-1,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'}):'Ohne Prüfdatum'};
+  const gN={};if(grp)arr.forEach(r=>{const g=mon(r.datum);gN[g]=(gN[g]||0)+1});
+  for(const r of arr){
+    if(grp){const g=mon(r.datum);if(g!==lastG){body+=`<tr class="g"><td colspan="${COLS.length}">${esc(g)}<span>${gN[g]} Protokoll${gN[g]===1?'':'e'}</span></td></tr>`;lastG=g}}
+    const pc=Math.round(r.prog*100),e=ERG[r.erg];
+    body+=`<tr class="r${r.removed?' rm':''}" tabindex="0" data-id="${esc(r.id)}">
+      <td class="nw">${esc(fmtD(r.datum))||'<span class="t2">—</span>'}</td>
+      <td><span class="tag ${r.kat}">${esc(TPL[r.kat].name)}</span></td>
+      <td><div class="t1">${esc(r.anlage)}</div>${r.platz&&r.platz!==r.anlage?`<div class="t2">${esc(r.platz)}</div>`:''}${r.removed?'<div class="t2">nicht mehr auf dem Handy</div>':''}</td>
+      <td>${esc(r.ort)}</td><td>${esc(r.ag)}</td><td>${esc(r.pruefer)}</td>
+      <td><span class="tag ${e[1]}">${e[0]}</span></td>
+      <td class="n">${r.nM?`<b style="color:var(--bad)">${r.nM}</b>`:'<span class="t2">–</span>'}</td>
+      <td class="n">${r.nF||'<span class="t2">–</span>'}</td>
+      <td class="n"><span class="meter${pc>=100?' done':''}" title="${pc} % ausgefüllt"><i><b style="width:${pc}%"></b></i>${pc} %</span></td>
+      <td class="n nw t2">${esc(fmtTs(r.updated))}</td></tr>`;
+  }
+  $('view').innerHTML=`${banner()}<p class="msg" id="msg" hidden></p>
+  <div class="kpis">${kpi('all','Protokolle',c.all)}${kpi('ok','mängelfrei',c.ok,'ok')}${kpi('nok','nicht mängelfrei',c.nok,'nok')}${kpi('','Ergebnis offen',c[''])}</div>
+  <div class="tools">
+    <input class="srch" id="q" type="search" placeholder="Suchen: Anlage, Ort, Auftraggeber, Mangel …" value="${esc(UI.q)}" aria-label="Protokolle durchsuchen">
+    <div class="seg" role="group" aria-label="Art">${[['all','Alle'],...Object.entries(TPL).map(([k,t])=>[k,t.name])].map(([k,l])=>`<button data-kat="${k}" class="${UI.kat===k?'on':''}" aria-pressed="${UI.kat===k}">${esc(l)}</button>`).join('')}</div>
+    <select class="sel" id="jahr" aria-label="Jahr"><option value="all">Alle Jahre</option>${years.map(y=>`<option${UI.jahr===y?' selected':''}>${y}</option>`).join('')}</select>
+    ${nRm?`<label class="chk" title="Protokolle, die in der neuesten Sicherung fehlen (auf dem Handy gelöscht)"><input type="checkbox" id="rm"${UI.rm?' checked':''}>Gelöschte zeigen (${nRm})</label>`:''}
+    <span class="cnt">${arr.length} von ${ROWS.length-(UI.rm?0:nRm)}</span>
+  </div>
+  <div class="tw"><table class="list"><thead><tr>${COLS.map(c=>`<th class="${c.n?'n':''}${s.k===c.k?' on':''}" aria-sort="${s.k===c.k?(s.d>0?'ascending':'descending'):'none'}"><button data-sort="${c.k}">${esc(c.l)}<span class="ar">${s.k===c.k&&s.d>0?'▲':'▼'}</span></button></th>`).join('')}</tr></thead>
+  <tbody>${body||`<tr><td colspan="${COLS.length}" class="none">Keine Protokolle für diese Auswahl.</td></tr>`}</tbody></table></div>
+  ${foot()}`;
+  bindBanner();bindFoot();
+  const q=$('q');q.oninput=()=>{UI.q=q.value;const pos=q.selectionStart;list();const n=$('q');n.focus();n.setSelectionRange(pos,pos)};
+  document.querySelectorAll('[data-erg]').forEach(b=>b.onclick=()=>{UI.erg=UI.erg===b.dataset.erg&&b.dataset.erg!=='all'?'all':b.dataset.erg;list()});
+  document.querySelectorAll('[data-kat]').forEach(b=>b.onclick=()=>{UI.kat=b.dataset.kat;store.set('kat',UI.kat);list()});
+  $('jahr').onchange=e=>{UI.jahr=e.target.value;store.set('jahr',UI.jahr);list()};
+  if($('rm'))$('rm').onchange=e=>{UI.rm=e.target.checked;store.set('rm',UI.rm);list()};
+  document.querySelectorAll('[data-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.sort;UI.sort=UI.sort.k===k?{k,d:-UI.sort.d}:{k,d:['datum','updated','nM','nF'].includes(k)?-1:1};store.set('sort',UI.sort);list()});
+  document.querySelectorAll('tr.r').forEach(tr=>{tr.onclick=()=>go(tr.dataset.id);tr.onkeydown=e=>{
+    if(e.key==='Enter')go(tr.dataset.id);
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();let n=tr;do n=e.key==='ArrowDown'?n.nextElementSibling:n.previousElementSibling;while(n&&!n.classList.contains('r'));if(n)n.focus()}}});
+  if(UI.ret){const tr=document.querySelector(`tr.r[data-id="${CSS.escape(UI.ret)}"]`);if(tr){tr.focus({preventScroll:true});tr.scrollIntoView({block:'center'})}UI.ret=null}
+}
+function banner(){
+  if(DIR&&!busy&&PERM!=='granted')return `<div class="banner">${ic('folder')}<p>Der Browser braucht nach dem Neustart einmal deine Bestätigung, um den Ordner <b>${esc(DIR.name)}</b> zu lesen.</p><button class="b p" id="permB">Zugriff erlauben</button></div>`;
+  if(!canDir&&!Object.keys(FILES).length)return '';
+  return '';
+}
+function bindBanner(){if($('permB'))$('permB').onclick=()=>scan(false)}
+function foot(){return `<div class="foot"><span>Nur lesen – Änderungen macht man in der Handy-App und exportiert neu.</span><span>Die Daten liegen nur auf diesem PC (im Browser).</span><button class="lnk" id="clrB">Archiv leeren …</button></div>`}
+function bindFoot(){if($('clrB'))$('clrB').onclick=async()=>{
+  if(!confirm('Alle eingelesenen Protokolle und Fotos aus dem Archiv auf diesem PC entfernen?\n\nDie Sicherungsdateien im Ordner bleiben erhalten und können jederzeit neu eingelesen werden.'))return;
+  await new Promise(ok=>{const tx=IDB.transaction(['p','files','img'],'readwrite');['p','files','img'].forEach(n=>tx.objectStore(n).clear());tx.oncomplete=ok;tx.onerror=ok});
+  P={};FILES={};IMGC.clear();LATEST=0;lastScan=null;scanMsg='';head();route()}}
+
+function emptyState(){
+  const st=PERM;
+  $('view').innerHTML=`<div class="empty"><img src="icon-192.png" alt=""><h1>Protokolle am PC ansehen</h1>
+  <p>Das Archiv zeigt die Sicherungen der Handy-App übersichtlich an – mit Tabelle, Detailansicht und Fotos.</p>
+  ${DIR&&st!=='granted'?`<div class="banner" style="margin-top:20px">${ic('folder')}<p>Ordner <b>${esc(DIR.name)}</b> ist gespeichert – der Browser braucht einmal deine Bestätigung.</p><button class="b p" id="permB">Zugriff erlauben</button></div>`:''}
+  <ol><li>In der Handy-App: <b>Datensicherung → Exportieren</b> und die Datei in einem OneDrive-Ordner speichern, z. B. <i>OneDrive › Messprotokolle</i>.</li>
+  <li>${canDir?'Hier <b>Ordner wählen</b> und denselben Ordner am PC auswählen. Das Archiv merkt sich den Ordner und liest neue Sicherungen beim Öffnen selbst ein.':'Die Sicherungsdatei hier ins Fenster ziehen oder über <b>Dateien hinzufügen</b> wählen.'}</li>
+  <li>Fertig – nach jedem neuen Export am Handy ist das Archiv beim nächsten Öffnen aktuell.</li></ol>
+  <div class="row">${canDir?`<button class="b p" id="eDir">${ic('folder')}Ordner wählen</button>`:''}<button class="b${canDir?'':' p'}" id="eAdd">${ic('file')}Dateien hinzufügen</button></div>
+  <p class="msg" id="msg" hidden></p>
+  <p class="sm">${canDir?'Tipp: Sicherungsdateien lassen sich auch einfach ins Fenster ziehen.':'Hinweis: Das automatische Einlesen eines Ordners geht nur in Microsoft Edge oder Google Chrome.'}</p></div>`;
+  if($('eDir'))$('eDir').onclick=pickDir;$('eAdd').onclick=()=>$('fileI').click();bindBanner();
+}
+
+/* ---------- Detailansicht ---------- */
+let SHOWE=store.get('showE',false),GAL=[];
+const ynTag=a=>a?`<span class="tag ${a==='nein'?'no':'ok'}">${a==='ja'?'Ja':'Nein'}</span>`:'';
+function fmtVal(s,v){
+  const t=s.type,E='<span class="v e">—</span>';
+  if(!filledV(s,v))return E;
+  if(t==='check'){const a=s.opts.filter(o=>(v||[]).includes(o.v)).map(o=>o.l);return `<span class="v">${esc(a.join(', '))}</span>`}
+  if(t==='radio'){const o=(s.opts||[]).find(o=>o.v===v);return `<span class="v">${esc(o?o.l:v)}</span>`}
+  if(t==='yn')return `<span class="v">${ynTag(v.a)}${v.r?`<span class="r">${esc(v.r)}</span>`:''}</span>`;
+  if(t==='table'){const r=v.filter(r=>r.n||r.v);return `<span class="v"><span class="chips">${r.map(x=>`<span>${esc(x.n||'?')} <small>${esc(x.v||'–')}${x.v?' Ω':''}</small></span>`).join('')}</span></span>`}
+  if(t==='date')return `<span class="v">${esc(fmtD(v))}</span>`;
+  if(t==='multi')return `<span class="v">${esc(s.fields.map(f=>v[f.k]).filter(Boolean).join(' · '))}</span>`;
+  if(t==='ioGroup')return `<ul class="io v">${s.items.map(i=>{const st=v[i.id],lbl=i.r?(v[i.id+'_t']||''):i.l;if(i.r&&!lbl&&!st)return '';
+    return `<li class="${!st&&!i.r?'off':''}">${st==='i'?'<span class="tag ok">i.O.</span>':st==='n'?'<span class="tag no">n.i.O.</span>':'<span class="tag">—</span>'}<span>${esc(lbl||'Sonstiges')}</span></li>`}).join('')}</ul>`;
+  return `<span class="v">${esc(v)}${s.id==='ra_ges'?' Ω':''}</span>`;
+}
+function findings(p){const out=[];
+  for(const s of stepsOf(p)){const v=p.v[s.id];if(!v)continue;
+    if(s.type==='yn'&&v.a==='nein')out.push(['no','Nein',s.title+(v.r?' – '+v.r:'')]);
+    if(s.type==='ioGroup')s.items.forEach(i=>{if(v[i.id]==='n')out.push(['no','n.i.O.',`${s.title}: ${i.r?(v[i.id+'_t']||'Sonstiges'):i.l}`])});
+    if(s.type==='records'&&s.id==='kreise')recs(p,'kreise').forEach((r,i)=>{const c=chkRec(r);s.fields.forEach(f=>{const x=c[f.k];if(x&&(x.l==='bad'||x.l==='warn'))out.push([x.l==='bad'?'no':'wn',x.l==='bad'?'Grenzwert':'knapp',`Stromkreis ${r.nr||i+1}${r.abg||r.ziel?' ('+[r.abg,r.ziel].filter(Boolean).join(' – ')+')':''}: ${shortL(f)} ${r[f.k]} ${unitOf(f)} – ${x.m}`])})})}
+  return out}
+function detail(id){
+  const p=P[id];if(!p){location.hash='';return}
+  const T=tp(p),r=rowOf(p),n=isN(p),vs=stepsOf(p);
+  const pos=VIS.indexOf(id),prev=pos>0?VIS[pos-1]:null,next=pos>=0&&pos<VIS.length-1?VIS[pos+1]:null;
+  const filled=vs.filter(s=>filledV(s,p.v[s.id])).length,fnd=findings(p),e=ERG[r.erg];
+  const mess=n?[recs(p,'kreise').length,'Stromkreise']:[(p.v.t_ra||[]).filter(x=>x.v).length+(p.v.t_r||[]).filter(x=>x.v).length,'Messwerte'];
+  GAL=[];
+  const photoStep=T.steps.filter(s=>s.type==='photos');
+  photoStep.forEach(s=>(Array.isArray(p.v[s.id])?p.v[s.id]:[]).forEach(x=>{if(x&&x.id)GAL.push({id:x.id,cap:x.cap||''})}));
+  const mg=n?recs(p,'maengel'):[];
+  mg.forEach((m,i)=>(Array.isArray(m.fotos)?m.fotos:[]).forEach(fid=>GAL.push({id:fid,cap:`Mangel ${m.nr||i+1}: ${first(m.txt)}`})));
+  const gi=fid=>GAL.findIndex(g=>g.id===fid);
+
+  // Mängel-Karte
+  let mH='';
+  if(n&&mg.length)mH+=`<ol class="mg">${mg.map((m,i)=>`<li><span class="nr">${esc(m.nr||i+1)}</span><div><div class="tx">${esc(m.txt||'')}</div>${m.bem?`<div class="bm">${esc(m.bem)}</div>`:''}${Array.isArray(m.fotos)&&m.fotos.length?`<div class="th">${m.fotos.map(fid=>`<img data-img="${esc(fid)}" data-g="${gi(fid)}" alt="Foto zu Mangel ${esc(m.nr||i+1)}">`).join('')}</div>`:''}</div></li>`).join('')}</ol>${p.v.frist?`<p style="margin-top:10px"><span class="t2">Behebungsfrist:</span> ${esc(p.v.frist)}</p>`:''}`;
+  if(!n){const a=lines(p.v.maengel),b=lines(p.v.massn);
+    if(a.length)mH+=`<h3 class="sh" style="margin-top:0">8.2 Mängel, die die Wirksamkeit nicht beeinträchtigen</h3><ol class="mg">${a.map((t,i)=>`<li><span class="nr">${i+1}</span><div class="tx">${esc(t)}</div></li>`).join('')}</ol>`;
+    if(b.length)mH+=`<h3 class="sh"${a.length?'':' style="margin-top:0"'}>8.3 Erforderliche Maßnahmen</h3><ol class="mg">${b.map((t,i)=>`<li><span class="nr">${i+1}</span><div class="tx">${esc(t)}</div></li>`).join('')}</ol>`}
+  if(fnd.length)mH+=`<h3 class="sh"${mH?'':' style="margin-top:0"'}>Auffälligkeiten aus Prüfpunkten und Messwerten</h3><ul class="fl">${fnd.map(([c,l,t])=>`<li><span class="tag ${c}">${esc(l)}</span><span>${esc(t)}</span></li>`).join('')}</ul>`;
+
+  // Stromkreise
+  let kH='';const ks=T.steps.find(s=>s.id==='kreise'),kr=n?recs(p,'kreise'):[];
+  if(ks&&kr.length){const F=ks.fields.filter(f=>f.k!=='nr'&&kr.some(r=>String(r[f.k]??'').trim()));
+    kH=`<div class="mt"><table class="mx"><thead><tr><th>Nr.</th>${F.map(f=>`<th>${esc(shortL(f))}${unitOf(f)?`<small>${esc(unitOf(f))}</small>`:''}</th>`).join('')}</tr></thead><tbody>${kr.map((r,i)=>{const c=chkRec(r);
+      return `<tr><td><b>${esc(r.nr||i+1)}</b></td>${F.map(f=>{const x=c[f.k],cl=x&&x.l!=='info'?x.l:'';return `<td class="${cl}${f.main||f.k==='bem'?' w':''}"${x?` title="${esc(x.m)}"`:''}>${esc(r[f.k]??'')}${x&&x.l==='bad'?' ✗':x&&x.l==='warn'?' ⚠':''}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>
+      <div class="lg"><span><span class="tag ok">ok</span> Grenzwert eingehalten</span><span><span class="tag wn">⚠</span> knapp / Richtwert</span><span><span class="tag no">✗</span> Grenzwert überschritten</span><span>Maus über den Wert zeigt den Grenzwert</span></div>`}
+
+  // Messwerte Blitzschutz
+  let bH='';if(!n){const tb=T.steps.filter(s=>s.type==='table'&&filledV(s,p.v[s.id]));
+    bH=tb.map(s=>`<h3 class="sh">${esc(s.title)}</h3><div class="mt"><table class="mx"><thead><tr><th>Nr. / Trennstelle</th><th>${esc(s.unit||'Wert')}<small>Ω</small></th></tr></thead><tbody>${p.v[s.id].filter(x=>x.n||x.v).map(x=>`<tr><td>${esc(x.n||'')}</td><td>${esc(x.v||'')}</td></tr>`).join('')}</tbody></table></div>`).join('');
+    if(p.v.ra_ges)bH+=`<p style="margin-top:10px"><span class="t2">Erdausbreitungswiderstand gesamt:</span> <b>${esc(p.v.ra_ges)} Ω</b></p>`;
+    if(bH)bH=bH.replace('<h3 class="sh">','<h3 class="sh" style="margin-top:0">')}
+
+  // alle Punkte nach Abschnitten
+  const skip=new Set(['records','photos','sig']);let secs='',last=null,rows='';
+  const flush=()=>{if(last!==null&&rows)secs+=`<div class="sec"><h3>${esc(last)}</h3><div class="rows">${rows}</div></div>`;rows=''};
+  vs.forEach(s=>{if(skip.has(s.type))return;const f=filledV(s,p.v[s.id]);if(!SHOWE&&!f)return;
+    const sec=T.parts?(T.parts.find(x=>x.id===s.part)||{name:''}).name+(s.sec?' · '+s.sec:''):s.sec;
+    if(sec!==last){flush();last=sec}
+    const wide=['table','lines','ioGroup','area'].includes(s.type);
+    rows+=`<div class="rw${wide?' full':''}"><span class="l">${esc(s.title)}</span>${fmtVal(s,p.v[s.id])}</div>`});
+  flush();
+
+  // Seitenleiste
+  const kv=[['Prüfdatum',fmtD(p.v.datum)],['Art',T.name],['Art der Prüfung',[...optL(p,'art'),...optL(p,'wied')].join(', ')],
+    ['Anlage',r.anlage],['Techn. Platz',r.platz],['Ort',n?p.v.ort:p.v.adr],['Auftraggeber',n?p.v.ag:p.v.der],['Auftragsnr.',p.v.anr],
+    ['Prüfer',r.pruefer],['Netz',n?[p.v.netz,p.v.uN].filter(Boolean).join(' · '):''],
+    ['Messgeräte',['mg1','mg2','mg3'].map(k=>p.v[k]).filter(v=>v&&(v.f||v.t||v.n)).map(v=>[v.f,v.t,v.n&&'Nr. '+v.n].filter(Boolean).join(' ')).join('\n')],
+    ['Nächste Prüfung',n?'':[p.v.n_sicht&&'Sicht: '+p.v.n_sicht,p.v.n_umf&&'umfassend: '+p.v.n_umf].filter(Boolean).join('\n')]].filter(x=>x[1]&&String(x[1]).trim());
+  const sigs=T.steps.filter(s=>s.type==='sig'&&sigOk(p.v[s.id]));
+  const src=FILES[p._src];
+
+  $('view').innerHTML=`${banner()}<div class="dtop"><button class="b" id="bkB">${ic('back')}Übersicht</button>
+    <button class="b ico" id="pvB" title="Vorheriges (↑)" aria-label="Vorheriges Protokoll"${prev?'':' disabled'}>${ic('up')}</button><button class="b ico" id="nxB" title="Nächstes (↓)" aria-label="Nächstes Protokoll"${next?'':' disabled'}>${ic('down')}</button>
+    <span class="pos">${pos>=0?`${pos+1} von ${VIS.length}`:''}</span><button class="b" id="prB">${ic('print')}Drucken</button></div>
+  <div class="dh"><div><span class="tag ${r.kat}">${esc(T.name)}</span><h1>${esc(r.anlage)}</h1><p class="sub">${esc([r.platz,r.ort,p.v.datum&&'Prüfung am '+fmtD(p.v.datum)].filter(Boolean).join(' · '))}</p>
+    ${r.removed?`<p class="rmn"><span class="tag wn">nicht mehr auf dem Handy</span> <span class="t2">fehlt in der neuesten Sicherung – vermutlich dort gelöscht</span></p>`:''}</div>
+    <span class="tag erg ${e[1]}">${r.erg?'Ergebnis: ':''}${e[0]}</span></div>
+  <div class="dk"><div><b>${Math.round(filled/vs.length*100)} %</b><span>${filled} von ${vs.length} Punkten ausgefüllt</span></div>
+    <div class="${r.nM?'bad':''}"><b>${r.nM}</b><span>Mängel</span></div><div class="${fnd.length?'bad':''}"><b>${fnd.length}</b><span>Auffälligkeiten</span></div>
+    <div><b>${mess[0]}</b><span>${mess[1]}</span></div><div><b>${GAL.length}</b><span>Fotos</span></div></div>
+  <div class="dg"><div>
+    ${mH?`<section class="card"><h2>${ic('alert')}Mängel${n?'':' und Maßnahmen'}</h2>${mH}</section>`:''}
+    ${GAL.length?`<section class="card"><h2>${ic('cam')}Fotos<span class="t2">${GAL.length}</span></h2><div class="gal">${GAL.map((g,i)=>`<button data-g="${i}" aria-label="Foto ${i+1} groß anzeigen"><img data-img="${esc(g.id)}" alt=""><span>${esc(g.cap)||'Foto '+(i+1)}</span></button>`).join('')}</div></section>`:''}
+    ${kH?`<section class="card"><h2>${ic('table')}Stromkreise<span class="t2">${kr.length}</span></h2>${kH}</section>`:''}
+    ${bH?`<section class="card"><h2>${ic('table')}Messwerte</h2>${bH}</section>`:''}
+    <section class="card"><h2>${ic('list')}Alle Prüfpunkte<label class="chk" style="margin-left:auto;font-weight:400;font-size:13px"><input type="checkbox" id="shE"${SHOWE?' checked':''}>Leere Punkte zeigen</label></h2>${secs||'<p class="t2">Noch nichts ausgefüllt.</p>'}</section>
+  </div>
+  <aside class="aside"><section class="card"><h2>${ic('info')}Kenndaten</h2><dl class="kv">${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>
+    ${sigs.length?`<section class="card"><h2>Unterschriften</h2><div class="sigs">${sigs.map(s=>`<figure><img src="${p.v[s.id]}" alt="${esc(s.title)}"><figcaption>${esc(s.title)}</figcaption></figure>`).join('')}</div></section>`:''}
+    <section class="card"><h2>Herkunft</h2><dl class="kv"><dt>Angelegt</dt><dd>${esc(fmtTs(p.created))}</dd><dt>Bearbeitet</dt><dd>${esc(fmtTs(p.updated))}</dd>${src?`<dt>Aus Datei</dt><dd>${esc(src.name)}</dd><dt>Exportiert</dt><dd>${esc(fmtTs(src.exported))}</dd>`:''}</dl></section>
+  </aside></div>${foot()}`;
+  window.scrollTo(0,0);bindBanner();bindFoot();
+  $('bkB').onclick=()=>{UI.ret=id;location.hash=''};$('prB').onclick=()=>window.print();
+  if(prev)$('pvB').onclick=()=>go(prev,true);if(next)$('nxB').onclick=()=>go(next,true);
+  $('shE').onchange=e=>{SHOWE=e.target.checked;store.set('showE',SHOWE);const y=scrollY;detail(id);scrollTo(0,y)};
+  document.querySelectorAll('#view [data-g]').forEach(b=>b.onclick=()=>lightbox(+b.dataset.g));
+  document.querySelectorAll('#view img[data-img]').forEach(async im=>{const d=await imgGet(im.dataset.img);if(d)im.src=d;else{im.alt='Foto fehlt in der Sicherung';im.title=im.alt}});
+  detailKeys={prev,next};
+}
+let detailKeys=null;
+
+/* Foto groß */
+let LB=null;
+function lightbox(i){
+  if(!GAL.length)return;i=(i+GAL.length)%GAL.length;
+  if(!LB){LB=document.createElement('div');LB.className='lb';LB.setAttribute('role','dialog');LB.setAttribute('aria-modal','true');document.body.appendChild(LB)}
+  const g=GAL[i];LB.dataset.i=i;
+  LB.innerHTML=`<img alt="${esc(g.cap)}"><div class="cap">${esc(g.cap)||'Foto '+(i+1)}<small>${i+1} / ${GAL.length}</small></div>
+    <button class="x" aria-label="Schließen (Esc)">${ic('x')}</button>${GAL.length>1?`<button class="pv" aria-label="Vorheriges Foto">${ic('back')}</button><button class="nx" aria-label="Nächstes Foto">${ic('next')}</button>`:''}`;
+  imgGet(g.id).then(d=>{if(d&&LB)LB.querySelector('img').src=d});
+  LB.querySelector('.x').onclick=closeLb;LB.onclick=e=>{if(e.target===LB)closeLb()};
+  if(GAL.length>1){LB.querySelector('.pv').onclick=()=>lightbox(i-1);LB.querySelector('.nx').onclick=()=>lightbox(i+1)}
+  LB.querySelector('.x').focus();
+}
+function closeLb(){if(LB){LB.remove();LB=null}}
+
+/* ---------- Navigation ---------- */
+function go(id,replace){const h='#p='+encodeURIComponent(id);if(replace)location.replace(h);else location.hash=h}
+let PERM='none';
+async function route(){
+  closeLb();PERM=await dirState();
+  const m=/^#p=(.+)$/.exec(location.hash);
+  if(m&&P[decodeURIComponent(m[1])]){if(!VIS.length){ROWS=Object.values(P).map(rowOf);VIS=filtered().sort((a,b)=>cmp('datum')(b,a)).map(r=>r.id)}detail(decodeURIComponent(m[1]))}
+  else{detailKeys=null;list()}
+}
+window.addEventListener('hashchange',route);
+document.addEventListener('keydown',e=>{
+  if(LB){if(e.key==='Escape')closeLb();else if(e.key==='ArrowLeft')lightbox(+LB.dataset.i-1);else if(e.key==='ArrowRight')lightbox(+LB.dataset.i+1);return}
+  if(e.target.closest('input,select,textarea'))return;
+  if(e.key==='F5'&&DIR){e.preventDefault();scan(false);return}
+  if(detailKeys){if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();$('bkB').click()}
+    else if((e.key==='ArrowUp'||e.key==='k')&&detailKeys.prev&&!e.altKey){e.preventDefault();go(detailKeys.prev,true)}
+    else if((e.key==='ArrowDown'||e.key==='j')&&detailKeys.next&&!e.altKey){e.preventDefault();go(detailKeys.next,true)}}
+  else if(e.key==='/'&&$('q')){e.preventDefault();$('q').focus()}
+});
+
+/* Dateien ins Fenster ziehen */
+let dragN=0;
+window.addEventListener('dragenter',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){dragN++;$('drop').hidden=false}});
+window.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('drop').hidden=true}});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('drop').hidden=true;if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+
+/* ---------- Start ---------- */
+(async()=>{
+  $('refB').onclick=()=>scan(false);$('dirB').onclick=pickDir;$('addB').onclick=()=>$('fileI').click();
+  $('fileI').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+  try{await loadDefs()}catch(e){$('view').innerHTML=`<div class="empty"><h1>Archiv kann nicht starten</h1><p>Die Datei <b>index.html</b> der App wurde nicht gefunden. Das Archiv muss über dieselbe Adresse geöffnet werden wie die App (z. B. …/messprotokolle/archiv.html).</p></div>`;return}
+  try{IDB=await idbOpen();await loadAll()}catch(e){$('view').innerHTML=`<div class="empty"><h1>Speicher nicht verfügbar</h1><p>Der Browser erlaubt dem Archiv keinen Speicher (privates Fenster?).</p></div>`;return}
+  head();await route();
+  if(DIR&&PERM==='granted')scan(false);
+  if('serviceWorker' in navigator&&window.isSecureContext){try{const reg=await navigator.serviceWorker.register('sw.js');
+    reg.onupdatefound=()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const m=document.createElement('div');m.className='upd';m.innerHTML='Neue Version verfügbar <button class="b p" id="updB">Neu laden</button>';document.body.appendChild(m);$('updB').onclick=()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());w.postMessage('skip')}}})}}catch(e){}}
+})();
+</script>
+</body>
+</html>
