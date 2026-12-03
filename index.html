@@ -381,6 +381,26 @@ h1{letter-spacing:-.02em}
 .phs:empty{display:none}.phs+.sm.phz{margin:6px 0 12px}
 .fg .st{font-size:12px;padding:2px 8px}
 .phbig img{border-radius:14px}
+/* ===== Unterschrift ===== */
+.sigc{display:grid;gap:12px}
+.sigp{position:relative;background:#fff;border:2px dashed light-dark(#c3cad6,#4a5566);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);transition:border-color .15s}
+.sigp.on{border-style:solid;border-color:light-dark(#9fd8b3,#2f6b45)}
+.sigp .pad{position:relative;z-index:1;height:clamp(210px,36vh,320px);border:0;border-radius:0;background:transparent}
+.sigl{position:absolute;left:20px;right:20px;bottom:26%;border-bottom:2px solid #d5dae2;color:#a0a8b4;font-size:22px;line-height:1;padding-bottom:4px;pointer-events:none}
+.sigh{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:13px;color:#a0a8b4;pointer-events:none;transition:opacity .2s}.sigp.on .sigh{opacity:0}
+.sigr{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.sigr .b{min-height:48px;font-size:16px}.sigr .b:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.sigv{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:12px;box-shadow:var(--sh);padding:8px 12px}
+.sigv img{height:48px;max-width:150px;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line);padding:2px 6px;flex:none}
+.sigv .sm{line-height:1.3}
+.sigi{border-radius:8px;padding:2px 6px}
+.st svg{width:14px;height:14px;flex:none}
+@media(orientation:landscape) and (max-height:520px){
+  main.step:has(.sigc){padding-top:8px}.step:has(.sigc) h1{font-size:20px;margin-bottom:8px}.step:has(.sigc) .hint,.step:has(.sigc) .cnt,.sigv .sm{display:none}
+  .sigc{width:calc(100vw - 24px);margin-left:calc(50% - 50vw + 12px);grid-template-columns:minmax(0,1fr) auto;align-items:start}
+  .sigp{grid-row:span 2}.sigp .pad{height:max(140px,calc(100vh - 212px))}.sigh{display:none}
+  .sigr{flex-direction:column;align-items:stretch}.sigv{justify-content:center}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -885,7 +905,9 @@ function render(){
   else if(t==='yn'){const a=v&&v.a;h+=`<div class="yn"><button class="op${a==='ja'?' on':''}" data-a="ja">Ja</button><button class="op no${a==='nein'?' on':''}" data-a="nein">Nein</button></div><label class="lbl" for="f">Bemerkung (optional)</label><textarea class="in" id="f" style="min-height:${s.pdf.rem.length>1?120:80}px" enterkeyhint="next">${esc(v&&v.r)}</textarea>`}
   else if(t==='table'){const rows=(v&&v.length)?v:[{n:'',v:''}];h+=`<div class="tb" id="tb">${rows.map((r,i)=>trow(r,i,s.unit)).join('')}</div>
     <button class="b add" id="addR"${rows.length>=maxT(s)?' disabled':''}>+ Trennstelle</button>${s.copyN?'<button class="b add" id="cpN">Nummern aus vorheriger Messung übernehmen</button>':''}<p class="sm">Bis zu ${maxT(s)} Trennstellen passen in den Vordruck.</p>`}
-  else if(t==='sig')h+=`<canvas class="pad" id="pad"></canvas><p class="sm" style="display:flex;justify-content:space-between;align-items:center">Mit dem Finger unterschreiben<button class="b" id="clrS" style="min-height:44px">Löschen</button></p>`;
+  else if(t==='sig')h+=`<div class="sigc"><div class="sigp" id="sigP"><span class="sigh">Mit dem Finger oder Stift unterschreiben</span><span class="sigl" aria-hidden="true">×</span><canvas class="pad" id="pad" role="img" aria-label="Unterschriftsfeld"></canvas></div>
+    <div class="sigr"><span class="st" id="sigSt"></span><button class="b" id="clrS">${ic('redo')}Neu zeichnen</button></div>
+    <div class="sigv" id="sigV" hidden><img id="sigI" alt="Gespeicherte Unterschrift"><span class="sm">Gespeichert – so erscheint die Unterschrift im PDF.</span></div></div>`;
   else if(t==='multi'&&s.geraet){const o=v||{},sel=GER.find(g=>(g.f||'')===(o.f||'')&&(g.t||'')===(o.t||'')&&(g.n||'')===(o.n||'')&&(o.f||o.t||o.n));
     h+=GER.length?`<p class="lbl">Aus deinen Messgeräten</p><div class="opts gpk">${GER.map(g=>{const k=kalSt(g);return `<button class="op${sel===g?' on':''}" data-gp="${esc(g.id)}"><span class="bx">${sel===g?'✓':''}</span><span style="display:grid;gap:2px">${esc(gerTitle(g))}<span class="gmeta" style="margin:0">${g.n?`<span class="sn">SN ${esc(g.n)}</span>`:''}${k&&k.l!=='ok'?kalChip(g):''}</span></span></button>`}).join('')}</div>${sel&&kalSt(sel)&&kalSt(sel).l!=='ok'?`<p class="msg err" style="margin:10px 0 0">${esc(kalSt(sel).m)}</p>`:''}
       <p class="sm" style="margin:10px 0 6px">oder von Hand eintragen:</p>`:`<p class="sm" style="margin:0 0 12px">Tipp: Lege deine Messgeräte unter „Messgeräte“ auf der Startseite an – dann reicht hier ein Tipp.</p>`}
@@ -952,15 +974,23 @@ function bindTable(s){
 function addRow(s,focus){const a=[...(val(s.id)||[])];if(!a.length)a.push({n:'',v:''});const last=a[a.length-1];
   let n='';const m=/^(.*?)(\d+)$/.exec(last.n||'');if(m)n=m[1]+String(+m[2]+1).padStart(m[2].length,'0');
   a.push({n,v:''});setV(s.id,a.slice(0,maxT(s)));render();if(focus){const ins=$('tb').querySelectorAll(n?'[data-k="v"]':'[data-k="n"]');ins[ins.length-1].focus()}}
+let sigRO=null;
 function bindSig(s){
-  const c=$('pad'),r=c.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);c.width=r.width*dpr;c.height=r.height*dpr;
-  const x=c.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.4;x.lineCap=x.lineJoin='round';x.strokeStyle='#0d1a73';
-  const v=val(s.id);if(v){const im=new Image();im.onload=()=>x.drawImage(im,0,0,r.width,r.height);im.src=v}
-  let dn=false,lp=null;const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
-  c.onpointerdown=e=>{dn=true;lp=pt(e);c.setPointerCapture(e.pointerId)};
+  if(sigRO){sigRO.disconnect();sigRO=null}
+  const c=$('pad'),dpr=Math.min(2,window.devicePixelRatio||1),x=c.getContext('2d');let r={width:0,height:0},dn=false,lp=null;
+  const ui=()=>{const v=val(s.id),ok=sigOk(v);$('sigP').classList.toggle('on',ok);$('clrS').disabled=!v;
+    const st=$('sigSt');st.className='st'+(ok?' ok':'');st.innerHTML=ok?ic('ok')+' Unterschrieben':'Noch nicht unterschrieben';
+    $('sigV').hidden=!ok;if(ok)$('sigI').src=v};
+  const size=()=>{const b=c.getBoundingClientRect();if(!b.width||(b.width===r.width&&b.height===r.height))return;r={width:b.width,height:b.height};
+    c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);x.setTransform(dpr,0,0,dpr,0,0);x.lineWidth=2.4;x.lineCap=x.lineJoin='round';x.strokeStyle='#0d1a73';
+    const v=val(s.id);if(sigOk(v)){const im=new Image();im.onload=()=>{if(!im.width||!im.height)return;const k=Math.min(r.width/im.width,r.height/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(r.width-w)/2,(r.height-h)/2,w,h)};im.src=v}};
+  size();ui();
+  if(window.ResizeObserver){sigRO=new ResizeObserver(()=>{if(!c.isConnected){sigRO&&sigRO.disconnect();return}if(!dn)size()});sigRO.observe(c)}
+  const pt=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  c.onpointerdown=e=>{dn=true;lp=pt(e);c.setPointerCapture(e.pointerId);x.beginPath();x.arc(lp[0],lp[1],1.1,0,7);x.fillStyle='#0d1a73';x.fill()};
   c.onpointermove=e=>{if(!dn)return;const p=pt(e);x.beginPath();x.moveTo(...lp);x.lineTo(...p);x.stroke();lp=p};
-  c.onpointerup=c.onpointercancel=()=>{if(!dn)return;dn=false;const o=document.createElement('canvas');o.width=Math.round(r.width*1.5);o.height=Math.round(r.height*1.5);o.getContext('2d').drawImage(c,0,0,o.width,o.height);setV(s.id,o.toDataURL('image/png'))};
-  $('clrS').onclick=()=>{x.clearRect(0,0,r.width,r.height);setV(s.id,'')};
+  c.onpointerup=c.onpointercancel=()=>{if(!dn)return;dn=false;const o=document.createElement('canvas');o.width=Math.round(r.width*1.5);o.height=Math.round(r.height*1.5);o.getContext('2d').drawImage(c,0,0,o.width,o.height);setV(s.id,o.toDataURL('image/png'));ui()};
+  $('clrS').onclick=()=>{x.clearRect(0,0,r.width,r.height);setV(s.id,'');ui()};
 }
 
 /* ---------- Datensätze (Stromkreise, Mängel) ---------- */
