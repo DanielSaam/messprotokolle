@@ -528,7 +528,7 @@ async function flush(){
   }
   const s=$('syncL'); if(s) s.textContent=syncTxt();
 }
-const syncTxt=()=>'Offline-Version 20261203-1600 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
+const syncTxt=()=>'Offline-Version 20261203-1700 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
 
 /* ---------- helpers ---------- */
 const val=id=>cur.v[id];
@@ -784,7 +784,7 @@ function gerEdit(id,pre,back){
 
 /* ---------- Fotos ---------- */
 const jpgOk=d=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d||'');
-const photoIds=p=>[...(p.v.maengel||[]).flatMap(m=>Array.isArray(m.fotos)?m.fotos:[]),...tp(p).steps.filter(s=>s.type==='photos').flatMap(s=>Array.isArray(p.v[s.id])?p.v[s.id].map(x=>x&&x.id).filter(Boolean):[])];
+const photoIds=p=>[...(Array.isArray(p.v.maengel)?p.v.maengel:[]).flatMap(m=>m&&Array.isArray(m.fotos)?m.fotos:[]),...tp(p).steps.filter(s=>s.type==='photos').flatMap(s=>Array.isArray(p.v[s.id])?p.v[s.id].map(x=>x&&x.id).filter(Boolean):[])];
 async function takePhotos(fl,m){const files=[...fl].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|heic|webp)$/i.test(f.name));if(!files.length)return [];
   m.hidden=false;m.className='msg';m.textContent=`${files.length} Foto${files.length>1?'s werden':' wird'} verarbeitet …`;const ids=[];
   for(const f of files){try{const d=await shrink(f);const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);await imgPut(id,d);ids.push(id)}catch(e){m.className='msg err';m.textContent='Foto konnte nicht gespeichert werden: '+(e&&e.message||e);return ids}}
