@@ -421,6 +421,30 @@ h1{letter-spacing:-.02em}
 .ovf{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;background:var(--bg);border-radius:var(--r);box-shadow:var(--sh);padding:14px;color:var(--ink);margin-bottom:12px}
 .ovf>span:nth-child(2){flex:1;display:grid;gap:2px}.ovf .gico{width:42px;height:42px}.ovf .gico svg{width:22px;height:22px}
 .ove{text-align:center;color:var(--okc);font-weight:600;padding:14px;display:none}.ovo .ove:not(:empty){display:block}
+/* ===== Datensicherung & Import ===== */
+.bkh{display:flex;gap:12px;align-items:flex-start}.bkh>div{flex:1}.bkh h3{margin:2px 0 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bkh p.sm{margin:0;line-height:1.4}
+.bkh .gico{width:42px;height:42px}.bkh .gico svg{width:22px;height:22px}
+.bks{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.35;border-radius:12px;padding:9px 12px;margin:14px 0 0;background:var(--card);color:var(--mut)}
+.bks.ok{background:light-dark(#e3f5ea,#163222);color:var(--okc)}.bks.warn{background:light-dark(#fff0dc,#3a2a12);color:light-dark(#a35200,#ffb86b)}
+.bks svg{width:18px;height:18px;flex:none;margin-top:1px}
+.bkc .ioh{margin:12px 0 0}.bkc .ioh .b{min-height:52px}.bkc .lnk{margin-top:2px}
+.pst{margin:0 0 12px;padding:0;list-style:none;counter-reset:pst;display:grid;gap:6px}
+.pst li{counter-increment:pst;display:flex;gap:10px;align-items:center;font-size:14.5px;line-height:1.3}
+.pst li::before{content:counter(pst);width:24px;height:24px;border-radius:50%;background:var(--accSoft);color:var(--acc);font-weight:800;font-size:13px;display:grid;place-items:center;flex:none}
+.dlg #pT{min-height:150px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--card);border-color:transparent}.dlg #pT:focus{background:var(--bg);border-color:var(--acc)}
+.pin{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}.pin .lnk{padding:0;display:inline-flex;gap:6px;align-items:center;text-decoration:none;font-weight:600}.pin .lnk svg{width:18px;height:18px}
+.pin .st{white-space:normal}
+.isum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 10px}
+.isum div{background:var(--card);border-radius:12px;padding:10px 12px}.isum b{display:block;font-size:24px;line-height:1.1}.isum span{font-size:12.5px;color:var(--mut)}
+.isum .nw b{color:var(--acc)}.isum .up b{color:var(--okc)}.isum .sk b{color:var(--mut)}
+.isum .z b{opacity:.45}
+.iex{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.iex .st{white-space:normal}
+.st.nw{background:var(--accSoft);color:var(--acc)}
+.ilst{background:var(--card);border-radius:12px;padding:2px 12px;margin:0 0 10px}
+.iln{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}.iln:last-child{border-bottom:0}
+.iln>span:first-child{flex:1;display:grid;line-height:1.3;overflow-wrap:anywhere}.iln small{color:var(--mut);font-size:12px}.iln .st{font-size:11.5px;padding:2px 8px}
+.ilst .more{color:var(--mut);font-size:13px;justify-content:center}
+.dlg p.inote{font-size:13.5px;color:var(--mut);margin:0 0 14px;line-height:1.4}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -541,13 +565,13 @@ function home(){
   <div class="list" id="list"></div>
   <p class="msg" id="hmsg" hidden></p>
   ${Object.keys(TPL).every(tplOk)?tplCard():''}
-  <div class="bk"><h3>Datensicherung</h3><p class="sm">Speichert alle Protokolle als Datei – z. B. zum Ablegen in OneDrive oder per Mail. Mit „Importieren“ holst du sie zurück oder auf ein anderes Gerät.</p>
-  <div class="ioh"><button class="b" id="expB"${n||GER.length?'':' disabled'}>Exportieren</button><label class="b fl" for="impF">Importieren<input type="file" id="impF" accept=".json,application/json,text/plain,*/*"></label></div>
-  <button class="lnk" id="pasteB">Datei lässt sich nicht öffnen? Inhalt einfügen</button>
-  <p class="sm" id="bkL">${esc(lastBk())}</p></div>
+  <div class="bk bkc"><div class="bkh"><span class="gico">${ic('shield')}</span><div><h3>Datensicherung</h3><p class="sm">Alle Protokolle, Fotos und Messgeräte als Datei – z. B. für OneDrive oder per Mail. Mit „Importieren“ holst du sie zurück oder auf ein anderes Gerät.</p></div></div>
+  <p class="bks" id="bkL"></p>
+  <div class="ioh"><button class="b p2" id="expB"${n||GER.length?'':' disabled'}>${ic('down')}Exportieren</button><label class="b fl" for="impF">${ic('up')}Importieren<input type="file" id="impF" accept=".json,application/json,text/plain,*/*"></label></div>
+  <button class="lnk" id="pasteB">Datei lässt sich nicht öffnen? Inhalt einfügen</button></div>
   ${nT?`<button class="lnk" id="trB">Papierkorb (${nT})</button>`:''}
   <p class="sync" id="syncL">${esc(syncTxt())}</p>`;
-  bindTplInputs($('tplC'),$('tplM'),home);$('expB').onclick=()=>exportAll();$('impF').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importFile(f);e.target.value=''};$('pasteB').onclick=pasteDlg;
+  bkSet();bindTplInputs($('tplC'),$('tplM'),home);$('expB').onclick=()=>exportAll();$('impF').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importFile(f);e.target.value=''};$('pasteB').onclick=pasteDlg;
   $('gerB').onclick=geraete;$('ovxB').onclick=overviewDlg;if($('trB'))$('trB').onclick=trash;
   if(n){$('katF').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;KAT=b.dataset.k;try{localStorage.setItem(LS+'-kat',KAT)}catch(_){}$('katF').querySelectorAll('.cf').forEach(x=>x.classList.toggle('on',x===b));renderList()};$('q').oninput=e=>{Q=e.target.value;renderList()};$('srt').onchange=e=>{SORT=e.target.value;try{localStorage.setItem(LS+'-sort',SORT)}catch(_){}renderList()}}
   renderList();
@@ -792,16 +816,18 @@ function tplMissing(T,msg){const k=Object.keys(TPL).find(x=>TPL[x]===T);msg.hidd
 
 /* ---------- Datensicherung ---------- */
 const lastBk=()=>{try{const t=+localStorage.getItem(LS+'-bk')||0,ch=Object.values(P).filter(p=>(p.updated||0)>t).length;return (t?'Letzter Export: '+new Date(t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'Noch kein Export.')+(ch?` ⚠ ${ch} Protokoll${ch>1?'e':''} seit dem letzten Export geändert.`:' Alles gesichert.')}catch(e){return ''}};
-function hsay(t,e){const m=$('hmsg');if(!m)return;m.hidden=false;m.textContent=t;m.className='msg'+(e?' err':'')}
+const bkLvl=()=>{try{const t=+localStorage.getItem(LS+'-bk')||0,ch=Object.values(P).filter(p=>(p.updated||0)>t).length;return ch?'warn':t?'ok':''}catch(e){return ''}};
+function bkSet(){const l=$('bkL');if(!l)return;const v=bkLvl();l.className='bks'+(v?' '+v:'');l.innerHTML=ic(v==='ok'?'check':v==='warn'?'alert':'shield')+`<span>${esc(lastBk().replace('⚠ ',''))}</span>`}
+function hsay(t,e,ok){const m=$('hmsg');if(!m)return;m.hidden=false;m.textContent=t;m.className='msg'+(e?' err':ok?' ok':'')}
 async function exportAll(){
   const list=live();if(!list.length&&!GER.length)return;
   hsay('Export wird vorbereitet …');const fotos={};for(const p of list)for(const id of photoIds(p)){const d=await imgGet(id);if(jpgOk(d))fotos[id]=d}
   const data=JSON.stringify({app:'messprotokolle',version:1,exported:new Date().toISOString(),count:list.length,protokolle:list,fotos,geraete:GER},null,1);
   const nm='Messprotokolle_Sicherung_'+today()+'.json';
-  const ok=()=>{try{localStorage.setItem(LS+'-bk',String(Date.now()))}catch(e){}const l=$('bkL');if(l)l.textContent=lastBk()};
-  if(dl){try{await dl.save({filename:nm,data:new Blob([data],{type:'application/json'})});ok();hsay(`${list.length} Protokolle exportiert: ${nm}`)}
+  const ok=()=>{try{localStorage.setItem(LS+'-bk',String(Date.now()))}catch(e){}bkSet()};
+  if(dl){try{await dl.save({filename:nm,data:new Blob([data],{type:'application/json'})});ok();hsay(`${list.length} Protokolle exportiert: ${nm}`,false,true)}
     catch(e){const c=e&&e.code;hsay(c==='declined'?'Export abgebrochen.':c==='host_unavailable'?'Die App kann hier keine Dateien speichern. Öffne sie im Browser (Chrome), dann klappt der Export.':c==='rate_limited'?'Bitte kurz warten und erneut tippen.':'Export nicht möglich ('+(c||'Fehler')+').',c!=='declined')}}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();ok();hsay(`${list.length} Protokolle exportiert: ${nm}`)}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=nm;document.body.appendChild(a);a.click();a.remove();ok();hsay(`${list.length} Protokolle exportiert: ${nm}`,false,true)}
 }
 function validProt(x){
   if(!x||typeof x!=='object'||Array.isArray(x))return null;
@@ -813,10 +839,15 @@ function validProt(x){
   if(JSON.stringify(p).length>250000)return null;
   return p;
 }
-function pasteDlg(){const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Sicherung einfügen</p><p class="sm" style="margin:0 0 10px">Öffne die Sicherungsdatei (z. B. in OneDrive oder einer Text-App), kopiere den gesamten Inhalt und füge ihn hier ein.</p>
-  <textarea class="in" id="pT" style="min-height:160px;font-size:14px" placeholder="{ &quot;app&quot;: &quot;messprotokolle&quot;, … }"></textarea>
-  <div class="g" style="margin-top:12px"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY">Prüfen</button></div></div>`;
-  d.hidden=false;$('dN').onclick=()=>d.hidden=true;$('dY').onclick=()=>{const t=$('pT').value.trim();if(!t)return;d.hidden=true;importText(t,'Eingefügter Text')}}
+function pasteDlg(){const d=$('dlg'),cb=!!(navigator.clipboard&&navigator.clipboard.readText);d.innerHTML=`<div><div class="dhx"><span class="gico">${ic('clip')}</span><div><p class="t1">Sicherung einfügen</p><p class="t2">Wenn sich die Datei nicht direkt öffnen lässt</p></div></div>
+  <ol class="pst"><li>Sicherungsdatei öffnen (z. B. OneDrive, Text-App)</li><li>Gesamten Inhalt kopieren</li><li>Hier einfügen und „Prüfen“ tippen</li></ol>
+  <textarea class="in" id="pT" spellcheck="false" autocomplete="off" aria-label="Inhalt der Sicherungsdatei" placeholder="{ &quot;app&quot;: &quot;messprotokolle&quot;, … }"></textarea>
+  <div class="pin">${cb?`<button class="lnk" id="pCl">${ic('clip')}Aus Zwischenablage</button>`:'<span></span>'}<span class="st" id="pI" hidden></span></div>
+  <div class="g" style="margin-top:10px"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY" disabled>Prüfen</button></div></div>`;
+  d.hidden=false;const ta=$('pT'),chk=()=>{const t=ta.value.trim(),i=$('pI');$('dY').disabled=!t;i.hidden=!t;if(!t)return;
+    const k=Math.max(1,Math.round(t.length/1024))+' KB',like=/^[\[{]/.test(t)&&/"(protokolle|kat)"/.test(t);i.className='st'+(like?' ok':' warn');i.innerHTML=like?ic('ok')+' '+k+' · sieht gut aus':'⚠ '+k+' · keine Sicherung erkannt'};
+  ta.oninput=chk;if(cb)$('pCl').onclick=async()=>{try{const t=await navigator.clipboard.readText();if(t){ta.value=t;chk()}}catch(e){ta.focus()}};
+  $('dN').onclick=()=>d.hidden=true;$('dY').onclick=()=>{const t=ta.value.trim();if(!t)return;d.hidden=true;importText(t,'Eingefügter Text')}}
 async function importFile(f){
   let t;try{if(f.size>30e6)throw 0;t=await f.text()}catch(e){hsay('Die Datei konnte nicht gelesen werden.',true);return}
   importText(t,f.name)}
@@ -828,15 +859,18 @@ function importText(t,fname){
   const gIn=(j&&Array.isArray(j.geraete)?j.geraete:[]).filter(gerOk).map(gerClean),gNeu=gIn.filter(g=>!GER.some(x=>x.id===g.id||(x.f===g.f&&x.t===g.t&&x.n===g.n)));
   if(!ok.length&&!gNeu.length){hsay('In der Datei wurden keine gültigen Protokolle gefunden.',true);return}
   const neu=ok.filter(p=>!P[p.id]),upd=ok.filter(p=>P[p.id]&&p.updated>(P[p.id].updated||0)),old=ok.filter(p=>P[p.id]&&p.updated<=(P[p.id].updated||0));
-  const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Sicherung importieren</p>
-   <p class="sm" style="margin:0 0 12px">${esc(f.name)}${j&&j.exported?' · vom '+esc(new Date(j.exported).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})):''}</p>
-   <ul class="iml"><li><b>${neu.length}</b> neue Protokolle</li><li><b>${upd.length}</b> werden aktualisiert (Sicherung ist neuer)</li><li><b>${old.length}</b> übersprungen (hier schon aktueller)</li>${gNeu.length?`<li><b>${gNeu.length}</b> neue Messgeräte</li>`:''}${bad?`<li><b>${bad}</b> ungültige Einträge ignoriert</li>`:''}</ul>
-   <p class="sm" style="margin:10px 0 14px">Vorhandene Protokolle werden nicht gelöscht.</p>
+  const exD=j&&j.exported&&!isNaN(new Date(j.exported))?' · vom '+new Date(j.exported).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
+  const rows=[...neu.map(p=>[p,'nw','neu']),...upd.map(p=>[p,'ok','aktualisiert']),...old.map(p=>[p,'','übersprungen'])],MX=6;
+  const d=$('dlg');d.innerHTML=`<div><div class="dhx"><span class="gico">${ic('up')}</span><div><p class="t1">Sicherung importieren</p><p class="t2">${esc(f.name+exD)}</p></div></div>
+   <div class="isum"><div class="nw${neu.length?'':' z'}"><b>${neu.length}</b><span>neu</span></div><div class="up${upd.length?'':' z'}"><b>${upd.length}</b><span>aktualisiert</span></div><div class="sk${old.length?'':' z'}"><b>${old.length}</b><span>übersprungen</span></div></div>
+   ${gNeu.length||bad?`<div class="iex">${gNeu.length?`<span class="st nw">${ic('gauge')} ${gNeu.length} neue${gNeu.length>1?'':'s'} Messgerä${gNeu.length>1?'te':'t'}</span>`:''}${bad?`<span class="st warn">⚠ ${bad} ungültige${bad>1?'':'r'} Eintr${bad>1?'äge':'ag'} ignoriert</span>`:''}</div>`:''}
+   ${rows.length?`<div class="ilst">${rows.slice(0,MX).map(([p,c,l])=>`<div class="iln"><span>${esc(pname(p))}<small>${esc([tp(p).name,fmtD(p.v.datum)].filter(Boolean).join(' · '))}</small></span><span class="st${c?' '+c:''}">${l}</span></div>`).join('')}${rows.length>MX?`<div class="iln more">+ ${rows.length-MX} weitere</div>`:''}</div>`:''}
+   <p class="inote">Vorhandene Protokolle werden nicht gelöscht. Übersprungen wird, was auf diesem Gerät schon aktueller ist.</p>
    <div class="g"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY"${neu.length+upd.length+gNeu.length?'':' disabled'}>Importieren</button></div></div>`;
   d.hidden=false;$('dN').onclick=()=>d.hidden=true;
   $('dY').onclick=async()=>{d.hidden=true;for(const p of [...neu,...upd]){P[p.id]=p;dirty.add(p.id)}if(gNeu.length){GER.push(...gNeu);gerSave()}lsSave();flush();home();
     const fo=j&&j.fotos&&typeof j.fotos==='object'?j.fotos:{};let nf=0,ff=0;for(const p of [...neu,...upd])for(const id of photoIds(p)){if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,60}$/.test(id))continue;const dd=fo[id];if(!jpgOk(dd))continue;try{await imgPut(id,dd);nf++}catch(e){ff++}}
-    hsay(`${neu.length+upd.length} Protokolle importiert${nf?`, ${nf} Fotos`:''}${gNeu.length?`, ${gNeu.length} Messgeräte`:''}.${ff?` ${ff} Fotos konnten nicht gespeichert werden.`:''}`)};
+    hsay(`${neu.length+upd.length} Protokolle importiert${nf?`, ${nf} Fotos`:''}${gNeu.length?`, ${gNeu.length} Messgeräte`:''}.${ff?` ${ff} Fotos konnten nicht gespeichert werden.`:''}`,!!ff,!ff)};
 }
 
 /* ---------- Projekt-Übersicht (Teile) ---------- */
