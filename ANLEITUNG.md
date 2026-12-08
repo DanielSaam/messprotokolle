@@ -103,6 +103,7 @@ Gut zu wissen:
 - Abgeglichen wird beim Öffnen, kurz nach jeder Änderung, alle 5 Minuten und sobald wieder Netz da ist. Das Wolken-Symbol oben zeigt den Stand; Antippen gleicht sofort ab.
 - Wurde dasselbe Protokoll auf zwei Geräten geändert, gilt die zuletzt gemachte Änderung. Endgültig gelöschte Protokolle kommen nicht von anderen Geräten zurück.
 - Ein Protokoll, das gerade offen ist, wird erst nach dem Schließen vom Server aktualisiert.
+- Fotos, die kein Protokoll mehr verwendet (z. B. nach endgültigem Löschen), entfernt der Abgleich auch vom Server. In der Versionsgeschichte des Repositorys bleiben ältere Stände aber erhalten.
 - Vordrucke werden nicht abgeglichen. Das Token bleibt nur im Browser und ist nicht in der Sicherung enthalten. Exportieren als zusätzliche Sicherung bleibt sinnvoll.
 
 ## An Kollegen weitergeben

@@ -57,9 +57,9 @@ function gitea(e,f){
     },
     /** Inhalt einer Datei als Base64 */
     async blob(sha){const r=await anfrage('/git/blobs/'+encodeURIComponent(sha));if(!r.ok)return fehler(r);return (await r.json()).content||''},
-    /** [{path, content (Base64), sha?}] → Pfad → neue SHA. Ohne sha wird angelegt, sonst nur überschrieben, wenn die Fassung noch stimmt. */
+    /** [{path, content (Base64), sha?, loeschen?}] → Pfad → neue SHA. Ohne sha wird angelegt, sonst nur überschrieben bzw. gelöscht, wenn die Fassung noch stimmt. */
     async schreibe(dateien,nachricht){
-      const r=await anfrage('/contents','POST',{message:nachricht,files:dateien.map(d=>({operation:d.sha?'update':'create',path:d.path,content:d.content,...(d.sha?{sha:d.sha}:{})}))});
+      const r=await anfrage('/contents','POST',{message:nachricht,files:dateien.map(d=>d.loeschen?{operation:'delete',path:d.path,sha:d.sha}:{operation:d.sha?'update':'create',path:d.path,content:d.content,...(d.sha?{sha:d.sha}:{})})});
       if(!r.ok)return fehler(r);
       const j=await r.json(),out={};(j.files||[]).forEach((x,i)=>{if(x)out[x.path||dateien[i].path]=x.sha});return out;
     }
@@ -89,7 +89,7 @@ async function abgleichen(e,sp,app,melde){
     const baum=await sp.baum(),fern={},fotosFern={};
     for(const p in baum){if(!p.startsWith(vor))continue;const rel=p.slice(vor.length),m=FOTO.exec(rel);
       if(m)fotosFern[m[1]]=baum[p];else if(rel==='geraete.json'||PROT.test(rel))fern[rel]=baum[p]}
-    const stand=app.stand(),lokal=app.datensaetze(),hoch=[];let geholt=0,fehlerhaft=0;
+    const stand=app.stand(),lokal=app.datensaetze(),hoch=[];let geholt=0,fehlerhaft=0,offen=0;
     try{
       for(const rel of new Set([...Object.keys(fern),...Object.keys(lokal)])){
         const l=lokal[rel],s=stand[rel],sha=fern[rel];
@@ -97,7 +97,7 @@ async function abgleichen(e,sp,app,melde){
           // Auf dem Server geändert (oder neu): holen und vergleichen
           let d=null;try{d=app.lies(rel,JSON.parse(vonB64(await sp.blob(sha))))}catch(_){d=null}
           if(!d){fehlerhaft++;if(l&&(!s||l.t>s.t))hoch.push({rel,sha,l});continue}
-          if(!l||d.t>l.t){if(app.uebernimm(rel,d.daten)){stand[rel]={sha,t:d.t};geholt++}}
+          if(!l||d.t>l.t){if(app.uebernimm(rel,d.daten)){stand[rel]={sha,t:d.t};geholt++}else offen++}
           else if(l.t>d.t)hoch.push({rel,sha,l});
           else stand[rel]={sha,t:d.t};
         }else if(l&&(!sha||!s||l.t>s.t))hoch.push({rel,sha,l});
@@ -114,7 +114,15 @@ async function abgleichen(e,sp,app,melde){
       const fehlend=[];for(const id of app.fotoIds())if(fotosFern[id]&&!(await app.hatFoto(id)))fehlend.push(id);
       for(let i=0;i<fehlend.length;i++){melde('Fotos laden '+i+'/'+fehlend.length);
         const b=String(await sp.blob(fotosFern[fehlend[i]])).replace(/\s/g,'');if(b)await app.speichereFoto(fehlend[i],'data:image/jpeg;base64,'+b)}
-      return {geholt,hochgeladen:hoch.length,fotosHoch:fotoHoch.length,fotosGeholt:fehlend.length,fehlerhaft};
+      // Fotos, die kein Protokoll mehr verwendet (endgültig gelöscht oder aus dem Protokoll entfernt), vom Server löschen.
+      // Nur wenn dieses Gerät jetzt alle Protokolle des Servers kennt. Löscht ein anderes Gerät so ein Foto zu früh
+      // (es lädt seine Protokolle gerade erst hoch), lädt es das Foto beim nächsten Abgleich einfach wieder hoch.
+      let fotosWeg=0;
+      if(!offen&&!fehlerhaft){const gebraucht=new Set(app.fotoIds()),weg=Object.keys(fotosFern).filter(id=>!gebraucht.has(id));
+        for(let i=0;i<weg.length;i+=100){const teil=weg.slice(i,i+100);
+          try{await sp.schreibe(teil.map(id=>({path:vor+'fotos/'+id+'.jpg',sha:fotosFern[id],loeschen:true})),'Messprotokolle: Fotos gelöschter Protokolle entfernt');fotosWeg+=teil.length}
+          catch(x){if(!(x instanceof KonfliktFehler))throw x}}}
+      return {geholt,hochgeladen:hoch.length,fotosHoch:fotoHoch.length,fotosGeholt:fehlend.length,fotosWeg,fehlerhaft};
     }catch(x){
       if(x instanceof KonfliktFehler&&versuch<2)continue;
       throw x;
