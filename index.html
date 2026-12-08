@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Messprotokolle</title>
 <script src="pdf-lib.min.js" defer></script>
+<script src="abgleich.js"></script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1f3dff">
 <link rel="icon" href="icon-192.png">
@@ -461,6 +462,21 @@ h1{letter-spacing:-.02em}
 .dlg>div:has(#ovZ) .cf{background:var(--card);box-shadow:none}.dlg>div:has(#ovZ) .cf.on{background:var(--ink)}
 .dlg #ovC .in{font-size:16px;padding:10px 12px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.syS{margin-left:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;color:var(--mut);min-height:36px;white-space:nowrap}
+.syS svg,.syI svg{width:18px;height:18px}
+.syI{display:inline-grid;place-items:center;padding:0}
+.syS.ok,.syI.ok{color:var(--okc)}
+.syS.offen,.syI.offen,.syS.offline,.syI.offline{color:light-dark(#a35200,#ffb86b)}
+.syS.fehler,.syI.fehler{color:var(--bad);border-color:var(--bad)}
+.syS.laeuft svg,.syI.laeuft svg{animation:syBl 1s infinite}
+@keyframes syBl{50%{opacity:.3}}
+@media (max-width:420px){.syS span{display:none}.syS{padding:6px 9px}}
+.syErr{color:var(--bad)}
+.syd{max-width:460px!important}
+.syd .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sya{margin-top:14px;font-size:14px;color:var(--mut)}
+.sya summary{cursor:pointer;color:var(--acc);font-weight:600}
+.sya pre{font-size:12px;background:var(--card);padding:8px 10px;border-radius:10px;overflow:auto;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -468,6 +484,7 @@ h1{letter-spacing:-.02em}
   <div class="bar" id="bar" hidden>
     <button class="ib" id="homeBtn" aria-label="Zur Protokollliste">☰</button>
     <div class="t" id="secT"></div>
+    <button class="ib syI" id="syI" hidden aria-label="Abgleich"></button>
     <button class="ib" id="ovBtn">Übersicht</button>
   </div>
   <div class="prog" id="prog" hidden><i id="progI"></i></div>
@@ -491,7 +508,7 @@ const ready=k=>!!(TPL[k].steps&&TPL[k].steps.length);
 const LS='mp-blitz-v1';
 const maxT=s=>s.pdf.rows.length*(s.pdf.cols||COLS).length;
 const $=id=>document.getElementById(id);
-const ICP={plus:'<path d="M12 5v14M5 12h14"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dup:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',clip:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7"/>',redo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',up:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',pen:'<path d="M16 3l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M5 21V4h12l-2.5 4L17 12H5"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>'};
+const ICP={plus:'<path d="M12 5v14M5 12h14"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dup:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',clip:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7"/>',redo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',up:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',pen:'<path d="M16 3l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M5 21V4h12l-2.5 4L17 12H5"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',cloud:'<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8.5 4.5 4.5 0 0 1 17.5 19z"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P={};
@@ -507,6 +524,7 @@ function lsSave(){
   if(useLS||!IDB){try{localStorage.setItem(LS,JSON.stringify(P))}catch(e){storeErr()}return}
   saving=saving.then(()=>new Promise(ok=>{try{const tx=IDB.transaction('p','readwrite'),st=tx.objectStore('p');
     ids.forEach(id=>P[id]?st.put(JSON.parse(JSON.stringify(P[id]))):st.delete(id));tx.oncomplete=()=>ok();tx.onerror=tx.onabort=()=>{storeErr();ok()}}catch(e){storeErr();ok()}}));
+  if(!SYQ)syPlan();
 }
 function storeErr(){const m=$('hmsg')||$('pmsg')||$('smsg');if(m){m.hidden=false;m.className='msg err';m.textContent='Speichern auf dem Gerät fehlgeschlagen – bitte jetzt exportieren!'}}
 async function lsLoad(){
@@ -528,7 +546,7 @@ async function flush(){
   }
   const s=$('syncL'); if(s) s.textContent=syncTxt();
 }
-const syncTxt=()=>'Offline-Version 20261203-1800 · Daten liegen nur auf diesem Gerät – regelmäßig exportieren.';
+const syncTxt=()=>'Offline-Version 20261208-1800 · '+(SY?'Daten werden mit deinem eigenen Server abgeglichen.':'Daten liegen nur auf diesem Gerät – regelmäßig exportieren.');
 
 /* ---------- helpers ---------- */
 const val=id=>cur.v[id];
@@ -570,7 +588,7 @@ function home(){
   if(SEL&&!$('list'))SEL=null;cur=null;part=null;recEd=null;bars(false);
   $('view').className='home';
   purgeTrash();const n=live().length,nT=trashed().length;
-  $('view').innerHTML=`<div class="hero"><img src="icon-192.png" alt=""><div><h1>Messprotokolle</h1><p>Schritt für Schritt durch den Vordruck – am Ende das fertige PDF.</p></div></div>
+  $('view').innerHTML=`<div class="hero"><img src="icon-192.png" alt=""><div><h1>Messprotokolle</h1><p>Schritt für Schritt durch den Vordruck – am Ende das fertige PDF.</p></div><button class="syS" id="syS" hidden></button></div>
   <button class="b p newB" id="newB">${ic('plus')}Neues Protokoll</button>
   <div class="qa"><button class="b" id="gerB">${ic('gauge')}<span>Messgeräte${GER.length?` (${GER.length})`:''}</span>${GER.some(g=>{const k=kalSt(g);return k&&k.l!=='ok'})?'<b class="wn" title="Kalibrierung prüfen">⚠</b>':''}</button><button class="b" id="ovxB"${live().length?'':' disabled'}>${ic('table')}<span>Tabellen&shy;übersicht</span></button></div>
   ${Object.keys(TPL).every(tplOk)?'':tplCard(true)}
@@ -584,10 +602,11 @@ function home(){
   <p class="bks" id="bkL"></p>
   <div class="ioh"><button class="b p2" id="expB"${n||GER.length?'':' disabled'}>${ic('down')}Exportieren</button><label class="b fl" for="impF">${ic('up')}Importieren<input type="file" id="impF" accept=".json,application/json,text/plain,*/*"></label></div>
   <button class="lnk" id="pasteB">Datei lässt sich nicht öffnen? Inhalt einfügen</button></div>
+  ${syKarte()}
   ${nT?`<button class="lnk" id="trB">Papierkorb (${nT})</button>`:''}
   <p class="sync" id="syncL">${esc(syncTxt())}</p>`;
   bkSet();bindTplInputs($('tplC'),$('tplM'),home);$('expB').onclick=()=>exportAll();$('impF').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importFile(f);e.target.value=''};$('pasteB').onclick=pasteDlg;
-  $('gerB').onclick=geraete;$('ovxB').onclick=overviewDlg;if($('trB'))$('trB').onclick=trash;
+  $('gerB').onclick=geraete;$('ovxB').onclick=overviewDlg;if($('trB'))$('trB').onclick=trash;$('syE').onclick=syDlg;syZeige();
   if(n){$('katF').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;KAT=b.dataset.k;try{localStorage.setItem(LS+'-kat',KAT)}catch(_){}$('katF').querySelectorAll('.cf').forEach(x=>x.classList.toggle('on',x===b));renderList()};$('q').oninput=e=>{Q=e.target.value;renderList()};$('srt').onchange=e=>{SORT=e.target.value;try{localStorage.setItem(LS+'-sort',SORT)}catch(_){}renderList()}}
   renderList();
 }
@@ -644,7 +663,7 @@ function imgGet(id){if(IMGC[id])return Promise.resolve(IMGC[id]);return new Prom
 function imgDel(id){delete IMGC[id];try{imgSt('readwrite').delete(id)}catch(e){}}
 const IMGMAX=900000,IMGSIDE=1600;
 /* ---------- Papierkorb ---------- */
-function hardDel(p){photoIds(p).forEach(imgDel);delete P[p.id];dirty.add(p.id)}
+function hardDel(p){photoIds(p).forEach(imgDel);delete P[p.id];dirty.add(p.id);GEL[p.id]=Date.now();gelSave()}
 function purgeTrash(){const lim=Date.now()-30*864e5;let n=0;for(const p of trashed())if(p.deleted<lim){hardDel(p);n++}if(n){lsSave();flush()}}
 function trash(){
   cur=null;part=null;recEd=null;bars(false);$('view').className='hub';const arr=trashed().sort((a,b)=>b.deleted-a.deleted);
@@ -730,7 +749,7 @@ async function saveFile(blob,nm,okMsg){
 /* ---------- Messgeräte ---------- */
 let GER=[];
 function gerLoad(){try{GER=JSON.parse(localStorage.getItem(LS+'-ger')||'[]');if(!Array.isArray(GER))GER=[]}catch(e){GER=[]}}
-function gerSave(){const t=Date.now();try{localStorage.setItem(LS+'-ger',JSON.stringify(GER));localStorage.setItem(LS+'-ger-t',String(t))}catch(e){}if(col)col.doc('cfg-geraete').set({list:JSON.parse(JSON.stringify(GER)),updated:t}).catch(()=>{})}
+function gerSave(){const t=Date.now();try{localStorage.setItem(LS+'-ger',JSON.stringify(GER));localStorage.setItem(LS+'-ger-t',String(t))}catch(e){}syPlan();if(col)col.doc('cfg-geraete').set({list:JSON.parse(JSON.stringify(GER)),updated:t}).catch(()=>{})}
 const gerOk=g=>g&&typeof g==='object'&&typeof g.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(g.id);
 const gerClean=g=>({id:g.id,name:String(g.name||'').slice(0,80),f:String(g.f||'').slice(0,80),t:String(g.t||'').slice(0,80),n:String(g.n||'').slice(0,80),kal:/^\d{4}-\d\d-\d\d$/.test(g.kal||'')?g.kal:'',notiz:String(g.notiz||'').slice(0,300)});
 function kalSt(g){if(!g||!g.kal)return null;const t=today();if(g.kal<t)return {l:'bad',m:'Kalibrierung abgelaufen ('+fmtD(g.kal)+')'};const d=(new Date(g.kal)-new Date(t))/864e5;return d<=30?{l:'warn',m:'Kalibrierung läuft ab am '+fmtD(g.kal)}:{l:'ok',m:'kalibriert bis '+fmtD(g.kal)}}
@@ -897,10 +916,108 @@ function importText(t,fname){
    <p class="inote">Vorhandene Protokolle werden nicht gelöscht. Übersprungen wird, was auf diesem Gerät schon aktueller ist.</p>
    <div class="g"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY"${neu.length+upd.length+gNeu.length?'':' disabled'}>Importieren</button></div></div>`;
   d.hidden=false;$('dN').onclick=()=>d.hidden=true;
-  $('dY').onclick=async()=>{d.hidden=true;for(const p of [...neu,...upd]){P[p.id]=p;dirty.add(p.id)}if(gNeu.length){GER.push(...gNeu);gerSave()}lsSave();flush();home();
+  $('dY').onclick=async()=>{d.hidden=true;for(const p of [...neu,...upd]){if(GEL[p.id]){delete GEL[p.id];gelSave();p.updated=Date.now()}P[p.id]=p;dirty.add(p.id)}if(gNeu.length){GER.push(...gNeu);gerSave()}lsSave();flush();home();
     const fo=j&&j.fotos&&typeof j.fotos==='object'?j.fotos:{};let nf=0,ff=0;for(const p of [...neu,...upd])for(const id of photoIds(p)){if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,60}$/.test(id))continue;const dd=fo[id];if(!jpgOk(dd))continue;try{await imgPut(id,dd);nf++}catch(e){ff++}}
     hsay(`${neu.length+upd.length} Protokolle importiert${nf?`, ${nf} Fotos`:''}${gNeu.length?`, ${gNeu.length} Messgeräte`:''}.${ff?` ${ff} Fotos konnten nicht gespeichert werden.`:''}`,!!ff,!ff)};
 }
+
+/* ---------- Abgleich über eigenen Gitea-Server (optional, siehe abgleich.js) ---------- */
+// Zugangsdaten und Abgleich-Stand liegen nur auf diesem Gerät und gehören nie in den Export
+const SYK='mp-sync',SYSTK='mp-sync-stand',GELK=LS+'-gel';
+let SY=(()=>{try{const e=JSON.parse(localStorage.getItem(SYK)||'null');return e&&e.typ==='gitea'?e:null}catch(e){return null}})();
+let GEL=(()=>{try{const g=JSON.parse(localStorage.getItem(GELK)||'{}');return g&&typeof g==='object'?g:{}}catch(e){return {}}})();
+function gelSave(){try{localStorage.setItem(GELK,JSON.stringify(GEL))}catch(e){}}
+let SYQ=false,SYT=0,SYL=false,SYN=false,SYF='',SYZ='',SYM='';
+const syStempel=p=>Math.max(+p.updated||0,+p.deleted||0);
+function syValid(x){const p=validProt(x);if(!p)return null;if(+x.deleted>0)p.deleted=+x.deleted;return p}
+const syApp={
+  stand(){try{const s=JSON.parse(localStorage.getItem(SYSTK)||'{}');return s&&s.k===syKennung()&&s.d?s.d:{}}catch(e){return {}}},
+  setzeStand(d){try{localStorage.setItem(SYSTK,JSON.stringify({k:syKennung(),d}))}catch(e){}},
+  datensaetze(){const o={};
+    for(const p of Object.values(P))o['protokolle/'+p.id+'.json']={t:syStempel(p),daten:p};
+    for(const id in GEL)if(!P[id])o['protokolle/'+id+'.json']={t:+GEL[id]||0,daten:{id,geloescht:+GEL[id]||0}};
+    const gt=+localStorage.getItem(LS+'-ger-t')||0;if(gt||GER.length)o['geraete.json']={t:gt,daten:{geraete:GER,geaendert:gt}};
+    return o},
+  lies(rel,d){if(!d||typeof d!=='object')return null;
+    if(rel==='geraete.json'){if(!Array.isArray(d.geraete))return null;return {t:+d.geaendert||0,daten:{geraete:d.geraete.filter(gerOk).map(gerClean),geaendert:+d.geaendert||0}}}
+    const id=rel.slice(11,-5);if(d.id!==id)return null;
+    if(+d.geloescht>0&&!d.v)return {t:+d.geloescht,daten:{id,geloescht:+d.geloescht}};
+    const p=syValid(d);return p?{t:syStempel(p),daten:p}:null},
+  uebernimm(rel,d){
+    if(rel==='geraete.json'){GER=d.geraete;try{localStorage.setItem(LS+'-ger',JSON.stringify(GER));localStorage.setItem(LS+'-ger-t',String(d.geaendert))}catch(e){}return true}
+    const id=d.id;if(cur&&cur.id===id)return false; // wird gerade bearbeitet – beim nächsten Abgleich
+    if(d.geloescht){if(P[id]){photoIds(P[id]).forEach(imgDel);delete P[id];dirty.add(id)}GEL[id]=d.geloescht;gelSave();return true}
+    if(GEL[id]){delete GEL[id];gelSave()}P[id]=d;dirty.add(id);return true},
+  fotoIds(){const a=[];for(const p of Object.values(P)){try{a.push(...photoIds(p))}catch(e){}}return a.filter(x=>typeof x==='string')},
+  foto:id=>imgGet(id),
+  hatFoto:async id=>jpgOk(await imgGet(id)),
+  speichereFoto:(id,d)=>jpgOk(d)?imgPut(id,d):Promise.resolve()
+};
+const syKennung=()=>SY?[SY.url,SY.repo,Abgleich.ordnerVon(SY)].join('|').toLowerCase():'';
+const syZeit=t=>new Date(t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});
+const SYTX={ok:'synchron',offen:'nicht synchron',laeuft:'gleiche ab …',fehler:'Abgleich-Fehler',offline:'offline'};
+function syZeige(z){if(z)SYZ=z;z=SYZ||'offen';const tip=z==='fehler'?SYF:z==='offline'?'Offline – wird nachgeholt, sobald wieder Netz da ist':SYM||'Jetzt abgleichen';
+  for(const id of ['syS','syI']){const b=$(id);if(!b)continue;b.hidden=!SY;b.className=(id==='syI'?'ib syI ':'syS ')+z;b.title=tip;b.innerHTML=ic('cloud')+(id==='syS'?`<span>${SYTX[z]}</span>`:'')}
+  const k=$('syK');if(k)k.innerHTML=syKarteText()}
+function syPlan(ms){if(!SY)return;clearTimeout(SYT);if(!SYL)syZeige('offen');SYT=setTimeout(syJetzt,ms??5000)}
+async function syJetzt(){
+  if(!SY)return false;clearTimeout(SYT);SYT=0;
+  if(SYL){SYN=true;return false}
+  if(!navigator.onLine){syZeige('offline');return false}
+  SYL=true;syZeige('laeuft');const e=SY;
+  try{
+    await saving; // erst alles lokal gespeichert
+    const r=await Abgleich.abgleichen(e,Abgleich.gitea(e),syApp,t=>{const b=$('syS');if(b&&b.lastChild)b.lastChild.textContent=t});
+    if(e!==SY)return false;
+    if(r.geholt){SYQ=true;try{lsSave()}finally{SYQ=false}syNeu()}
+    else if(r.fotosGeholt)syNeu(true);
+    SYF='';SYM='Zuletzt abgeglichen '+syZeit(Date.now())+(r.fehlerhaft?` · ${r.fehlerhaft} Datei${r.fehlerhaft>1?'en':''} auf dem Server nicht lesbar`:'');
+    try{localStorage.setItem(SYK+'-zuletzt',String(Date.now()))}catch(_){}
+    syZeige(SYT?'offen':'ok');return true;
+  }catch(x){SYF=x&&x.message||String(x);syZeige('fehler');console.error('Abgleich',x);return false}
+  finally{SYL=false;if(SYN){SYN=false;syPlan(1000)}}
+}
+// Vom Server Übernommenes anzeigen – nicht mitten in eine Eingabe hinein
+function syNeu(nurFotos){if(cur)return;const v=$('view');if(!v)return;
+  if(nurFotos){bindThumbs(v);return}
+  const a=document.activeElement;if(v.className==='home'){if(a&&v.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){if($('list'))renderList()}else home()}}
+function syKarteText(){if(!SY)return 'Protokolle, Fotos und Messgeräte automatisch mit deinem eigenen Gitea-Server abgleichen – z. B. zwischen Handy und Tablet. Ohne Einrichtung bleibt alles nur auf diesem Gerät.';
+  let host=SY.url;try{host=new URL(SY.url).host}catch(e){}
+  const z=+localStorage.getItem(SYK+'-zuletzt')||0;
+  return `Abgleich mit <b>${esc(host)}</b> · ${esc(SY.repo)}/${esc(Abgleich.ordnerVon(SY))}<br>${SYZ==='fehler'?`<span class="syErr">${esc(SYF)}</span>`:z?'Zuletzt abgeglichen: '+esc(new Date(z).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})):'Noch nicht abgeglichen.'}`}
+function syKarte(){return `<div class="bk bkc syc"><div class="bkh"><span class="gico">${ic('cloud')}</span><div><h3>Abgleich über eigenen Gitea-Server</h3><p class="sm" id="syK">${syKarteText()}</p></div></div>
+  <div class="ioh"><button class="b${SY?'':' p2'}" id="syE">${SY?'Einstellungen':'Einrichten'}</button>${SY?'<button class="b p2" id="syJ">Jetzt abgleichen</button>':''}</div></div>`}
+function syDlg(){const d=$('dlg'),e=SY||{},o=location.origin;
+  const inp=(k,l,ph,typ,ex='')=>`<div><label class="lbl" for="sy_${k}">${esc(l)}</label><input class="in" id="sy_${k}" type="${typ||'text'}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(ph)}"${ex} value="${esc(e[k]||(k==='ordner'?Abgleich.ORDNER_STD:''))}"></div>`;
+  d.innerHTML=`<div class="syd"><div class="dhx"><span class="gico">${ic('cloud')}</span><div><p class="t1">Abgleich über eigenen Gitea-Server</p><p class="t2">Jede Person nutzt ihren eigenen Server bzw. ihr eigenes Repository.</p></div></div>
+   <form id="syF">${inp('url','Server-Adresse','https://gitea.example.org','url',' inputmode="url"')}
+   <div class="g2">${inp('repo','Repository','besitzer/name')}${inp('ordner','Ordner',Abgleich.ORDNER_STD)}</div>
+   ${inp('token','Zugriffstoken','Token aus Gitea','password')}
+   <p class="msg" id="syMsg" hidden></p>
+   <div class="g" style="margin-top:14px"><button type="button" class="b" id="dN">Schließen</button><button type="submit" class="b p" id="dY">Verbinden</button></div>
+   ${SY?'<button type="button" class="lnk" id="syAus" style="margin-top:10px;color:var(--bad)">Abgleich ausschalten</button>':''}</form>
+   <details class="sya"><summary>Anleitung: Repository, Token und Server</summary><ol>
+   <li>In Gitea ein neues, <b>privates</b> Repository anlegen (gern leer). Ein vorhandenes geht auch – die Protokolle landen im angegebenen Ordner.</li>
+   <li>Gitea → Profilbild → <b>Einstellungen → Anwendungen → Token generieren</b>, Berechtigung <b>repository: Lesen und Schreiben</b>, sonst nichts. Token oben eintragen.</li>
+   <li>Der Server muss Anfragen von dieser Seite erlauben (CORS), einmalig in der <code>app.ini</code>:<pre>[cors]\nENABLED = true\nALLOW_DOMAIN = ${esc(o)}\nMETHODS = GET,HEAD,POST,PUT,OPTIONS\nHEADERS = Content-Type,User-Agent,Authorization</pre>danach Gitea neu starten.</li></ol>
+   <p>Das Token bleibt nur in diesem Browser und ist nicht Teil der exportierten Sicherung. Abgeglichen wird beim Öffnen, nach Änderungen, alle 5 Minuten und wenn wieder Netz da ist. Wurde dasselbe Protokoll auf zwei Geräten geändert, gilt die zuletzt gemachte Änderung. Die Vordrucke werden nicht abgeglichen – die lädt jedes Gerät selbst.</p></details></div>`;
+  d.hidden=false;$('dN').onclick=()=>{d.hidden=true;home()};
+  const msg=(t,c)=>{const m=$('syMsg');m.hidden=!t;m.className='msg'+(c?' '+c:'');m.textContent=t};
+  if(SY&&SYZ==='fehler')msg('Letzter Abgleich fehlgeschlagen: '+SYF,'err');
+  if($('syAus'))$('syAus').onclick=()=>{SY=null;clearTimeout(SYT);try{localStorage.removeItem(SYK);localStorage.removeItem(SYSTK)}catch(e){}msg('Abgleich ausgeschaltet. Die Daten bleiben auf diesem Gerät und auf dem Server.','ok');$('syAus').remove();syZeige()};
+  $('syF').onsubmit=async ev=>{ev.preventDefault();
+    const neu={typ:'gitea',url:$('sy_url').value.trim(),repo:$('sy_repo').value.trim(),ordner:$('sy_ordner').value.trim()||Abgleich.ORDNER_STD,token:$('sy_token').value.trim()};
+    const f=Abgleich.pruefe(neu);if(f){msg(f,'err');return}
+    const alt=SY,altK=syKennung();SY=neu;if(syKennung()!==altK)try{localStorage.removeItem(SYSTK)}catch(e){}
+    $('dY').disabled=true;msg('Verbinde und gleiche ab …');
+    const ok=await syJetzt();$('dY').disabled=false;
+    if(ok){try{localStorage.setItem(SYK,JSON.stringify(neu))}catch(e){}msg('Verbunden – Abgleich läuft ab jetzt automatisch.','ok')}
+    else{SY=alt;syZeige(alt?'offen':'ok');msg('Nicht gespeichert: '+(SYF||'Abgleich nicht möglich (offline?).'),'err')}};
+}
+$('syI').onclick=()=>syJetzt();
+$('view').addEventListener('click',e=>{const b=e.target.closest('#syS,#syJ');if(b)syJetzt()});
+window.addEventListener('online',()=>syPlan(500));
+setInterval(()=>{if(SY&&!document.hidden)syJetzt()},5*60*1000);
 
 /* ---------- Projekt-Übersicht (Teile) ---------- */
 function partInfo(p,x){const T=tp(p);const rs=T.steps.filter(s=>s.part===x.id&&s.type==='records');
@@ -1446,8 +1563,8 @@ $('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   else if(b.dataset.c)newProt(null,P[b.dataset.c]);
   else if(b.dataset.pdf)pdfStart(P[b.dataset.pdf],$('hmsg'));
   else if(b.dataset.d){const p=P[b.dataset.d];p.deleted=Date.now();dirty.add(p.id);lsSave();flush();home();const m=$('hmsg');m.hidden=false;m.className='msg';m.innerHTML=`„${esc(pname(p))}“ liegt im Papierkorb (30 Tage). <button class="lnk" id="undoB" style="min-height:36px">Rückgängig</button>`;$('undoB').onclick=()=>{delete p.deleted;p.updated=Date.now();dirty.add(p.id);lsSave();flush();home()}}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
-(async()=>{await lsLoad();gerLoad();await tplInfo();home();
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(SY&&SYT)syJetzt()}else if(SY)syPlan(500)});
+(async()=>{await lsLoad();gerLoad();await tplInfo();home();if(SY)syPlan(300);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'){try{const reg=await navigator.serviceWorker.register('sw.js');
     reg.onupdatefound=()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const m=document.createElement('div');m.className='upd';m.innerHTML='Neue Version verfügbar <button class="b p" id="updB">Neu laden</button>';document.body.appendChild(m);$('updB').onclick=()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());w.postMessage('skip')}}})}}catch(e){}}

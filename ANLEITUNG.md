@@ -9,6 +9,7 @@
 | `manifest.webmanifest`, `icon-*.png` | Name und Symbol für den Startbildschirm |
 | `pdf-lib.min.js` | Bibliothek zum Erzeugen der PDFs |
 | Ordner `pdfjs/` | Bibliothek für die PDF-Vorschau (Ordner mit hochladen!) |
+| `abgleich.js` | Optionaler Abgleich mit einem eigenen Gitea-Server (siehe unten) |
 | `archiv.html`, `archiv.webmanifest` | Archiv zum Ansehen der Protokolle am PC (siehe unten) |
 | `ANLEITUNG.md` | Diese Anleitung (wird von der App nicht gebraucht) |
 
@@ -83,6 +84,24 @@ Gut zu wissen:
 - Einzelne Dateien lassen sich auch einfach ins Fenster ziehen (geht auch in Firefox, dort aber ohne automatisches Ordner-Einlesen).
 - Die Daten liegen nur im Browser dieses PCs. **„Archiv leeren“** entfernt sie dort; die Dateien im OneDrive-Ordner bleiben unberührt.
 - Tastatur: ↑/↓ in der Tabelle und im Protokoll blättern, Enter öffnet, Esc zurück, `/` springt in die Suche, ←/→ blättert Fotos.
+
+## Abgleich über eigenen Gitea-Server (optional)
+
+Wer einen eigenen Gitea-Server hat, kann Protokolle, Fotos und Messgeräte automatisch zwischen seinen Geräten abgleichen (z. B. Handy und Tablet). Jede Person trägt ihren **eigenen** Server und ihr **eigenes** Repository ein – in der App ist nichts fest eingestellt. Ohne Einrichtung bleibt alles wie bisher nur auf dem Gerät.
+
+1. In Gitea ein **privates** Repository anlegen (oder ein vorhandenes nehmen, z. B. das von „Arbeitstag“ – die Protokolle landen in einem eigenen Ordner).
+2. Gitea → Profilbild → **Einstellungen → Anwendungen → Token generieren**, Berechtigung **repository: Lesen und Schreiben**.
+3. Am Server CORS für die Adresse der App freigeben (`app.ini`, Abschnitt `[cors]`, Methoden `GET,HEAD,POST,PUT,OPTIONS`), Gitea neu starten.
+4. In der App auf der Startseite unter **„Abgleich über eigenen Gitea-Server“ → Einrichten**: Server-Adresse, Repository (`besitzer/name`), Ordner (Standard `messprotokolle`) und Token eintragen, **Verbinden**.
+
+Ablage im Repository: `<ordner>/protokolle/<id>.json` je Protokoll, `<ordner>/fotos/<id>.jpg` je Foto, `<ordner>/geraete.json`.
+
+Gut zu wissen:
+
+- Abgeglichen wird beim Öffnen, kurz nach jeder Änderung, alle 5 Minuten und sobald wieder Netz da ist. Das Wolken-Symbol oben zeigt den Stand; Antippen gleicht sofort ab.
+- Wurde dasselbe Protokoll auf zwei Geräten geändert, gilt die zuletzt gemachte Änderung. Endgültig gelöschte Protokolle kommen nicht von anderen Geräten zurück.
+- Ein Protokoll, das gerade offen ist, wird erst nach dem Schließen vom Server aktualisiert.
+- Vordrucke werden nicht abgeglichen. Das Token bleibt nur im Browser und ist nicht in der Sicherung enthalten. Exportieren als zusätzliche Sicherung bleibt sinnvoll.
 
 ## An Kollegen weitergeben
 
