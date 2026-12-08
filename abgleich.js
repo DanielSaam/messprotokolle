@@ -122,5 +122,5 @@ async function abgleichen(e,sp,app,melde){
   }
 }
 
-g.Abgleich={SyncFehler,KonfliktFehler,pruefe,gitea,abgleichen,ordnerVon,ORDNER_STD};
+g.Abgleich={SyncFehler,KonfliktFehler,pruefe,gitea,abgleichen,ordnerVon,ORDNER_STD,vonB64};
 })(typeof self!=='undefined'?self:globalThis);

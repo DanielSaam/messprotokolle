@@ -190,6 +190,15 @@ table.mx{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric
   .card{break-inside:avoid}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.gdlg{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:20px}
+.gdlg form{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px 22px;width:100%;max-width:480px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.gdlg h2{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:18px}
+.gdlg label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:12px}
+.gdlg input{display:block;width:100%;margin-top:4px;font:inherit;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.gdlg .g2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.gdlg .row{display:flex;gap:8px;margin-top:16px}
+.gdlg .t2{font-size:13px;color:var(--mut);margin:4px 0 0}
+.gdlg .msg{margin:12px 0 0}.gdlg .msg.err,.gerr{color:var(--bad,#c42b1c)}
 </style>
 </head>
 <body>
@@ -199,9 +208,11 @@ table.mx{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric
   <button class="b" id="refB" hidden></button>
   <button class="b" id="dirB"></button>
   <button class="b" id="addB"></button>
+  <button class="b" id="gitB"></button>
   <input type="file" id="fileI" accept=".json,application/json" multiple hidden>
 </div></header>
 <main id="view"></main>
+<script src="abgleich.js"></script>
 <div class="drop" id="drop" hidden>Sicherungsdateien hier ablegen</div>
 <script>
 'use strict';
@@ -216,7 +227,8 @@ const ICP={folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1
   alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
   cam:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
   table:'<path d="M3 5h18v14H3zM3 10h18M3 15h18M9 5v14"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
-  info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>'};
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>',
+  cloud:'<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8.5 4.5 4.5 0 0 1 17.5 19z"/>'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
 const fmtD=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?`${m[3]}.${m[2]}.${m[1]}`:(v||'')};
 const fmtTs=t=>t?new Date(t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
@@ -288,10 +300,10 @@ const os=(n,m)=>IDB.transaction(n,m).objectStore(n);
 async function loadAll(){
   const [ps,fs]=await Promise.all([rq(os('p').getAll()),rq(os('files').getAll())]);
   P={};ps.forEach(p=>P[p.id]=p);FILES={};fs.forEach(f=>FILES[f.name]=f);
-  DIR=await rq(os('kv').get('dir'))||null;calcLatest();
+  DIR=await rq(os('kv').get('dir'))||null;GFOTO=await rq(os('kv').get('gfoto'))||{};calcLatest();
 }
 function calcLatest(){LATEST=Math.max(0,...Object.values(FILES).filter(f=>f.n>0).map(f=>f.exported||0))}
-async function imgGet(id){if(IMGC.has(id))return IMGC.get(id);try{const d=await rq(os('img').get(id));if(d)IMGC.set(id,d);return d||null}catch(e){return null}}
+async function imgGet(id){if(IMGC.has(id))return IMGC.get(id);let d=null;try{d=await rq(os('img').get(id))}catch(e){}if(!d)d=await gitFoto(id);if(d)IMGC.set(id,d);return d||null}
 
 /* Eine Sicherungsdatei übernehmen: je Protokoll gewinnt die zuletzt bearbeitete Fassung. */
 function validProt(x){
@@ -309,7 +321,7 @@ async function ingest(name,lm,size,text){
   const put=[];
   if(arr)for(const x of arr){const p=validProt(x);if(!p)continue;meta.n++;
     const old=P[p.id],seen=Math.max(old?old._seen||0:0,exported);
-    if(!old||p.updated>old.updated){P[p.id]={...p,_src:name,_exp:exported,_seen:seen};old?meta.upd++:meta.neu++;put.push(P[p.id])}
+    if(!old||p.updated>old.updated){P[p.id]={...p,_src:name,_exp:exported,_seen:seen,...(old&&old._git?{_git:1,_weg:0}:{})};old?meta.upd++:meta.neu++;put.push(P[p.id])}
     else if(seen!==old._seen){old._seen=seen;put.push(old)}}
   const fotos=j&&j.fotos&&typeof j.fotos==='object'?Object.entries(j.fotos).filter(([k,d])=>jpgOk(d)):[];
   await new Promise((ok,no)=>{const tx=IDB.transaction(['p','files','img'],'readwrite');
@@ -349,13 +361,78 @@ async function addFiles(list){
   for(const f of fs){say(`Lese ${f.name} …`);try{const r=await ingest(f.name,f.lastModified,f.size,await f.text());nNew+=r.neu;nUpd+=r.upd}catch(e){say(`${f.name}: ${e.message||e}`,true)}}
   busy=false;scanMsg=nNew||nUpd?[nNew&&`${nNew} neu`,nUpd&&`${nUpd} aktualisiert`].filter(Boolean).join(', '):'Keine Änderungen';head();say('');route();
 }
+/* ---------- Direkt aus Gitea lesen (gleiches Repo wie der Abgleich der Handy-App) ---------- */
+// Zugangsdaten nur in diesem Browser (mparchiv-gitea); gelesen wird nur, nie geschrieben
+let GIT=store.get('gitea',null),GFOTO={},gitMsg='',gitT=0,gitErr='';
+const gitHost=()=>{try{return new URL(GIT.url).host}catch(e){return GIT?GIT.url:''}};
+async function gitRead(){
+  if(!GIT||busy)return;busy=true;head();say('Gitea wird gelesen …');
+  let nNew=0,nUpd=0,nDel=0,bad=0;
+  try{
+    const sp=Abgleich.gitea(GIT),vor=Abgleich.ordnerVon(GIT)+'/',baum=await sp.baum();
+    const alt=await rq(os('kv').get('gsha'))||{},neu={},fotos={},todo=[];
+    for(const path in baum){if(!path.startsWith(vor))continue;const rel=path.slice(vor.length);
+      let m=/^fotos\/([A-Za-z0-9_-]{1,60})\.jpg$/.exec(rel);if(m){fotos[m[1]]=baum[path];continue}
+      m=/^protokolle\/(.{1,100})\.json$/.exec(rel);if(!m)continue;neu[rel]=baum[path];if(alt[rel]!==baum[path])todo.push([rel,m[1],baum[path]])}
+    const put=[];
+    for(let i=0;i<todo.length;i++){const [rel,id,sha]=todo[i];if(i%10===0)say(`Gitea wird gelesen … ${i} von ${todo.length} Protokollen`);
+      let j=null;try{j=JSON.parse(Abgleich.vonB64(await sp.blob(sha)))}catch(e){j=null}
+      if(!j||j.id!==id){bad++;delete neu[rel];continue}
+      const old=P[id];
+      if(+j.geloescht>0&&!j.v){if(old&&!(old._git&&old._weg)){old._git=1;old._weg=+j.geloescht;put.push(old);nDel++}continue}
+      const p=validProt(j);if(!p){bad++;delete neu[rel];continue}
+      const weg=+j.deleted||0;
+      if(!old||p.updated>=(old.updated||0)){if(weg&&!(old&&old._weg))nDel++;else if(!old)nNew++;else if(p.updated>(old.updated||0))nUpd++;
+        P[id]={...p,_src:'gitea',_seen:old?old._seen||0:0,_git:1,_weg:weg};put.push(P[id])}
+      else if(!old._git){old._git=1;old._weg=0;put.push(old)}}
+    await new Promise((ok,no)=>{const tx=IDB.transaction(['p','kv'],'readwrite');put.forEach(p=>tx.objectStore('p').put(p));
+      tx.objectStore('kv').put(neu,'gsha');tx.objectStore('kv').put(fotos,'gfoto');tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error)});
+    GFOTO=fotos;gitT=Date.now();gitErr='';
+    gitMsg=(nNew||nUpd||nDel?[nNew&&`${nNew} neu`,nUpd&&`${nUpd} aktualisiert`,nDel&&`${nDel} gelöscht`].filter(Boolean).join(', '):'Keine Änderungen')+(bad?` · ${bad} Datei${bad>1?'en':''} nicht lesbar`:'');
+    busy=false;head();say('');route();
+  }catch(e){gitErr=e.message||String(e);gitMsg='';busy=false;head();say('Gitea: '+gitErr,true)}
+}
+/* Fotos erst laden, wenn sie gebraucht werden */
+async function gitFoto(id){const sha=GFOTO[id];if(!GIT||!sha)return null;
+  try{const b=String(await Abgleich.gitea(GIT).blob(sha)).replace(/\s/g,'');if(!b)return null;const d='data:image/jpeg;base64,'+b;
+    try{await rq(os('img','readwrite').put(d,id))}catch(e){}return d}catch(e){return null}}
+function gitDlg(){
+  const app=(()=>{try{const e=JSON.parse(localStorage.getItem('mp-sync')||'null');return e&&e.url?e:null}catch(e){return null}})();
+  const e=GIT||app||{},d=document.createElement('div');d.className='gdlg';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+  const inp=(k,l,ph,typ)=>`<label>${esc(l)}<input id="g_${k}" type="${typ||'text'}" autocomplete="off" spellcheck="false" placeholder="${esc(ph)}" value="${esc(e[k]||(k==='ordner'?Abgleich.ORDNER_STD:''))}"></label>`;
+  d.innerHTML=`<form><h2>${ic('cloud')}Direkt aus Gitea lesen</h2>
+   <p class="t2">Dasselbe Repository, mit dem die Handy-App abgleicht. Das Archiv liest nur und ändert dort nichts.${!GIT&&app?' Die Angaben der App in diesem Browser sind schon eingetragen.':''}</p>
+   ${inp('url','Server-Adresse','https://gitea.example.org','url')}
+   <div class="g2">${inp('repo','Repository','besitzer/name')}${inp('ordner','Ordner',Abgleich.ORDNER_STD)}</div>
+   ${inp('token','Zugriffstoken','Token aus Gitea (Lesen genügt)','password')}
+   <p class="msg" id="gMsg" hidden></p>
+   <div class="row">${GIT?'<button type="button" class="b" id="gAus">Trennen</button>':''}<span style="flex:1"></span><button type="button" class="b" id="gX">Abbrechen</button><button type="submit" class="b p" id="gOk">Verbinden</button></div>
+   <p class="t2">Das Token bleibt nur in diesem Browser. Am Gitea-Server muss CORS für ${esc(location.origin)} freigegeben sein (wie für die App).</p></form>`;
+  document.body.appendChild(d);const zu=()=>d.remove(),m=(t,err)=>{const x=d.querySelector('#gMsg');x.hidden=!t;x.textContent=t;x.className='msg'+(err?' err':'')};
+  d.querySelector('#gX').onclick=zu;d.onclick=ev=>{if(ev.target===d)zu()};d.onkeydown=ev=>{if(ev.key==='Escape')zu()};
+  if(d.querySelector('#gAus'))d.querySelector('#gAus').onclick=async()=>{GIT=null;store.set('gitea',null);GFOTO={};
+    try{const tx=IDB.transaction('kv','readwrite');tx.objectStore('kv').delete('gsha');tx.objectStore('kv').delete('gfoto')}catch(_){}zu();head();route()};
+  d.querySelector('form').onsubmit=async ev=>{ev.preventDefault();
+    const neu={typ:'gitea',url:d.querySelector('#g_url').value.trim(),repo:d.querySelector('#g_repo').value.trim(),ordner:d.querySelector('#g_ordner').value.trim()||Abgleich.ORDNER_STD,token:d.querySelector('#g_token').value.trim()};
+    const f=Abgleich.pruefe(neu);if(f){m(f,true);return}
+    d.querySelector('#gOk').disabled=true;m('Verbinde …');
+    try{await Abgleich.gitea(neu).baum()}catch(x){d.querySelector('#gOk').disabled=false;m('Nicht verbunden: '+(x.message||x),true);return}
+    const anders=!GIT||[GIT.url,GIT.repo,Abgleich.ordnerVon(GIT)].join('|')!==[neu.url,neu.repo,Abgleich.ordnerVon(neu)].join('|');
+    if(anders)try{await rq(os('kv','readwrite').delete('gsha'))}catch(_){}
+    GIT=neu;store.set('gitea',neu);zu();await gitRead()};
+  setTimeout(()=>d.querySelector(GIT||app?'#gOk':'#g_url').focus(),0);
+}
+async function refresh(){if(DIR)await scan(false);if(GIT)await gitRead()}
+
 function say(t,err){const m=$('msg');if(!m)return;m.hidden=!t;m.textContent=t;m.className='msg'+(err?' err':'')}
 
 function head(){
   const nf=Object.keys(FILES).length;
-  $('src').innerHTML=DIR?`${ic('folder')}<span><b>${esc(DIR.name)}</b> · ${nf} Datei${nf===1?'':'en'}${lastScan?' · gelesen '+new Date(lastScan.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):''}${scanMsg?' · '+esc(scanMsg):''}</span>`
-    :nf?`${ic('file')}<span>${nf} Datei${nf===1?'':'en'} eingelesen${scanMsg?' · '+esc(scanMsg):''}</span>`:'';
-  $('refB').hidden=!DIR;$('refB').disabled=busy;$('refB').innerHTML=ic('ref')+(busy?'Liest …':'Aktualisieren');$('refB').title='Neue oder geänderte Sicherungen im Ordner einlesen (F5)';
+  const gs=GIT?`${ic('cloud')}<span><b>${esc(gitHost())}</b> · ${esc(GIT.repo)}${busy?'':gitErr?' · <span class="gerr">'+esc(gitErr)+'</span>':gitT?' · gelesen '+new Date(gitT).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):''}${gitMsg&&!gitErr?' · '+esc(gitMsg):''}</span>`:'';
+  $('src').innerHTML=gs+(DIR?`${ic('folder')}<span><b>${esc(DIR.name)}</b> · ${nf} Datei${nf===1?'':'en'}${lastScan?' · gelesen '+new Date(lastScan.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):''}${scanMsg?' · '+esc(scanMsg):''}</span>`
+    :nf?`${ic('file')}<span>${nf} Datei${nf===1?'':'en'} eingelesen${scanMsg?' · '+esc(scanMsg):''}</span>`:'');
+  $('refB').hidden=!DIR&&!GIT;$('refB').disabled=busy;$('refB').innerHTML=ic('ref')+(busy?'Liest …':'Aktualisieren');$('refB').title=(GIT?'Neuen Stand aus Gitea'+(DIR?' und dem Ordner':'')+' lesen':'Neue oder geänderte Sicherungen im Ordner einlesen')+' (F5)';
+  $('gitB').innerHTML=ic('cloud')+(GIT?'Gitea':'Gitea verbinden');$('gitB').title=GIT?'Gitea-Verbindung ändern oder trennen':'Protokolle direkt aus dem Gitea-Repository lesen, mit dem die Handy-App abgleicht';
   $('dirB').hidden=!canDir;$('dirB').innerHTML=ic('folder')+(DIR?'Ordner ändern':'Ordner wählen');
   $('addB').innerHTML=ic('file')+'Dateien hinzufügen';$('addB').title='Einzelne Sicherungsdateien (.json) einlesen – oder einfach ins Fenster ziehen';
 }
@@ -367,7 +444,7 @@ function rowOf(p){const n=isN(p);
   const nM=n?recs(p,'maengel').length:lines(p.v.maengel).length+lines(p.v.massn).length;
   return {p,id:p.id,kat:p.kat||'blitz',datum:p.v.datum||'',jahr:(/^\d{4}/.exec(p.v.datum||'')||[''])[0],anlage:pname(p),
     platz:String(p.v.platz||'').trim(),ort:first(n?p.v.ort:(p.v.adr||p.v.ort)),ag:first(n?p.v.ag:p.v.der),pruefer:first(n?p.v.pruefer:p.v.fach),
-    art:optL(p,'art').join(', '),erg,nM,nF:photoIds(p).length,prog:prog(p),updated:p.updated,removed:LATEST&&(p._seen||0)<LATEST}}
+    art:optL(p,'art').join(', '),erg,nM,nF:photoIds(p).length,prog:prog(p),updated:p.updated,removed:p._git?!!p._weg:!!(LATEST&&(p._seen||0)<LATEST)}}
 const ERG={ok:['mängelfrei','ok'],nok:['nicht mängelfrei','no'],'':['offen','']};
 const COLS=[
   {k:'datum',l:'Prüfdatum'},{k:'kat',l:'Art'},{k:'anlage',l:'Anlage'},{k:'ort',l:'Ort / Adresse'},{k:'ag',l:'Auftraggeber / Betreiber'},
@@ -414,7 +491,7 @@ function list(){
     <input class="srch" id="q" type="search" placeholder="Suchen: Anlage, Ort, Auftraggeber, Mangel …" value="${esc(UI.q)}" aria-label="Protokolle durchsuchen">
     <div class="seg" role="group" aria-label="Art">${[['all','Alle'],...Object.entries(TPL).map(([k,t])=>[k,t.name])].map(([k,l])=>`<button data-kat="${k}" class="${UI.kat===k?'on':''}" aria-pressed="${UI.kat===k}">${esc(l)}</button>`).join('')}</div>
     <select class="sel" id="jahr" aria-label="Jahr"><option value="all">Alle Jahre</option>${years.map(y=>`<option${UI.jahr===y?' selected':''}>${y}</option>`).join('')}</select>
-    ${nRm?`<label class="chk" title="Protokolle, die in der neuesten Sicherung fehlen (auf dem Handy gelöscht)"><input type="checkbox" id="rm"${UI.rm?' checked':''}>Gelöschte zeigen (${nRm})</label>`:''}
+    ${nRm?`<label class="chk" title="Protokolle, die auf dem Handy gelöscht wurden (fehlen in der neuesten Sicherung bzw. in Gitea gelöscht)"><input type="checkbox" id="rm"${UI.rm?' checked':''}>Gelöschte zeigen (${nRm})</label>`:''}
     <span class="cnt">${arr.length} von ${ROWS.length-(UI.rm?0:nRm)}</span>
   </div>
   <div class="tw"><table class="list"><thead><tr>${COLS.map(c=>`<th class="${c.n?'n':''}${s.k===c.k?' on':''}" aria-sort="${s.k===c.k?(s.d>0?'ascending':'descending'):'none'}"><button data-sort="${c.k}">${esc(c.l)}<span class="ar">${s.k===c.k&&s.d>0?'▲':'▼'}</span></button></th>`).join('')}</tr></thead>
@@ -438,10 +515,10 @@ function banner(){
   return '';
 }
 function bindBanner(){if($('permB'))$('permB').onclick=()=>scan(false)}
-function foot(){return `<div class="foot"><span>Nur lesen – Änderungen macht man in der Handy-App und exportiert neu.</span><span>Die Daten liegen nur auf diesem PC (im Browser).</span><button class="lnk" id="clrB">Archiv leeren …</button></div>`}
+function foot(){return `<div class="foot"><span>Nur lesen – Änderungen macht man in der Handy-App${GIT?'':' und exportiert neu'}.</span><span>Die Daten liegen nur auf diesem PC (im Browser).</span><button class="lnk" id="clrB">Archiv leeren …</button></div>`}
 function bindFoot(){if($('clrB'))$('clrB').onclick=async()=>{
-  if(!confirm('Alle eingelesenen Protokolle und Fotos aus dem Archiv auf diesem PC entfernen?\n\nDie Sicherungsdateien im Ordner bleiben erhalten und können jederzeit neu eingelesen werden.'))return;
-  await new Promise(ok=>{const tx=IDB.transaction(['p','files','img'],'readwrite');['p','files','img'].forEach(n=>tx.objectStore(n).clear());tx.oncomplete=ok;tx.onerror=ok});
+  if(!confirm('Alle eingelesenen Protokolle und Fotos aus dem Archiv auf diesem PC entfernen?\n\nDie Sicherungsdateien im Ordner und die Daten in Gitea bleiben erhalten und können jederzeit neu eingelesen werden.'))return;
+  await new Promise(ok=>{const tx=IDB.transaction(['p','files','img','kv'],'readwrite');['p','files','img'].forEach(n=>tx.objectStore(n).clear());tx.objectStore('kv').delete('gsha');tx.oncomplete=ok;tx.onerror=ok});
   P={};FILES={};IMGC.clear();LATEST=0;lastScan=null;scanMsg='';head();route()}}
 
 function emptyState(){
@@ -452,10 +529,11 @@ function emptyState(){
   <ol><li>In der Handy-App: <b>Datensicherung → Exportieren</b> und die Datei in einem OneDrive-Ordner speichern, z. B. <i>OneDrive › Messprotokolle</i>.</li>
   <li>${canDir?'Hier <b>Ordner wählen</b> und denselben Ordner am PC auswählen. Das Archiv merkt sich den Ordner und liest neue Sicherungen beim Öffnen selbst ein.':'Die Sicherungsdatei hier ins Fenster ziehen oder über <b>Dateien hinzufügen</b> wählen.'}</li>
   <li>Fertig – nach jedem neuen Export am Handy ist das Archiv beim nächsten Öffnen aktuell.</li></ol>
-  <div class="row">${canDir?`<button class="b p" id="eDir">${ic('folder')}Ordner wählen</button>`:''}<button class="b${canDir?'':' p'}" id="eAdd">${ic('file')}Dateien hinzufügen</button></div>
+  <div class="row">${canDir?`<button class="b p" id="eDir">${ic('folder')}Ordner wählen</button>`:''}<button class="b${canDir?'':' p'}" id="eAdd">${ic('file')}Dateien hinzufügen</button><button class="b" id="eGit">${ic('cloud')}Aus Gitea lesen</button></div>
+  <p class="sm">Gleicht die Handy-App mit einem eigenen Gitea-Server ab, kann das Archiv die Protokolle und Fotos auch direkt von dort lesen – ganz ohne Export.</p>
   <p class="msg" id="msg" hidden></p>
   <p class="sm">${canDir?'Tipp: Sicherungsdateien lassen sich auch einfach ins Fenster ziehen.':'Hinweis: Das automatische Einlesen eines Ordners geht nur in Microsoft Edge oder Google Chrome.'}</p></div>`;
-  if($('eDir'))$('eDir').onclick=pickDir;$('eAdd').onclick=()=>$('fileI').click();bindBanner();
+  if($('eDir'))$('eDir').onclick=pickDir;$('eAdd').onclick=()=>$('fileI').click();$('eGit').onclick=gitDlg;bindBanner();
 }
 
 /* ---------- Detailansicht ---------- */
@@ -537,7 +615,7 @@ function detail(id){
     <button class="b ico" id="pvB" title="Vorheriges (↑)" aria-label="Vorheriges Protokoll"${prev?'':' disabled'}>${ic('up')}</button><button class="b ico" id="nxB" title="Nächstes (↓)" aria-label="Nächstes Protokoll"${next?'':' disabled'}>${ic('down')}</button>
     <span class="pos">${pos>=0?`${pos+1} von ${VIS.length}`:''}</span><button class="b" id="prB">${ic('print')}Drucken</button></div>
   <div class="dh"><div><span class="tag ${r.kat}">${esc(T.name)}</span><h1>${esc(r.anlage)}</h1><p class="sub">${esc([r.platz,r.ort,p.v.datum&&'Prüfung am '+fmtD(p.v.datum)].filter(Boolean).join(' · '))}</p>
-    ${r.removed?`<p class="rmn"><span class="tag wn">nicht mehr auf dem Handy</span> <span class="t2">fehlt in der neuesten Sicherung – vermutlich dort gelöscht</span></p>`:''}</div>
+    ${r.removed?`<p class="rmn"><span class="tag wn">nicht mehr auf dem Handy</span> ${p._git?'<span class="t2">auf dem Handy gelöscht (Papierkorb oder endgültig)</span>':'<span class="t2">fehlt in der neuesten Sicherung – vermutlich dort gelöscht</span>'}</p>`:''}</div>
     <span class="tag erg ${e[1]}">${r.erg?'Ergebnis: ':''}${e[0]}</span></div>
   <div class="dk"><div><b>${Math.round(filled/vs.length*100)} %</b><span>${filled} von ${vs.length} Punkten ausgefüllt</span></div>
     <div class="${r.nM?'bad':''}"><b>${r.nM}</b><span>Mängel</span></div><div class="${fnd.length?'bad':''}"><b>${fnd.length}</b><span>Auffälligkeiten</span></div>
@@ -551,7 +629,7 @@ function detail(id){
   </div>
   <aside class="aside"><section class="card"><h2>${ic('info')}Kenndaten</h2><dl class="kv">${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>
     ${sigs.length?`<section class="card"><h2>Unterschriften</h2><div class="sigs">${sigs.map(s=>`<figure><img src="${p.v[s.id]}" alt="${esc(s.title)}"><figcaption>${esc(s.title)}</figcaption></figure>`).join('')}</div></section>`:''}
-    <section class="card"><h2>Herkunft</h2><dl class="kv"><dt>Angelegt</dt><dd>${esc(fmtTs(p.created))}</dd><dt>Bearbeitet</dt><dd>${esc(fmtTs(p.updated))}</dd>${src?`<dt>Aus Datei</dt><dd>${esc(src.name)}</dd><dt>Exportiert</dt><dd>${esc(fmtTs(src.exported))}</dd>`:''}</dl></section>
+    <section class="card"><h2>Herkunft</h2><dl class="kv"><dt>Angelegt</dt><dd>${esc(fmtTs(p.created))}</dd><dt>Bearbeitet</dt><dd>${esc(fmtTs(p.updated))}</dd>${p._src==='gitea'?`<dt>Quelle</dt><dd>Gitea${GIT?' · '+esc(gitHost())+' · '+esc(GIT.repo):''}</dd>`:''}${src?`<dt>Aus Datei</dt><dd>${esc(src.name)}</dd><dt>Exportiert</dt><dd>${esc(fmtTs(src.exported))}</dd>`:''}</dl></section>
   </aside></div>${foot()}`;
   window.scrollTo(0,0);bindBanner();bindFoot();
   $('bkB').onclick=()=>{UI.ret=id;location.hash=''};$('prB').onclick=()=>window.print();
@@ -591,7 +669,7 @@ window.addEventListener('hashchange',route);
 document.addEventListener('keydown',e=>{
   if(LB){if(e.key==='Escape')closeLb();else if(e.key==='ArrowLeft')lightbox(+LB.dataset.i-1);else if(e.key==='ArrowRight')lightbox(+LB.dataset.i+1);return}
   if(e.target.closest('input,select,textarea'))return;
-  if(e.key==='F5'&&DIR){e.preventDefault();scan(false);return}
+  if(e.key==='F5'&&(DIR||GIT)){e.preventDefault();refresh();return}
   if(detailKeys){if(e.key==='Escape'||e.key==='Backspace'){e.preventDefault();$('bkB').click()}
     else if((e.key==='ArrowUp'||e.key==='k')&&detailKeys.prev&&!e.altKey){e.preventDefault();go(detailKeys.prev,true)}
     else if((e.key==='ArrowDown'||e.key==='j')&&detailKeys.next&&!e.altKey){e.preventDefault();go(detailKeys.next,true)}}
@@ -607,12 +685,13 @@ window.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('drop').hidden=t
 
 /* ---------- Start ---------- */
 (async()=>{
-  $('refB').onclick=()=>scan(false);$('dirB').onclick=pickDir;$('addB').onclick=()=>$('fileI').click();
+  $('refB').onclick=refresh;$('gitB').onclick=gitDlg;$('dirB').onclick=pickDir;$('addB').onclick=()=>$('fileI').click();
   $('fileI').onchange=e=>{addFiles(e.target.files);e.target.value=''};
   try{await loadDefs()}catch(e){$('view').innerHTML=`<div class="empty"><h1>Archiv kann nicht starten</h1><p>Die Datei <b>index.html</b> der App wurde nicht gefunden. Das Archiv muss über dieselbe Adresse geöffnet werden wie die App (z. B. …/messprotokolle/archiv.html).</p></div>`;return}
   try{IDB=await idbOpen();await loadAll()}catch(e){$('view').innerHTML=`<div class="empty"><h1>Speicher nicht verfügbar</h1><p>Der Browser erlaubt dem Archiv keinen Speicher (privates Fenster?).</p></div>`;return}
   head();await route();
-  if(DIR&&PERM==='granted')scan(false);
+  if(DIR&&PERM==='granted')await scan(false);
+  if(GIT)gitRead();
   if('serviceWorker' in navigator&&window.isSecureContext){try{const reg=await navigator.serviceWorker.register('sw.js');
     reg.onupdatefound=()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const m=document.createElement('div');m.className='upd';m.innerHTML='Neue Version verfügbar <button class="b p" id="updB">Neu laden</button>';document.body.appendChild(m);$('updB').onclick=()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());w.postMessage('skip')}}})}}catch(e){}}
 })();

@@ -77,6 +77,8 @@ Einrichten (einmal):
 
 Danach: Am Handy exportieren, am PC das Archiv öffnen – neue Sicherungen werden automatisch eingelesen (oder **Aktualisieren** / F5). Nach einem Neustart fragt der Browser ggf. einmal nach („Zugriff erlauben“).
 
+**Ohne Export, direkt aus Gitea:** Wer den Abgleich über einen eigenen Gitea-Server nutzt (siehe unten), tippt im Archiv auf **„Gitea verbinden“** und trägt dieselben Angaben wie in der App ein (Server, Repository, Ordner, Token). Ist die App im selben Browser schon eingerichtet, sind die Felder vorausgefüllt. Das Archiv liest dann beim Öffnen und mit **Aktualisieren** (F5) den neuesten Stand samt Fotos direkt vom Server und ändert dort nichts. Ordner und einzelne Sicherungsdateien gehen weiterhin zusätzlich; von jedem Protokoll gilt die zuletzt bearbeitete Fassung. Auf dem Handy gelöschte Protokolle (Papierkorb oder endgültig) blendet das Archiv aus und zeigt sie mit „Gelöschte zeigen“.
+
 Gut zu wissen:
 
 - Alte Sicherungsdateien können im Ordner liegen bleiben. Von jedem Protokoll wird immer die zuletzt bearbeitete Fassung gezeigt.
