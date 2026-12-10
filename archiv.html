@@ -199,6 +199,9 @@ table.mx{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric
 .gdlg .row{display:flex;gap:8px;margin-top:16px}
 .gdlg .t2{font-size:13px;color:var(--mut);margin:4px 0 0}
 .gdlg .msg{margin:12px 0 0}.gdlg .msg.err,.gerr{color:var(--bad,#c42b1c)}
+.vt{margin-bottom:14px}.vt button{padding:8px 16px}
+.zfb{border:0;padding:0;background:none;cursor:zoom-in}.zfb img{width:56px;height:56px;object-fit:cover;border-radius:8px;display:block;background:var(--card)}
+table.zt th{padding:10px 12px}table.zt th.n{text-align:right}
 </style>
 </head>
 <body>
@@ -290,16 +293,16 @@ function chkRec(r){const o={};if(!r)return o;
   return o}
 
 /* ---------- Speicher des Archivs (nur auf diesem PC) ---------- */
-let IDB=null,P={},FILES={},DIR=null,LATEST=0;
+let IDB=null,P={},Z={},FILES={},DIR=null,LATEST=0;
 const IMGC=new Map();
 const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-function idbOpen(){return new Promise((ok,no)=>{const r=indexedDB.open('messarchiv',1);
-  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('kv');d.createObjectStore('files',{keyPath:'name'});d.createObjectStore('p',{keyPath:'id'});d.createObjectStore('img')};
+function idbOpen(){return new Promise((ok,no)=>{const r=indexedDB.open('messarchiv',2);
+  r.onupgradeneeded=()=>{const d=r.result,neu=(n,o)=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};neu('kv');neu('files',{keyPath:'name'});neu('p',{keyPath:'id'});neu('img');neu('z',{keyPath:'id'})};
   r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
 const os=(n,m)=>IDB.transaction(n,m).objectStore(n);
 async function loadAll(){
-  const [ps,fs]=await Promise.all([rq(os('p').getAll()),rq(os('files').getAll())]);
-  P={};ps.forEach(p=>P[p.id]=p);FILES={};fs.forEach(f=>FILES[f.name]=f);
+  const [ps,fs,zs]=await Promise.all([rq(os('p').getAll()),rq(os('files').getAll()),rq(os('z').getAll())]);
+  P={};ps.forEach(p=>P[p.id]=p);Z={};zs.forEach(z=>Z[z.id]=z);FILES={};fs.forEach(f=>FILES[f.name]=f);
   DIR=await rq(os('kv').get('dir'))||null;GFOTO=await rq(os('kv').get('gfoto'))||{};calcLatest();
 }
 function calcLatest(){LATEST=Math.max(0,...Object.values(FILES).filter(f=>f.n>0).map(f=>f.exported||0))}
@@ -323,9 +326,15 @@ async function ingest(name,lm,size,text){
     const old=P[p.id],seen=Math.max(old?old._seen||0:0,exported);
     if(!old||p.updated>old.updated){P[p.id]={...p,_src:name,_exp:exported,_seen:seen,...(old&&old._git?{_git:1,_weg:0}:{})};old?meta.upd++:meta.neu++;put.push(P[p.id])}
     else if(seen!==old._seen){old._seen=seen;put.push(old)}}
+  // Zählerstände (seit Dezember 2026 in der Sicherung)
+  const zput=[];if(j&&Array.isArray(j.zaehler))for(const x of j.zaehler){const z=validZ(x);if(!z)continue;meta.n++;
+    const old=Z[z.id],seen=Math.max(old?old._seen||0:0,exported);
+    if(!old||z.updated>old.updated){Z[z.id]={...z,_src:name,_seen:seen,...(old&&old._git?{_git:1,_weg:0}:{})};old?meta.upd++:meta.neu++;zput.push(Z[z.id])}
+    else if(seen!==old._seen){old._seen=seen;zput.push(old)}}
+  if(!arr&&zput.length)meta.err='';
   const fotos=j&&j.fotos&&typeof j.fotos==='object'?Object.entries(j.fotos).filter(([k,d])=>jpgOk(d)):[];
-  await new Promise((ok,no)=>{const tx=IDB.transaction(['p','files','img'],'readwrite');
-    put.forEach(p=>tx.objectStore('p').put(p));fotos.forEach(([k,d])=>{tx.objectStore('img').put(d,k);IMGC.delete(k)});tx.objectStore('files').put(meta);
+  await new Promise((ok,no)=>{const tx=IDB.transaction(['p','files','img','z'],'readwrite');
+    put.forEach(p=>tx.objectStore('p').put(p));zput.forEach(z=>tx.objectStore('z').put(z));fotos.forEach(([k,d])=>{tx.objectStore('img').put(d,k);IMGC.delete(k)});tx.objectStore('files').put(meta);
     tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error)});
   FILES[name]=meta;calcLatest();return meta;
 }
@@ -373,11 +382,17 @@ async function gitRead(){
     const alt=await rq(os('kv').get('gsha'))||{},neu={},fotos={},todo=[];
     for(const path in baum){if(!path.startsWith(vor))continue;const rel=path.slice(vor.length);
       let m=/^fotos\/([A-Za-z0-9_-]{1,60})\.jpg$/.exec(rel);if(m){fotos[m[1]]=baum[path];continue}
-      m=/^protokolle\/(.{1,100})\.json$/.exec(rel);if(!m)continue;neu[rel]=baum[path];if(alt[rel]!==baum[path])todo.push([rel,m[1],baum[path]])}
-    const put=[];
+      m=/^(?:protokolle|zaehler)\/(.{1,100})\.json$/.exec(rel);if(!m)continue;neu[rel]=baum[path];if(alt[rel]!==baum[path])todo.push([rel,m[1],baum[path]])}
+    const put=[],zput=[];
     for(let i=0;i<todo.length;i++){const [rel,id,sha]=todo[i];if(i%10===0)say(`Gitea wird gelesen … ${i} von ${todo.length} Protokollen`);
       let j=null;try{j=JSON.parse(Abgleich.vonB64(await sp.blob(sha)))}catch(e){j=null}
       if(!j||j.id!==id){bad++;delete neu[rel];continue}
+      if(rel.startsWith('zaehler/')){const old=Z[id];
+        if(+j.geloescht>0&&j.stand===undefined){if(old&&!old._weg){old._git=1;old._weg=+j.geloescht;zput.push(old)}continue}
+        const z=validZ(j);if(!z){bad++;delete neu[rel];continue}
+        if(!old||z.updated>=(old.updated||0)){Z[id]={...z,_src:'gitea',_seen:old?old._seen||0:0,_git:1,_weg:0};zput.push(Z[id])}
+        else if(!old._git){old._git=1;old._weg=0;zput.push(old)}
+        continue}
       const old=P[id];
       if(+j.geloescht>0&&!j.v){if(old&&!(old._git&&old._weg)){old._git=1;old._weg=+j.geloescht;put.push(old);nDel++}continue}
       const p=validProt(j);if(!p){bad++;delete neu[rel];continue}
@@ -385,7 +400,7 @@ async function gitRead(){
       if(!old||p.updated>=(old.updated||0)){if(weg&&!(old&&old._weg))nDel++;else if(!old)nNew++;else if(p.updated>(old.updated||0))nUpd++;
         P[id]={...p,_src:'gitea',_seen:old?old._seen||0:0,_git:1,_weg:weg};put.push(P[id])}
       else if(!old._git){old._git=1;old._weg=0;put.push(old)}}
-    await new Promise((ok,no)=>{const tx=IDB.transaction(['p','kv'],'readwrite');put.forEach(p=>tx.objectStore('p').put(p));
+    await new Promise((ok,no)=>{const tx=IDB.transaction(['p','kv','z'],'readwrite');put.forEach(p=>tx.objectStore('p').put(p));zput.forEach(z=>tx.objectStore('z').put(z));
       tx.objectStore('kv').put(neu,'gsha');tx.objectStore('kv').put(fotos,'gfoto');tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error)});
     GFOTO=fotos;gitT=Date.now();gitErr='';
     gitMsg=(nNew||nUpd||nDel?[nNew&&`${nNew} neu`,nUpd&&`${nUpd} aktualisiert`,nDel&&`${nDel} gelöscht`].filter(Boolean).join(', '):'Keine Änderungen')+(bad?` · ${bad} Datei${bad>1?'en':''} nicht lesbar`:'');
@@ -461,7 +476,7 @@ function filtered(){
 const strs=x=>typeof x==='string'?(x.startsWith('data:')?[]:[x]):x&&typeof x==='object'?Object.values(x).flatMap(strs):[];
 function list(){
   ROWS=Object.values(P).map(rowOf);
-  if(!ROWS.length){emptyState();return}
+  if(!ROWS.length){if(zAlle().length)zListe();else emptyState();return}
   const base=filtered(),c={all:base.length,ok:0,nok:0,'':0};base.forEach(r=>c[r.erg]++);
   const s=UI.sort,arr=base.filter(r=>UI.erg==='all'||r.erg===UI.erg).sort((a,b)=>cmp(s.k)(a,b)*s.d||cmp('datum')(b,a)||b.updated-a.updated);
   VIS=arr.map(r=>r.id);
@@ -485,7 +500,7 @@ function list(){
       <td class="n"><span class="meter${pc>=100?' done':''}" title="${pc} % ausgefüllt"><i><b style="width:${pc}%"></b></i>${pc} %</span></td>
       <td class="n nw t2">${esc(fmtTs(r.updated))}</td></tr>`;
   }
-  $('view').innerHTML=`${banner()}<p class="msg" id="msg" hidden></p>
+  $('view').innerHTML=`${banner()}<p class="msg" id="msg" hidden></p>${zTabs('p')}
   <div class="kpis">${kpi('all','Protokolle',c.all)}${kpi('ok','mängelfrei',c.ok,'ok')}${kpi('nok','nicht mängelfrei',c.nok,'nok')}${kpi('','Ergebnis offen',c[''])}</div>
   <div class="tools">
     <input class="srch" id="q" type="search" placeholder="Suchen: Anlage, Ort, Auftraggeber, Mangel …" value="${esc(UI.q)}" aria-label="Protokolle durchsuchen">
@@ -497,7 +512,7 @@ function list(){
   <div class="tw"><table class="list"><thead><tr>${COLS.map(c=>`<th class="${c.n?'n':''}${s.k===c.k?' on':''}" aria-sort="${s.k===c.k?(s.d>0?'ascending':'descending'):'none'}"><button data-sort="${c.k}">${esc(c.l)}<span class="ar">${s.k===c.k&&s.d>0?'▲':'▼'}</span></button></th>`).join('')}</tr></thead>
   <tbody>${body||`<tr><td colspan="${COLS.length}" class="none">Keine Protokolle für diese Auswahl.</td></tr>`}</tbody></table></div>
   ${foot()}`;
-  bindBanner();bindFoot();
+  bindBanner();bindFoot();bindTabs();
   const q=$('q');q.oninput=()=>{UI.q=q.value;const pos=q.selectionStart;list();const n=$('q');n.focus();n.setSelectionRange(pos,pos)};
   document.querySelectorAll('[data-erg]').forEach(b=>b.onclick=()=>{UI.erg=UI.erg===b.dataset.erg&&b.dataset.erg!=='all'?'all':b.dataset.erg;list()});
   document.querySelectorAll('[data-kat]').forEach(b=>b.onclick=()=>{UI.kat=b.dataset.kat;store.set('kat',UI.kat);list()});
@@ -517,9 +532,9 @@ function banner(){
 function bindBanner(){if($('permB'))$('permB').onclick=()=>scan(false)}
 function foot(){return `<div class="foot"><span>Nur lesen – Änderungen macht man in der Handy-App${GIT?'':' und exportiert neu'}.</span><span>Die Daten liegen nur auf diesem PC (im Browser).</span><button class="lnk" id="clrB">Archiv leeren …</button></div>`}
 function bindFoot(){if($('clrB'))$('clrB').onclick=async()=>{
-  if(!confirm('Alle eingelesenen Protokolle und Fotos aus dem Archiv auf diesem PC entfernen?\n\nDie Sicherungsdateien im Ordner und die Daten in Gitea bleiben erhalten und können jederzeit neu eingelesen werden.'))return;
-  await new Promise(ok=>{const tx=IDB.transaction(['p','files','img','kv'],'readwrite');['p','files','img'].forEach(n=>tx.objectStore(n).clear());tx.objectStore('kv').delete('gsha');tx.oncomplete=ok;tx.onerror=ok});
-  P={};FILES={};IMGC.clear();LATEST=0;lastScan=null;scanMsg='';head();route()}}
+  if(!confirm('Alle eingelesenen Protokolle, Zählerstände und Fotos aus dem Archiv auf diesem PC entfernen?\n\nDie Sicherungsdateien im Ordner und die Daten in Gitea bleiben erhalten und können jederzeit neu eingelesen werden.'))return;
+  await new Promise(ok=>{const tx=IDB.transaction(['p','files','img','kv','z'],'readwrite');['p','files','img','z'].forEach(n=>tx.objectStore(n).clear());tx.objectStore('kv').delete('gsha');tx.oncomplete=ok;tx.onerror=ok});
+  P={};Z={};FILES={};IMGC.clear();LATEST=0;lastScan=null;scanMsg='';head();route()}}
 
 function emptyState(){
   const st=PERM;
@@ -535,6 +550,46 @@ function emptyState(){
   <p class="sm">${canDir?'Tipp: Sicherungsdateien lassen sich auch einfach ins Fenster ziehen.':'Hinweis: Das automatische Einlesen eines Ordners geht nur in Microsoft Edge oder Google Chrome.'}</p></div>`;
   if($('eDir'))$('eDir').onclick=pickDir;$('eAdd').onclick=()=>$('fileI').click();$('eGit').onclick=gitDlg;bindBanner();
 }
+
+/* ---------- Zählerstände (aus der Sicherung bzw. Gitea zaehler/<id>.json) ---------- */
+function validZ(x){if(!x||typeof x!=='object'||Array.isArray(x)||typeof x.id!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(x.id))return null;
+  const t=k=>String(x[k]??'');return {id:x.id,created:+x.created||+x.updated||0,updated:+x.updated||0,datum:/^\d{4}-\d\d-\d\d$/.test(x.datum||'')?x.datum:'',
+    ort:t('ort'),anlage:t('anlage'),nr:t('nr'),stand:t('stand'),einheit:t('einheit'),notiz:t('notiz'),foto:/^[A-Za-z0-9_-]{1,60}$/.test(x.foto||'')?x.foto:'',prot:t('prot')}}
+const zWeg=z=>z._git?!!z._weg:!!(LATEST&&(z._seen||0)<LATEST);
+const zAlle=()=>Object.values(Z).filter(z=>!zWeg(z));
+const zZahl=s=>{let t=String(s||'').replace(/[\s ']/g,'');if(!/^-?\d/.test(t))return null;
+  if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(t))t=t.replace(/\./g,'');const n=parseFloat(t);return isFinite(n)?n:null};
+const zFmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:3});
+const zStandTxt=z=>{const n=zZahl(z.stand);return (n==null?z.stand:zFmt(n))+(z.einheit?' '+z.einheit:'')};
+const zSchl=z=>(z.nr.trim()?'n:'+norm(z.nr).replace(/\s/g,''):'o:'+norm(z.ort).trim()+'|'+norm(z.anlage).trim())+'|'+z.einheit;
+const zVor=(a,b)=>(a.datum||'')<(b.datum||'')||((a.datum||'')===(b.datum||'')&&a.created<b.created);
+function zDiff(z){let v=null;const k=zSchl(z);for(const x of zAlle())if(x.id!==z.id&&zSchl(x)===k&&zVor(x,z)&&(!v||zVor(v,x)))v=x;
+  if(!v)return null;const a=zZahl(z.stand),b=zZahl(v.stand);if(a==null||b==null)return null;const d=Math.round((a-b)*1000)/1000;
+  return {t:`${d>=0?'+':'−'}${zFmt(Math.abs(d))}${z.einheit?' '+z.einheit:''}`,seit:v.datum}}
+const zProt=z=>z.prot&&P[z.prot]?P[z.prot]:null;
+let ZQ='';
+function zTabs(a){const n=zAlle().length;if(!n&&a==='p')return '';
+  return `<div class="seg vt" role="tablist"><button data-tab="p" class="${a==='p'?'on':''}" role="tab" aria-selected="${a==='p'}">Protokolle</button><button data-tab="z" class="${a==='z'?'on':''}" role="tab" aria-selected="${a==='z'}">Zählerstände (${n})</button></div>`}
+function bindTabs(){document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.tab==='z'?'#z':''})}
+function zListe(){
+  const all=zAlle(),terms=norm(ZQ).split(/\s+/).filter(Boolean);
+  const arr=all.filter(z=>{if(!terms.length)return true;const p=zProt(z);return terms.every(t=>norm([fmtD(z.datum),z.ort,z.anlage,z.nr,z.stand,z.notiz,p?pname(p):''].join(' ')).includes(t))})
+    .sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||b.created-a.created);
+  const body=arr.map(z=>{const p=zProt(z),d=zDiff(z);return `<tr class="zr"><td class="nw">${esc(fmtD(z.datum))||'<span class="t2">—</span>'}</td><td>${esc(first(z.ort))}</td><td><div class="t1">${esc(first(z.anlage))}</div></td><td>${esc(z.nr)}</td>
+    <td class="n nw"><b>${esc(zStandTxt(z))}</b></td><td class="n nw">${d?`${esc(d.t)}<div class="t2">seit ${esc(fmtD(d.seit))}</div>`:'<span class="t2">–</span>'}</td>
+    <td>${z.foto?`<button class="zfb" data-zfoto="${esc(z.foto)}" data-cap="${esc(zStandTxt(z)+' · '+fmtD(z.datum))}" aria-label="Foto anzeigen"><img data-img="${esc(z.foto)}" alt=""></button>`:'<span class="t2">–</span>'}</td>
+    <td>${p?`<a href="#p=${encodeURIComponent(p.id)}">${esc(pname(p))}</a><div class="t2">${esc(TPL[p.kat||'blitz'].name)}</div>`:'<span class="t2">–</span>'}</td><td>${esc(z.notiz)}</td></tr>`}).join('');
+  $('view').innerHTML=`${banner()}<p class="msg" id="msg" hidden></p>${zTabs('z')}
+  <div class="tools"><input class="srch" id="zq" type="search" placeholder="Suchen: Ort, Anlage, Zählernummer …" value="${esc(ZQ)}" aria-label="Zählerstände durchsuchen"><span class="cnt">${arr.length} von ${all.length}</span></div>
+  <div class="tw"><table class="list zt"><thead><tr><th>Datum</th><th>Ort</th><th>Anlage</th><th>Zähler-Nr.</th><th class="n">Zählerstand</th><th class="n">Differenz</th><th>Foto</th><th>Protokoll</th><th>Bemerkung</th></tr></thead>
+  <tbody>${body||'<tr><td colspan="9" class="none">Keine Zählerstände für diese Auswahl.</td></tr>'}</tbody></table></div>${foot()}`;
+  bindBanner();bindFoot();bindTabs();
+  const q=$('zq');q.oninput=()=>{ZQ=q.value;const pos=q.selectionStart;zListe();const n=$('zq');n.focus();n.setSelectionRange(pos,pos)};
+  document.querySelectorAll('#view [data-zfoto]').forEach(b=>b.onclick=()=>{GAL=[{id:b.dataset.zfoto,cap:b.dataset.cap}];lightbox(0)});
+  document.querySelectorAll('#view img[data-img]').forEach(async im=>{const d=await imgGet(im.dataset.img);if(d)im.src=d;else im.alt='fehlt'});
+}
+function zKarte(pid){const l=zAlle().filter(z=>z.prot===pid).sort((a,b)=>String(a.datum).localeCompare(String(b.datum)));if(!l.length)return '';
+  return `<section class="card"><h2>Zählerstände<span class="t2">${l.length}</span></h2><dl class="kv">${l.map(z=>`<dt>${esc(fmtD(z.datum))}</dt><dd><b>${esc(zStandTxt(z))}</b>${z.foto?` <button class="lnk" data-zfoto="${esc(z.foto)}" data-cap="${esc(zStandTxt(z))}">Foto</button>`:''}<div class="t2">${esc([first(z.anlage)||first(z.ort),z.nr&&'Nr. '+z.nr].filter(Boolean).join(' · '))}</div></dd>`).join('')}</dl></section>`}
 
 /* ---------- Detailansicht ---------- */
 let SHOWE=store.get('showE',false),GAL=[];
@@ -628,6 +683,7 @@ function detail(id){
     <section class="card"><h2>${ic('list')}Alle Prüfpunkte<label class="chk" style="margin-left:auto;font-weight:400;font-size:13px"><input type="checkbox" id="shE"${SHOWE?' checked':''}>Leere Punkte zeigen</label></h2>${secs||'<p class="t2">Noch nichts ausgefüllt.</p>'}</section>
   </div>
   <aside class="aside"><section class="card"><h2>${ic('info')}Kenndaten</h2><dl class="kv">${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>
+    ${zKarte(p.id)}
     ${sigs.length?`<section class="card"><h2>Unterschriften</h2><div class="sigs">${sigs.map(s=>`<figure><img src="${p.v[s.id]}" alt="${esc(s.title)}"><figcaption>${esc(s.title)}</figcaption></figure>`).join('')}</div></section>`:''}
     <section class="card"><h2>Herkunft</h2><dl class="kv"><dt>Angelegt</dt><dd>${esc(fmtTs(p.created))}</dd><dt>Bearbeitet</dt><dd>${esc(fmtTs(p.updated))}</dd>${p._src==='gitea'?`<dt>Quelle</dt><dd>Gitea${GIT?' · '+esc(gitHost())+' · '+esc(GIT.repo):''}</dd>`:''}${src?`<dt>Aus Datei</dt><dd>${esc(src.name)}</dd><dt>Exportiert</dt><dd>${esc(fmtTs(src.exported))}</dd>`:''}</dl></section>
   </aside></div>${foot()}`;
@@ -636,6 +692,7 @@ function detail(id){
   if(prev)$('pvB').onclick=()=>go(prev,true);if(next)$('nxB').onclick=()=>go(next,true);
   $('shE').onchange=e=>{SHOWE=e.target.checked;store.set('showE',SHOWE);const y=scrollY;detail(id);scrollTo(0,y)};
   document.querySelectorAll('#view [data-g]').forEach(b=>b.onclick=()=>lightbox(+b.dataset.g));
+  document.querySelectorAll('#view [data-zfoto]').forEach(b=>b.onclick=()=>{GAL=[{id:b.dataset.zfoto,cap:b.dataset.cap||''}];lightbox(0)});
   document.querySelectorAll('#view img[data-img]').forEach(async im=>{const d=await imgGet(im.dataset.img);if(d)im.src=d;else{im.alt='Foto fehlt in der Sicherung';im.title=im.alt}});
   detailKeys={prev,next};
 }
@@ -661,6 +718,7 @@ function go(id,replace){const h='#p='+encodeURIComponent(id);if(replace)location
 let PERM='none';
 async function route(){
   closeLb();PERM=await dirState();
+  if(location.hash==='#z'){detailKeys=null;zListe();return}
   const m=/^#p=(.+)$/.exec(location.hash);
   if(m&&P[decodeURIComponent(m[1])]){if(!VIS.length){ROWS=Object.values(P).map(rowOf);VIS=filtered().sort((a,b)=>cmp('datum')(b,a)).map(r=>r.id)}detail(decodeURIComponent(m[1]))}
   else{detailKeys=null;list()}

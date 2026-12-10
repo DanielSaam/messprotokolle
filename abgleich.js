@@ -2,6 +2,7 @@
    Jede Person trägt ihren eigenen Server, ihr eigenes (privates) Repository und ihr Token ein – nichts ist fest verdrahtet.
    Ablage im Repository, unterhalb des gewählten Ordners (Standard „messprotokolle“):
      <ordner>/protokolle/<id>.json   ein Protokoll – oder ein Löschvermerk {id, geloescht}
+     <ordner>/zaehler/<id>.json      ein Zählerstand – oder ein Löschvermerk {id, geloescht}
      <ordner>/fotos/<id>.jpg         ein Foto (einmal hochgeladen, danach unverändert)
      <ordner>/geraete.json           die Messgeräte-Liste
    Zusammenführen pro Datensatz: die jüngste Änderung gewinnt; endgültig gelöschte Protokolle
@@ -66,7 +67,7 @@ function gitea(e,f){
   };
 }
 
-const PROT=/^protokolle\/([A-Za-z0-9_.~:@+-]{1,100})\.json$/,FOTO=/^fotos\/([A-Za-z0-9_-]{1,60})\.jpg$/;
+const PROT=/^(protokolle|zaehler)\/([A-Za-z0-9_.~:@+-]{1,100})\.json$/,FOTO=/^fotos\/([A-Za-z0-9_-]{1,60})\.jpg$/;
 const PAKET=2e6; // höchstens so viele Zeichen Base64 pro Commit
 
 /** Teilt Dateien in Pakete, damit keine einzelne Anfrage zu groß wird */
@@ -79,7 +80,7 @@ function pakete(dateien){const out=[];let p=[],n=0;for(const d of dateien){if(p.
  *   lies(rel, daten)             prüft einen Datensatz vom Server → {t, daten} oder null (unbrauchbar)
  *   uebernimm(rel, daten)        Server ist neuer → lokal übernehmen; false = gerade in Bearbeitung, später
  *   zusammen(rel, lokal, fern)   optional: beide Fassungen vereinen → {daten, t, lokal: lokal ändern?, fern: Server ändern?} oder null
- *   fotoIds()                    alle Foto-Kennungen, die Protokolle verwenden
+ *   fotoIds()                    alle Foto-Kennungen, die Protokolle und Zählerstände verwenden
  *   foto(id) / hatFoto(id) / speichereFoto(id, dataUrl)
  * Hat ein anderes Gerät dazwischen geschrieben, wird bis zu dreimal neu angesetzt.
  */
@@ -109,7 +110,7 @@ async function abgleichen(e,sp,app,melde){
           else stand[rel]={sha,t:d.t};
         }else if(l&&(!sha||!s||l.t>s.t))hoch.push({rel,sha,l});
       }
-      // Fotos zuerst hochladen, damit andere Geräte sie finden, sobald die Protokolle da sind
+      // Fotos zuerst hochladen, damit andere Geräte sie finden, sobald die Protokolle bzw. Zählerstände da sind
       const ids=[...new Set(app.fotoIds())].filter(id=>/^[A-Za-z0-9_-]{1,60}$/.test(id));
       const fotoHoch=[];for(const id of ids)if(!fotosFern[id]){const d=await app.foto(id);if(d&&/^data:image\/jpeg;base64,/.test(d))fotoHoch.push({path:vor+'fotos/'+id+'.jpg',content:d.slice(d.indexOf(',')+1)})}
       let n=0;for(const p of pakete(fotoHoch)){melde('Fotos hochladen '+n+'/'+fotoHoch.length);n+=p.length;

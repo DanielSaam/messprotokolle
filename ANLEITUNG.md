@@ -57,11 +57,15 @@ Fehlt ein Vordruck, kann man trotzdem Protokolle ausfüllen – erst beim PDF-Er
 1. In der **Claude-Version**: Startseite → *Datensicherung* → **Exportieren**.
 2. In der **Offline-App**: *Datensicherung* → **Importieren** → die Datei wählen.
 
+## Zählerstände
+
+Auf der Startseite führt **Zählerstände** zu einer eigenen Liste. Jeder Stand wird einzeln erfasst: Datum, Ort, Anlage, Zählerstand (mit Einheit), optional Zählernummer, Foto und Bemerkung. Über **Mit Protokoll verknüpfen** lässt sich ein Stand einem Protokoll zuordnen (z. B. der Messung, bei der abgelesen wurde) – dann steht er auch in der Ansicht des Protokolls. Gibt es zum selben Zähler (gleiche Zählernummer, sonst gleicher Ort und gleiche Anlage) einen früheren Stand, zeigt die App die Differenz. Alle Stände lassen sich als Excel-Tabelle exportieren. Zählerstände sind in Export/Import, im Gitea-Abgleich (`<ordner>/zaehler/`) und im Archiv enthalten.
+
 ## Wichtig zu den Daten
 
 - Die Protokolle liegen **nur auf dem jeweiligen Handy** (im Browser-Speicher der App).
 - **Browserdaten löschen oder App deinstallieren löscht die Protokolle.** Deshalb regelmäßig **Exportieren** und die Datei z. B. in OneDrive ablegen. Die App zeigt unten an, wie viele Protokolle seit dem letzten Export geändert wurden.
-- Jeder Kollege hat seine eigenen Protokolle. Weitergeben geht über Export/Import (enthält Protokolle, Fotos und Messgeräte – keine Vordrucke).
+- Jeder Kollege hat seine eigenen Protokolle. Weitergeben geht über Export/Import (enthält Protokolle, Zählerstände, Fotos und Messgeräte – keine Vordrucke).
 - Gelöschte Protokolle liegen 30 Tage im **Papierkorb** (Link unten auf der Startseite) und lassen sich wiederherstellen.
 
 ## Protokolle am PC ansehen (Archiv)
@@ -89,7 +93,7 @@ Gut zu wissen:
 
 ## Abgleich über eigenen Gitea-Server (optional)
 
-Wer einen eigenen Gitea-Server hat, kann Protokolle, Fotos und Messgeräte automatisch zwischen seinen Geräten abgleichen (z. B. Handy und Tablet). Jede Person trägt ihren **eigenen** Server und ihr **eigenes** Repository ein – in der App ist nichts fest eingestellt. Ohne Einrichtung bleibt alles wie bisher nur auf dem Gerät.
+Wer einen eigenen Gitea-Server hat, kann Protokolle, Zählerstände, Fotos und Messgeräte automatisch zwischen seinen Geräten abgleichen (z. B. Handy und Tablet). Jede Person trägt ihren **eigenen** Server und ihr **eigenes** Repository ein – in der App ist nichts fest eingestellt. Ohne Einrichtung bleibt alles wie bisher nur auf dem Gerät.
 
 1. In Gitea ein **privates** Repository anlegen (oder ein vorhandenes nehmen, z. B. das von „Arbeitstag“ – die Protokolle landen in einem eigenen Ordner).
 2. Gitea → Profilbild → **Einstellungen → Anwendungen → Token generieren**, Berechtigung **repository: Lesen und Schreiben**.
