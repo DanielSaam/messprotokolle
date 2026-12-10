@@ -291,6 +291,11 @@ h1{letter-spacing:-.02em}
 .fmiss summary{cursor:pointer;min-height:48px;display:flex;align-items:center;gap:8px;font-weight:700;list-style:none}.fmiss summary::-webkit-details-marker{display:none}
 .fmiss summary::after{content:'›';margin-left:auto;font-size:22px;color:var(--mut);transition:transform .15s}.fmiss[open] summary::after{transform:rotate(90deg)}
 .fmiss summary small{font-weight:400;color:var(--mut)}
+.erlA{width:100%;margin:8px 0 12px;justify-content:center}
+.erl{display:flex;gap:12px;align-items:flex-start;margin-top:22px;padding:12px 14px;border:2px dashed var(--line);border-radius:12px;cursor:pointer}
+.erl input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--acc)}
+.erl>span{display:grid;gap:2px;font-size:15px}.erl .sm{margin:0}
+.erl:has(input:checked){border-style:solid;border-color:var(--acc)}
 .fmiss h4{margin:12px 0 2px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
 .fmiss .ol span:last-child{flex:none}.fmiss .ol span:nth-child(2){flex:1}.fmiss .ol .go{font-size:20px;color:var(--mut)}
 .fmiss .ol{border-bottom:1px solid var(--line);min-height:46px;padding:8px 2px}.fmiss .ol:last-child{border-bottom:0}
@@ -585,7 +590,11 @@ function filledV(s,v){
   if(s.type==='photos')return Array.isArray(v)&&v.length>0;
   if(s.type==='ioGroup'||s.type==='multi')return !!(v&&Object.values(v).some(x=>String(x??'').trim()));
   return !!(v&&String(v).trim());}
-const filled=s=>filledV(s,val(s.id));
+/* „Fertig“-Haken: bewusst leer gelassene Punkte gelten für den Fortschritt als erledigt (p.ok = {Schritt-ID:1}).
+   Nur für Fortschritt/Übersicht – PDF und Vollständigkeits-Check schauen weiter nur auf p.v. */
+const erl=(p,s)=>!!(p.ok&&p.ok[s.id]);
+const doneV=(p,s)=>filledV(s,p.v[s.id])||erl(p,s);
+const filled=s=>doneV(cur,s);
 const fmtD=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?`${m[3]}.${m[2]}.${m[1]}`:(v||'')};
 const isoTag=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); // Datum in Ortszeit
 const today=()=>isoTag(new Date());
@@ -603,7 +612,7 @@ const sigOk=v=>/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v||'');
 /* ---------- home ---------- */
 let SEL=null;
 let KAT=(()=>{try{return localStorage.getItem(LS+'-kat')||'all'}catch(e){return 'all'}})(),Q='',SORT=(()=>{try{return localStorage.getItem(LS+'-sort')||'upd'}catch(e){return 'upd'}})();
-const prog=(p,pt)=>{const vs=stepsOf(p,pt);return vs.length?vs.filter(s=>filledV(s,p.v[s.id])).length/vs.length:0};
+const prog=(p,pt)=>{const vs=stepsOf(p,pt);return vs.length?vs.filter(s=>doneV(p,s)).length/vs.length:0};
 const norm=t=>String(t||'').toLocaleLowerCase('de').normalize('NFD').replace(/[̀-ͯ]/g,'');
 const SORTS={upd:['Zuletzt bearbeitet',(a,b)=>b.updated-a.updated],
   dat:['Prüfdatum (neueste zuerst)',(a,b)=>String(b.v.datum||'').localeCompare(String(a.v.datum||''))||b.updated-a.updated],
@@ -1079,6 +1088,7 @@ function validProt(x){
   if(!x.v||typeof x.v!=='object'||Array.isArray(x.v))return null;
   const p={id:x.id,kat,created:+x.created||Date.now(),updated:+x.updated||Date.now(),step:+x.step||0,v:x.v};
   if(x.stepP&&typeof x.stepP==='object')p.stepP=x.stepP;
+  if(x.ok&&typeof x.ok==='object'&&!Array.isArray(x.ok)){const o={};for(const k in x.ok)if(x.ok[k]&&k.length<=60)o[k]=1;if(Object.keys(o).length)p.ok=o}
   if(JSON.stringify(p).length>250000)return null;
   return p;
 }
@@ -1268,7 +1278,7 @@ let hideE=false;
 function show(id){
   cur=P[id];part=null;recEd=null;const p=cur,T=tp(p),vs=stepsOf(p);
   bars(false);$('view').className='shw';
-  const f=vs.filter(s=>filledV(s,p.v[s.id])).length;
+  const f=vs.filter(s=>doneV(p,s)).length;
   const no=vs.reduce((n,s)=>{const v=p.v[s.id];if(s.type==='yn'&&v&&v.a==='nein')n++;if(s.type==='ioGroup'&&v)n+=s.items.filter(i=>v[i.id]==='n').length;return n},0);
   const k3=T.parts?[recs(p,'kreise').length,'Stromkreise']:[(p.v.t_ra||[]).filter(r=>r.v).length+(p.v.t_r||[]).filter(r=>r.v).length,'Messwerte'];
   let last='',h='';
@@ -1276,7 +1286,7 @@ function show(id){
     if(sec!==last){h+=(last?'</div>':'')+`<div class="sec"><h2>${esc(sec)}</h2>`;last=sec}
     const wide=['table','lines','records','ioGroup','area'].includes(s.type);
     const pi=stepsOf(p,T.parts?s.part:null).indexOf(s);
-    h+=`<button class="rw${wide?' full':''}" data-j="${pi}" data-pt="${esc(s.part||'')}"><span class="l">${esc(s.title)}</span>${fmtVal(s,p.v[s.id])}</button>`});
+    h+=`<button class="rw${wide?' full':''}" data-j="${pi}" data-pt="${esc(s.part||'')}"><span class="l">${esc(s.title)}</span>${!filledV(s,p.v[s.id])&&erl(p,s)?'<span class="v e">— <span class="tag off">✓ bewusst leer</span></span>':fmtVal(s,p.v[s.id])}</button>`});
   $('view').innerHTML=`<div class="top"><button class="b" id="bkB">← ${T.parts?'Projekt':'Liste'}</button><span style="flex:1"></span><button class="b p2" id="edB">Bearbeiten</button><button class="b y" id="pdB">PDF</button></div>
   <p class="cnt">${esc([T.name,p.v.platz,p.v.adr||p.v.ort].filter(Boolean).join(' · '))}</p><h1>${esc(pname(p))}</h1>
   <p class="hint">${p.v.datum?'Prüfung am '+esc(fmtD(p.v.datum))+' · ':''}zuletzt bearbeitet ${esc(new Date(p.updated).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</p>
@@ -1327,10 +1337,18 @@ function render(){
   else if(t==='ioGroup'){const o=v||{};h+=`<div class="ioh"><button class="b" id="allOk">Alle i.O.</button><button class="b" id="allClr">Leeren</button></div><div class="iol">${s.items.map(it=>`<div class="ior${o[it.id]?'':' off'}${o[it.id]==='n'?' nio':''}"><span class="iot">${it.r?`<input class="in sm2" data-t="${esc(it.id)}" placeholder="Sonstiges (optional) …" value="${esc(o[it.id+'_t'])}">`:esc(it.l)}</span><span class="iob"><button class="pill${o[it.id]==='i'?' on':''}" data-io="${esc(it.id)}" data-w="i">i.O.</button><button class="pill no${o[it.id]==='n'?' on':''}" data-io="${esc(it.id)}" data-w="n">n.i.O.</button></span>${tp(cur).steps.some(x=>x.id==='maengel')?`<button class="mg" data-mg="${esc(it.id)}">+ Als Mangel übernehmen</button>`:''}</div>`).join('')}</div>`}
   else if(t==='records')h+=recList(s);
   else if(t==='photos'){const a=v||[];h+=`<div class="phl">${a.map((x,k)=>`<div class="phr"><button class="thb" data-phv="${esc(x.id)}" aria-label="Foto ${k+1} ansehen"><img alt="" data-ph="${esc(x.id)}"></button><div class="phc"><div class="phn"><b>Foto ${k+1}</b><button class="phd" data-pdel="${k}" aria-label="Foto ${k+1} löschen">${ic('trash')}</button></div><input class="in sm2" data-cap="${k}" placeholder="Beschriftung (optional)" aria-label="Beschriftung Foto ${k+1}" enterkeyhint="done" value="${esc(x.cap)}"></div></div>`).join('')||`<div class="phe">${ic('cam')}<b>Noch keine Fotos</b><span>Aufnehmen oder aus der Galerie wählen – mit Beschriftung im PDF-Anhang.</span></div>`}</div>${photoBtns()}<p class="msg" id="phM" hidden></p>`}
-  $('view').innerHTML=h;bind(s);window.scrollTo(0,0);
+  if(!filledV(s,v))h+=erlBox(s);
+  $('view').innerHTML=h;bind(s);bindErl(s);window.scrollTo(0,0);
 }
+const erlBox=s=>`<label class="erl"><input type="checkbox" id="erlC"${erl(cur,s)?' checked':''}><span><b>Fertig – bewusst leer gelassen</b><span class="sm">Zählt dann als erledigt. Im PDF bleibt das Feld leer.</span></span></label>`;
+function erlSet(s,on){cur.ok=cur.ok||{};if(on)cur.ok[s.id]=1;else delete cur.ok[s.id];if(!Object.keys(cur.ok).length)delete cur.ok;touch()}
+function progUpd(){const vs=visible();if(!vs.length)return;const f=vs.filter(filled).length;$('progI').style.width=Math.round(f/vs.length*100)+'%';const pp=$('view').querySelector('.cnt .pp');if(pp)pp.textContent='· '+Math.round(f/vs.length*100)+' % ausgefüllt'}
+function bindErl(s){const c=$('erlC');if(c)c.onchange=()=>{erlSet(s,c.checked);progUpd()}}
 const trow=(r,i,u)=>`<div class="tr"><span class="k">${i+1}</span><input class="in" data-i="${i}" data-k="n" placeholder="Nr." inputmode="text" enterkeyhint="next" value="${esc(r.n)}"><input class="in" data-i="${i}" data-k="v" placeholder="${esc(u)} in Ω" inputmode="decimal" enterkeyhint="next" value="${esc(r.v)}"><button class="x" data-del="${i}" aria-label="Zeile entfernen">×</button></div>`;
-function setV(id,v){cur.v[id]=v;touch();const vs=visible();if(vs.length)$('progI').style.width=Math.round(vs.filter(filled).length/vs.length*100)+'%'}
+function setV(id,v){cur.v[id]=v;
+  /* Sobald etwas drinsteht, ist der Haken überflüssig – wird das Feld später wieder geleert, ist es wieder offen. */
+  const s=visible().find(x=>x.id===id);if(s&&cur.ok&&cur.ok[id]&&filledV(s,v)){delete cur.ok[id];if(!Object.keys(cur.ok).length)delete cur.ok;const c=$('erlC');if(c)c.closest('.erl').hidden=true}
+  touch();progUpd()}
 function bind(s){
   const f=$('f'),t=s.type;
   if(f&&t!=='yn'){f.oninput=()=>setV(s.id,f.value);if(!['lines','date','area'].includes(t))f.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go(1)}};
@@ -1535,9 +1553,10 @@ function finish(vs,f){
     :`<div class="ckc ok"><div class="ckh"><span class="gico">${ic('check')}</span><span><b>Vollständigkeits-Check bestanden</b><span class="sm">Alle Pflichtangaben sind da und passen zusammen.</span></span></div></div>`}
   <div class="fact">${nxt?`<button class="b p" id="nxB">Weiter mit: ${esc(nxt.name)} ›</button>`:''}
   <button class="b y" id="mkB">${ic('file')}PDF erstellen</button><button class="b" id="shB">${ic('eye')}Protokoll ansehen</button></div><p class="msg" id="pmsg" hidden></p>
-  ${miss.length?`<details class="fmiss"${miss.length<=6&&!iss.length?' open':''}><summary>Noch leer: ${miss.length} <small>· bleiben im PDF leer</small></summary>${missH}</details>`:''}`;
+  ${miss.length?`<details class="fmiss"${miss.length<=6&&!iss.length?' open':''}><summary>Noch leer: ${miss.length} <small>· bleiben im PDF leer</small></summary>${missH}<button class="b erlA" id="erlA">${ic('check')}Alle ${miss.length} als fertig markieren (bewusst leer)</button></details>`:''}`;
   $('mkB').onclick=()=>pdfStart(cur,$('pmsg'));$('shB').onclick=()=>{flush();show(cur.id)};
   if($('nxB'))$('nxB').onclick=()=>open(cur.id,undefined,nxt.id);
+  if($('erlA'))$('erlA').onclick=()=>{miss.forEach(([s])=>erlSet(s,true));render()};
   const bindCk=()=>$('view').querySelectorAll('[data-ck]').forEach(b=>b.onclick=()=>ckJump(cur,iss[+b.dataset.ck]));bindCk();
   if($('ckMore'))$('ckMore').onclick=()=>{$('ckMore').outerHTML=ckRows(cur,iss,!!pn).replace(/^(?:<button[\s\S]*?<\/button>){4}/,'');bindCk()};
   $('view').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{idx=+b.dataset.j;render()});
