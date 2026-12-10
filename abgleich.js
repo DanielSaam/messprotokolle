@@ -78,6 +78,7 @@ function pakete(dateien){const out=[];let p=[],n=0;for(const d of dateien){if(p.
  *   datensaetze()                {relPfad: {t, daten}} aller lokalen Datensätze (Protokolle, Löschvermerke, Geräte)
  *   lies(rel, daten)             prüft einen Datensatz vom Server → {t, daten} oder null (unbrauchbar)
  *   uebernimm(rel, daten)        Server ist neuer → lokal übernehmen; false = gerade in Bearbeitung, später
+ *   zusammen(rel, lokal, fern)   optional: beide Fassungen vereinen → {daten, t, lokal: lokal ändern?, fern: Server ändern?} oder null
  *   fotoIds()                    alle Foto-Kennungen, die Protokolle verwenden
  *   foto(id) / hatFoto(id) / speichereFoto(id, dataUrl)
  * Hat ein anderes Gerät dazwischen geschrieben, wird bis zu dreimal neu angesetzt.
@@ -97,6 +98,12 @@ async function abgleichen(e,sp,app,melde){
           // Auf dem Server geändert (oder neu): holen und vergleichen
           let d=null;try{d=app.lies(rel,JSON.parse(vonB64(await sp.blob(sha))))}catch(_){d=null}
           if(!d){fehlerhaft++;if(l&&(!s||l.t>s.t))hoch.push({rel,sha,l});continue}
+          // Datensätze, die sich zusammenführen lassen (Messgeräte): beide Seiten vereinen statt „jüngste gewinnt“
+          const zu=l&&app.zusammen&&app.zusammen(rel,l.daten,d.daten);
+          if(zu){
+            if(zu.lokal){if(!app.uebernimm(rel,zu.daten)){offen++;continue}geholt++}
+            if(zu.fern)hoch.push({rel,sha,l:{t:zu.t,daten:zu.daten}});else stand[rel]={sha,t:zu.t};
+            continue}
           if(!l||d.t>l.t){if(app.uebernimm(rel,d.daten)){stand[rel]={sha,t:d.t};geholt++}else offen++}
           else if(l.t>d.t)hoch.push({rel,sha,l});
           else stand[rel]={sha,t:d.t};
