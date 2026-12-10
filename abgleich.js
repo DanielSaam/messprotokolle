@@ -79,7 +79,8 @@ function pakete(dateien){const out=[];let p=[],n=0;for(const d of dateien){if(p.
  *   datensaetze()                {relPfad: {t, daten}} aller lokalen Datensätze (Protokolle, Löschvermerke, Geräte)
  *   lies(rel, daten)             prüft einen Datensatz vom Server → {t, daten} oder null (unbrauchbar)
  *   uebernimm(rel, daten)        Server ist neuer → lokal übernehmen; false = gerade in Bearbeitung, später
- *   zusammen(rel, lokal, fern)   optional: beide Fassungen vereinen → {daten, t, lokal: lokal ändern?, fern: Server ändern?} oder null
+ *   zusammen(rel, lokal, fern, {t}, {t}, beide)  optional: beide Fassungen vereinen → {daten, t, lokal: lokal ändern?, fern: Server ändern?} oder null
+ *                                (beide = auch lokal seit dem letzten Abgleich geändert)
  *   fotoIds()                    alle Foto-Kennungen, die Protokolle und Zählerstände verwenden
  *   foto(id) / hatFoto(id) / speichereFoto(id, dataUrl)
  * Hat ein anderes Gerät dazwischen geschrieben, wird bis zu dreimal neu angesetzt.
@@ -95,12 +96,16 @@ async function abgleichen(e,sp,app,melde){
     try{
       for(const rel of new Set([...Object.keys(fern),...Object.keys(lokal)])){
         const l=lokal[rel],s=stand[rel],sha=fern[rel];
-        if(sha&&(!s||s.sha!==sha)){
+        // Auf dem Server geändert (oder neu) – oder die Fassung hier ist älter als die zuletzt abgeglichene
+        // (z. B. ein zweiter, länger offener Tab oder ein nicht fertig gespeicherter Stand): dann neu holen,
+        // statt den veralteten Stand für aktuell zu halten
+        if(sha&&(!s||s.sha!==sha||(l&&l.t<s.t&&PROT.test(rel)))){
           // Auf dem Server geändert (oder neu): holen und vergleichen
           let d=null;try{d=app.lies(rel,JSON.parse(vonB64(await sp.blob(sha))))}catch(_){d=null}
           if(!d){fehlerhaft++;if(l&&(!s||l.t>s.t))hoch.push({rel,sha,l});continue}
           // Datensätze, die sich zusammenführen lassen (Messgeräte): beide Seiten vereinen statt „jüngste gewinnt“
-          const zu=l&&app.zusammen&&app.zusammen(rel,l.daten,d.daten);
+          // Protokolle: nur wenn auch hier seit dem letzten Abgleich geändert wurde (beide Seiten geändert)
+          const zu=l&&app.zusammen&&app.zusammen(rel,l.daten,d.daten,{t:l.t},{t:d.t},!s||l.t>s.t);
           if(zu){
             if(zu.lokal){if(!app.uebernimm(rel,zu.daten)){offen++;continue}geholt++}
             if(zu.fern)hoch.push({rel,sha,l:{t:zu.t,daten:zu.daten}});else stand[rel]={sha,t:zu.t};
@@ -125,8 +130,11 @@ async function abgleichen(e,sp,app,melde){
       // Fotos, die kein Protokoll mehr verwendet (endgültig gelöscht oder aus dem Protokoll entfernt), vom Server löschen.
       // Nur wenn dieses Gerät jetzt alle Protokolle des Servers kennt. Löscht ein anderes Gerät so ein Foto zu früh
       // (es lädt seine Protokolle gerade erst hoch), lädt es das Foto beim nächsten Abgleich einfach wieder hoch.
-      let fotosWeg=0;
-      if(!offen&&!fehlerhaft){const gebraucht=new Set(app.fotoIds()),weg=Object.keys(fotosFern).filter(id=>!gebraucht.has(id));
+      // Zusätzlich nur, wenn jede Datei des Servers genau in der Fassung bekannt ist, die gerade dort liegt
+      // (gerade hochgeladene zählen mit) – sonst könnten Fotos einer unbekannten Fassung gelöscht werden.
+      let fotosWeg=0;const hochRel=new Set(hoch.map(h=>h.rel));
+      const allesBekannt=Object.keys(fern).every(rel=>hochRel.has(rel)||(stand[rel]&&stand[rel].sha===fern[rel]&&(!lokal[rel]||!PROT.test(rel)||lokal[rel].t>=stand[rel].t)));
+      if(!offen&&!fehlerhaft&&allesBekannt){const gebraucht=new Set(app.fotoIds()),weg=Object.keys(fotosFern).filter(id=>!gebraucht.has(id));
         for(let i=0;i<weg.length;i+=100){const teil=weg.slice(i,i+100);
           try{await sp.schreibe(teil.map(id=>({path:vor+'fotos/'+id+'.jpg',sha:fotosFern[id],loeschen:true})),'Messprotokolle: Fotos gelöschter Protokolle entfernt');fotosWeg+=teil.length}
           catch(x){if(!(x instanceof KonfliktFehler))throw x}}}
