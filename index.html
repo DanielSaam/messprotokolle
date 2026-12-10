@@ -1081,6 +1081,17 @@ async function exportAll(){
   }catch(e){console.error(e);hsay('Export fehlgeschlagen: '+((e&&(e.message||e.name))||e)+'. Bitte diese Meldung weitergeben.',true)}
   finally{if(btn&&document.contains(btn))btn.disabled=false}
 }
+/* Zwei Fassungen eines Protokolls vereinen: Grundlage ist die jüngere; Felder, die dort fehlen, kommen aus der älteren,
+   Listen mit Kennung (z. B. Fotos) werden um die Einträge ergänzt, die nur die ältere hat. Fertig-Haken beider Seiten bleiben. */
+function protVereine(neu,alt){
+  const m=JSON.parse(JSON.stringify(neu)),av=alt.v||{};
+  const mitId=a=>Array.isArray(a)&&a.length&&a.every(x=>x&&typeof x==='object'&&typeof x.id==='string');
+  for(const k in av){const a=av[k],n=m.v[k];
+    if(n===undefined||n===null||(Array.isArray(n)&&!n.length&&Array.isArray(a)&&a.length))m.v[k]=JSON.parse(JSON.stringify(a));
+    else if(mitId(a)&&Array.isArray(n)&&n.every(x=>x&&typeof x==='object'&&typeof x.id==='string')){const da=new Set(n.map(x=>x.id));for(const x of a)if(!da.has(x.id))m.v[k].push(JSON.parse(JSON.stringify(x)))}}
+  if(alt.ok&&typeof alt.ok==='object'){m.ok={...alt.ok,...(m.ok||{})};if(!Object.keys(m.ok).length)delete m.ok}
+  if(alt.stepP&&typeof alt.stepP==='object')m.stepP={...alt.stepP,...(m.stepP||{})};
+  return m}
 function validProt(x){
   if(!x||typeof x!=='object'||Array.isArray(x))return null;
   if(typeof x.id!=='string'||!/^[A-Za-z0-9_.~:@+-]{1,100}$/.test(x.id)||x.id==='.'||x.id==='..')return null;
@@ -1134,7 +1145,7 @@ const SYK='mp-sync',SYSTK='mp-sync-stand',GELK=LS+'-gel';
 let SY=(()=>{try{const e=JSON.parse(localStorage.getItem(SYK)||'null');return e&&e.typ==='gitea'?e:null}catch(e){return null}})();
 let GEL=(()=>{try{const g=JSON.parse(localStorage.getItem(GELK)||'{}');return g&&typeof g==='object'?g:{}}catch(e){return {}}})();
 function gelSave(){try{localStorage.setItem(GELK,JSON.stringify(GEL))}catch(e){}}
-let SYQ=false,SYT=0,SYL=false,SYN=false,SYF='',SYZ='',SYM='';
+let SYQ=false,SYT=0,SYL=false,SYN=false,SYF='',SYZ='',SYM='',SYZL=0; // SYZL: letzter Abgleich in genau diesem Fenster
 const syStempel=p=>Math.max(+p.updated||0,+p.deleted||0);
 function syValid(x){const p=validProt(x);if(!p)return null;if(+x.deleted>0)p.deleted=+x.deleted;return p}
 const syApp={
@@ -1164,7 +1175,14 @@ const syApp={
     if(d.geloescht){if(P[id]){photoIds(P[id]).forEach(imgDel);delete P[id];dirty.add(id)}GEL[id]=d.geloescht;gelSave();return true}
     if(GEL[id]){delete GEL[id];gelSave()}P[id]=d;dirty.add(id);return true},
   // Messgeräte: beide Listen vereinen (neuere Fassung je Gerät gewinnt, Löschvermerke gelten), statt eine Liste ganz zu verwerfen
-  zusammen(rel,l,f){if(rel!=='geraete.json')return null;const m=gerVereine({geraete:l.geraete||[],geloescht:l.geloescht||{},geaendert:l.geaendert},f),s=gerSig(m);
+  // Protokolle, die auf beiden Seiten seit dem letzten Abgleich geändert wurden: die jüngere Fassung gewinnt,
+  // aber was nur die ältere enthält (Fotos, Texte, Fertig-Haken), bleibt erhalten statt still verloren zu gehen
+  zusammen(rel,l,f,lt,ft,beide){
+    if(rel.startsWith('protokolle/')){if(!beide||!l||!f||!l.v||!f.v||l.geloescht||f.geloescht)return null;
+      const [neu,alt]=ft.t>lt.t?[f,l]:[l,f],m=protVereine(neu,alt);
+      if(JSON.stringify(m)===JSON.stringify(neu))return null; // nichts zu ergänzen – jüngere Fassung gilt wie bisher
+      const t=Math.max(lt.t,ft.t)+1;m.updated=t;if(m.deleted)m.deleted=t;return {daten:m,t,lokal:true,fern:true}}
+    if(rel!=='geraete.json')return null;const m=gerVereine({geraete:l.geraete||[],geloescht:l.geloescht||{},geaendert:l.geaendert},f),s=gerSig(m);
     return {daten:m,t:m.geaendert,lokal:s!==gerSig({geraete:l.geraete||[],geloescht:l.geloescht||{}}),fern:s!==gerSig(f)}},
   fotoIds(){const a=[];for(const p of Object.values(P)){try{a.push(...photoIds(p))}catch(e){}}for(const z of zList())if(z.foto)a.push(z.foto);return a.filter(x=>typeof x==='string')},
   foto:id=>imgGet(id),
@@ -1190,7 +1208,7 @@ async function syJetzt(){
     if(r.geholt){SYQ=true;try{lsSave()}finally{SYQ=false}syNeu()}
     else if(r.fotosGeholt)syNeu(true);
     SYF='';SYM='Zuletzt abgeglichen '+syZeit(Date.now())+(r.fehlerhaft?` · ${r.fehlerhaft} Datei${r.fehlerhaft>1?'en':''} auf dem Server nicht lesbar`:'');
-    try{localStorage.setItem(SYK+'-zuletzt',String(Date.now()))}catch(_){}
+    SYZL=Date.now();try{localStorage.setItem(SYK+'-zuletzt',String(SYZL))}catch(_){}
     syZeige(SYT?'offen':'ok');return true;
   }catch(x){SYF=x&&x.message||String(x);syZeige('fehler');console.error('Abgleich',x);return false}
   finally{SYL=false;if(SYN){SYN=false;syPlan(1000)}}
@@ -1798,8 +1816,8 @@ async function bulkPdf(mode){
    (höchstens 4 Sekunden warten; offline oder eben erst abgeglichen → sofort öffnen) */
 let VOR=false;
 async function vorOeffnen(id,fn){
-  const z=+localStorage.getItem(SYK+'-zuletzt')||0;
-  if(!SY||!navigator.onLine||Date.now()-z<30000){fn(id);return}
+  // nur den eigenen Abgleich zählen: ein anderer Tab/ein anderes Fenster hat diese Daten im Speicher nicht aktualisiert
+  if(!SY||!navigator.onLine||Date.now()-SYZL<30000){fn(id);return}
   if(VOR)return;VOR=true;hsay('Hole den neuesten Stand vom Server …');
   const warte=async()=>{if(!SYL)await syJetzt();while(SYL)await new Promise(r=>setTimeout(r,150))};
   try{await Promise.race([warte(),new Promise(r=>setTimeout(r,4000))])}finally{VOR=false}
