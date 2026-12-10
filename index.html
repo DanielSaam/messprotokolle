@@ -534,7 +534,9 @@ async function lsLoad(){
   }catch(e){useLS=true;try{P=JSON.parse(localStorage.getItem(LS)||'{}')||{}}catch(_){P={}}}
 }
 let tmr=null;
-function touch(){if(!cur)return;cur.updated=Date.now();if(part){cur.stepP=cur.stepP||{};cur.stepP[part]=idx}else cur.step=idx;dirty.add(cur.id);lsSave();clearTimeout(tmr);tmr=setTimeout(flush,900)}
+/* nav=true: nur die Position im Protokoll merken (Weiter/Zurück/Springen). Das ist keine inhaltliche Änderung –
+   sonst würde beim Abgleich eine ältere, nur durchgeblätterte Fassung neuere Einträge eines anderen Geräts überschreiben. */
+function touch(nav){if(!cur)return;if(!nav)cur.updated=Date.now();if(part){cur.stepP=cur.stepP||{};cur.stepP[part]=idx}else cur.step=idx;dirty.add(cur.id);lsSave();clearTimeout(tmr);tmr=setTimeout(flush,900)}
 async function flush(){
   if(!col)return;
   for(const id of [...dirty]){
@@ -546,7 +548,8 @@ async function flush(){
   }
   const s=$('syncL'); if(s) s.textContent=syncTxt();
 }
-const syncTxt=()=>'Offline-Version 20261208-2100 · '+(SY?'Daten werden mit deinem eigenen Server abgeglichen.':'Daten liegen nur auf diesem Gerät – regelmäßig exportieren.');
+let APPV='';
+const syncTxt=()=>(APPV?'Offline-Version '+APPV+' · ':'')+(SY?'Daten werden mit deinem eigenen Server abgeglichen.':'Daten liegen nur auf diesem Gerät – regelmäßig exportieren.');
 
 /* ---------- helpers ---------- */
 const val=id=>cur.v[id];
@@ -1310,7 +1313,7 @@ function recNext(){const s=tp(cur).steps.find(x=>x.id===recEd.sid),a=val(s.id)||
 function recDone(){const s=tp(cur).steps.find(x=>x.id===recEd.sid),a=val(s.id)||[];
   const b=a.filter((r,j)=>recFilled(r)||j!==recEd.i);if(b.length!==a.length)setV(s.id,b);recEd=null;render()}
 
-function go(d){const n=visible().length;idx=Math.max(0,Math.min(n,idx+d));touch();render()}
+function go(d){const n=visible().length;idx=Math.max(0,Math.min(n,idx+d));touch(true);render()}
 const ring=(f,n)=>{const p=n?f/n:0,C=2*Math.PI*36;return `<div class="ring${p>=1?' done':''}" role="img" aria-label="${Math.round(p*100)} Prozent ausgefüllt"><svg viewBox="0 0 84 84"><circle class="rb" cx="42" cy="42" r="36"/><circle class="rf" cx="42" cy="42" r="36" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}"/></svg><b>${p>=1?'✓':Math.round(p*100)+'%'}</b></div>`};
 const ckRows=(p,iss,np)=>iss.map((x,k)=>`<button class="cki" data-ck="${k}"><span class="dot"></span><span>${!np&&x.s&&tp(p).parts&&x.s.part?`<span class="src">${esc(partOf(p,x.s.part).name)}</span>`:''}${esc(x.m)}</span><span class="go" aria-hidden="true">›</span></button>`).join('');
 const ckJump=(p,x)=>{$('dlg').hidden=true;$('ov').hidden=true;const pt=tp(p).parts?x.s.part:null;const i=stepsOf(p,pt).indexOf(x.s);open(p.id,i<0?0:i,pt||undefined)};
@@ -1345,7 +1348,7 @@ function overview(){
     <p class="ove">${open?'':'✓ Alle Fragen sind ausgefüllt.'}</p>
     <button class="ovf" data-j="${vs.length}"><span class="gico${open?'':' ok'}">${ic('flag')}</span><span><b>${part?'Abschluss dieses Teils':'Abschluss & PDF'}</b><span class="sm">${open?`Noch ${open} offen – Vollständigkeit prüfen`:'Alles ausgefüllt – weiter zum PDF'}</span></span><span class="go">›</span></button></div>`;
   $('ov').hidden=false;$('ovFl').onclick=e=>{const b=e.target.closest('.cf');if(!b)return;$('ovFl').querySelectorAll('.cf').forEach(x=>x.classList.toggle('on',x===b));$('ovL').classList.toggle('ovo',b.dataset.f==='open')};$('ovX').onclick=()=>$('ov').hidden=true;$('ovS').onclick=()=>{$('ov').hidden=true;flush();show(cur.id)};
-  $('ov').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{idx=+b.dataset.j;$('ov').hidden=true;touch();render()});
+  $('ov').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{idx=+b.dataset.j;$('ov').hidden=true;touch(true);render()});
   const c=$('ov').querySelector('.cur');c&&c.scrollIntoView({block:'center'});
 }
 
@@ -1397,8 +1400,10 @@ function pdfStart(p,msg){
   $('dY').onclick=()=>{const sel=[...d.querySelectorAll('[data-x].on')].map(b=>b.dataset.x);if(!sel.length){d.querySelector('.sm').textContent='Bitte mindestens einen Teil auswählen.';return}d.hidden=true;checkDlg(p,sel,()=>makePdf(p,msg,sel))};
 }
 const tplBytes={};
-async function lib(){if(window.PDFLib)return window.PDFLib;throw new Error('PDF-Bibliothek nicht geladen – App einmal mit Internet neu öffnen');await new Promise((ok,no)=>{const s=document.createElement('script');s.src='pdf-lib.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});return window.PDFLib}
-const clean=t=>String(t??'').replace(/Ω/g,'Ohm').replace(/Δ/g,'d').replace(/[\t\r]/g,' ').replace(/[^\n\x20-\x7E\xA0-\xFF€–—„“”‘’‚…•]/g,'?');
+async function lib(){if(window.PDFLib)return window.PDFLib;
+  try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='pdf-lib.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)})}catch(e){}
+  if(window.PDFLib)return window.PDFLib;throw new Error('PDF-Bibliothek nicht geladen – App einmal mit Internet neu öffnen')}
+const clean=t=>String(t??'').replace(/Ω/g,'Ohm').replace(/≤/g,'<=').replace(/≥/g,'>=').replace(/Δ/g,'d').replace(/[\t\r]/g,' ').replace(/[^\n\x20-\x7E\xA0-\xFF€–—„“”‘’‚…•]/g,'?');
 async function makePdf(p,msg,parts){
   const say=(t,e)=>{msg.hidden=false;msg.textContent=(/^PDF gespeichert/.test(t)?'✓ ':'')+t;msg.className='msg'+(e?' err':/^PDF gespeichert/.test(t)?' ok':'')};
   try{say('PDF wird erstellt …');const {bytes,nm}=await buildPdf(p,parts);say('PDF erstellt – Vorschau wird geöffnet …');preview(bytes,nm,msg,say)}
@@ -1581,10 +1586,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if
 (async()=>{await lsLoad();gerLoad();await tplInfo();home();if(SY)syPlan(300);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'){try{const reg=await navigator.serviceWorker.register('sw.js');
-    reg.onupdatefound=()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller){const m=document.createElement('div');m.className='upd';m.innerHTML='Neue Version verfügbar <button class="b p" id="updB">Neu laden</button>';document.body.appendChild(m);$('updB').onclick=()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());w.postMessage('skip')}}})}}catch(e){}}
+    // Hinweis „Neue Version“ – auch wenn sie schon beim letzten Öffnen geladen wurde und seitdem wartet
+    const updHinweis=w=>{if(!w||!navigator.serviceWorker.controller||$('updB'))return;const m=document.createElement('div');m.className='upd';m.innerHTML='Neue Version verfügbar <button class="b p" id="updB">Neu laden</button>';document.body.appendChild(m);$('updB').onclick=()=>{navigator.serviceWorker.addEventListener('controllerchange',()=>location.reload());w.postMessage('skip')}};
+    if(reg.waiting)updHinweis(reg.waiting);
+    reg.onupdatefound=()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')updHinweis(w)})}}catch(e){}}
+  // angezeigte Offline-Version = VERSION des Service Workers, der diese Seite ausliefert
+  try{const sw=navigator.serviceWorker;if(sw&&sw.controller){sw.addEventListener('message',e=>{if(e.data&&typeof e.data.version==='string'){APPV=e.data.version.replace(/^mp-/,'');const s=$('syncL');if(s)s.textContent=syncTxt()}});sw.controller.postMessage('version')}}catch(e){}
 })();
 }
-</script>
 </script>
 </body>
 </html>
