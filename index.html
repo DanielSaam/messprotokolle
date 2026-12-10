@@ -567,7 +567,8 @@ function filledV(s,v){
   return !!(v&&String(v).trim());}
 const filled=s=>filledV(s,val(s.id));
 const fmtD=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(v||'');return m?`${m[3]}.${m[2]}.${m[1]}`:(v||'')};
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const isoTag=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); // Datum in Ortszeit
+const today=()=>isoTag(new Date());
 const pname=p=>{for(const k of tp(p).title)if(p.v[k]&&String(p.v[k]).trim())return String(p.v[k]).split('\n')[0];return 'Ohne Namen'};
 const strs=x=>typeof x==='string'?(x.startsWith('data:')?[]:[x]):x&&typeof x==='object'?Object.values(x).flatMap(strs):[];
 const partOf=(p,id)=>(tp(p).parts||[]).find(x=>x.id===id);
@@ -731,7 +732,7 @@ function overviewDlg(){
    <p class="ovcnt" id="ovN"></p>
    <div class="g" style="margin-top:14px"><button class="b" id="dN">Abbrechen</button><button class="b y" id="dY">${ic('down')}Exportieren</button></div></div>`;
   d.hidden=false;let Z='all',K='all',M='xlsx';
-  const sel=()=>{const t=today(),from=Z==='y'?yr+'-01-01':Z==='m'?new Date(Date.now()-30*864e5).toISOString().slice(0,10):Z==='c'?$('ovF').value:'',to=Z==='c'?$('ovT').value:'';
+  const sel=()=>{const t=today(),from=Z==='y'?yr+'-01-01':Z==='m'?isoTag(new Date(Date.now()-30*864e5)):Z==='c'?$('ovF').value:'',to=Z==='c'?$('ovT').value:'';
     return live().filter(p=>(K==='all'||(p.kat||'blitz')===K)&&(!from||(p.v.datum||'')>=from)&&(!to||(p.v.datum||'')<=to)).sort((a,b)=>String(a.v.datum||'').localeCompare(String(b.v.datum||''))||(a.created||0)-(b.created||0))};
   const upd=()=>{const n=sel().length,o=$('ovN');o.className='ovcnt'+(n?'':' z');o.innerHTML=ic(n?'table':'alert')+esc(n?`${n} Protokoll${n>1?'e':''} im Export`:'Keine Protokolle im gewählten Zeitraum.');$('dY').disabled=!n};
   const chip=(id,cb)=>$(id).onclick=e=>{const b=e.target.closest('.cf');if(!b)return;$(id).querySelectorAll('.cf').forEach(x=>x.classList.toggle('on',x===b));cb(b);upd()};
@@ -751,10 +752,18 @@ async function saveFile(blob,nm,okMsg){
 
 /* ---------- Messgeräte ---------- */
 let GER=[];
-function gerLoad(){try{GER=JSON.parse(localStorage.getItem(LS+'-ger')||'[]');if(!Array.isArray(GER))GER=[]}catch(e){GER=[]}}
-function gerSave(){const t=Date.now();try{localStorage.setItem(LS+'-ger',JSON.stringify(GER));localStorage.setItem(LS+'-ger-t',String(t))}catch(e){}syPlan();if(col)col.doc('cfg-geraete').set({list:JSON.parse(JSON.stringify(GER)),updated:t}).catch(()=>{})}
+/* Abgleich Gerät für Gerät: jedes Messgerät trägt „ge“ (zuletzt geändert), gelöschte stehen mit Zeitpunkt in GGEL */
+let GGEL={};
+function gerLoad(){try{GER=JSON.parse(localStorage.getItem(LS+'-ger')||'[]');if(!Array.isArray(GER))GER=[]}catch(e){GER=[]}
+  try{const g=JSON.parse(localStorage.getItem(LS+'-ger-gel')||'{}');GGEL=g&&typeof g==='object'&&!Array.isArray(g)?g:{}}catch(e){GGEL={}}}
+const gelClean=g=>{const o={};if(g&&typeof g==='object'&&!Array.isArray(g))for(const k in g)if(/^[A-Za-z0-9_-]{1,40}$/.test(k)&&+g[k]>0)o[k]=+g[k];return o};
+function gerVereine(a,b){const gel={...a.geloescht};for(const k in b.geloescht)gel[k]=Math.max(+gel[k]||0,+b.geloescht[k]);
+  const m={};for(const g of [...a.geraete,...b.geraete]){const x=m[g.id];if(!x||(+g.ge||0)>(+x.ge||0))m[g.id]=g}
+  return {geraete:Object.values(m).filter(g=>!(gel[g.id]>=(+g.ge||0))),geloescht:gel,geaendert:Math.max(+a.geaendert||0,+b.geaendert||0)}}
+const gerSig=d=>JSON.stringify([[...d.geraete].sort((x,y)=>x.id<y.id?-1:1),Object.keys(d.geloescht).sort().map(k=>[k,d.geloescht[k]])]);
+function gerSave(){const t=Date.now();try{localStorage.setItem(LS+'-ger',JSON.stringify(GER));localStorage.setItem(LS+'-ger-gel',JSON.stringify(GGEL));localStorage.setItem(LS+'-ger-t',String(t))}catch(e){}syPlan();if(col)col.doc('cfg-geraete').set({list:JSON.parse(JSON.stringify(GER)),updated:t}).catch(()=>{})}
 const gerOk=g=>g&&typeof g==='object'&&typeof g.id==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(g.id);
-const gerClean=g=>({id:g.id,name:String(g.name||'').slice(0,80),f:String(g.f||'').slice(0,80),t:String(g.t||'').slice(0,80),n:String(g.n||'').slice(0,80),kal:/^\d{4}-\d\d-\d\d$/.test(g.kal||'')?g.kal:'',notiz:String(g.notiz||'').slice(0,300)});
+const gerClean=g=>({id:g.id,name:String(g.name||'').slice(0,80),f:String(g.f||'').slice(0,80),t:String(g.t||'').slice(0,80),n:String(g.n||'').slice(0,80),kal:/^\d{4}-\d\d-\d\d$/.test(g.kal||'')?g.kal:'',notiz:String(g.notiz||'').slice(0,300),ge:+g.ge>0?+g.ge:0});
 function kalSt(g){if(!g||!g.kal)return null;const t=today();if(g.kal<t)return {l:'bad',m:'Kalibrierung abgelaufen ('+fmtD(g.kal)+')'};const d=(new Date(g.kal)-new Date(t))/864e5;return d<=30?{l:'warn',m:'Kalibrierung läuft ab am '+fmtD(g.kal)}:{l:'ok',m:'kalibriert bis '+fmtD(g.kal)}}
 const kalTage=g=>g&&g.kal?Math.round((new Date(g.kal)-new Date(today()))/864e5):null;
 const kalTxt=g=>{const k=kalSt(g),d=kalTage(g);if(!k)return '';return k.l==='bad'?`abgelaufen seit ${fmtD(g.kal)}`:`kalibriert bis ${fmtD(g.kal)}`+(d<=60?` · noch ${d} Tag${d===1?'':'e'}`:'')};
@@ -776,7 +785,7 @@ function geraete(){
   $('bkB').onclick=home;$('gNew').onclick=()=>gerEdit(null);
   $('view').querySelectorAll('[data-ge]').forEach(b=>b.onclick=()=>gerEdit(b.dataset.ge));
   $('view').querySelectorAll('[data-gc]').forEach(b=>b.onclick=()=>{const g=GER.find(x=>x.id===b.dataset.gc);gerEdit(null,{name:g.name,f:g.f,t:g.t,kal:g.kal,notiz:g.notiz})});
-  $('view').querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{const g=GER.find(x=>x.id===b.dataset.gd);confirmDlg(`„${gerTitle(g)}“ löschen? Bereits ausgefüllte Protokolle bleiben unverändert.`,'Löschen',()=>{GER=GER.filter(x=>x!==g);gerSave();geraete()})});
+  $('view').querySelectorAll('[data-gd]').forEach(b=>b.onclick=()=>{const g=GER.find(x=>x.id===b.dataset.gd);confirmDlg(`„${gerTitle(g)}“ löschen? Bereits ausgefüllte Protokolle bleiben unverändert.`,'Löschen',()=>{GER=GER.filter(x=>x!==g);GGEL[g.id]=Date.now();gerSave();geraete()})});
 }
 function gerEdit(id,pre,back){
   const ex=GER.find(x=>x.id===id),g=ex||{id:'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),...(pre||{})};
@@ -800,7 +809,7 @@ function gerEdit(id,pre,back){
   d.querySelectorAll('[data-ky]').forEach(c=>c.onclick=()=>{$('g_kal').value=+c.dataset.ky?addY(+c.dataset.ky):''});
   const ins=['g_f','g_t','g_n','g_name'];ins.forEach((k,i)=>$(k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ins[i+1]?$(ins[i+1]).focus():$('g_kal').focus()}});
   $('dN').onclick=()=>d.hidden=true;
-  $('dY').onclick=()=>{const o={id:g.id};['name','f','t','n','kal','notiz'].forEach(k=>o[k]=$('g_'+k).value.trim());if(!o.f&&!o.t&&!o.n&&!o.name){$('gErr').hidden=false;$('g_f').focus();return}
+  $('dY').onclick=()=>{const o={id:g.id,ge:Date.now()};['name','f','t','n','kal','notiz'].forEach(k=>o[k]=$('g_'+k).value.trim());if(!o.f&&!o.t&&!o.n&&!o.name){$('gErr').hidden=false;$('g_f').focus();return}
     const c=gerClean(o),i=GER.findIndex(x=>x.id===c.id);if(i<0)GER.push(c);else GER[i]=c;gerSave();d.hidden=true;(back||geraete)()};
 }
 
@@ -923,7 +932,7 @@ function importText(t,fname){
    <p class="inote">Vorhandene Protokolle werden nicht gelöscht. Übersprungen wird, was auf diesem Gerät schon aktueller ist.</p>
    <div class="g"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY"${neu.length+upd.length+gNeu.length?'':' disabled'}>Importieren</button></div></div>`;
   d.hidden=false;$('dN').onclick=()=>d.hidden=true;
-  $('dY').onclick=async()=>{d.hidden=true;for(const p of [...neu,...upd]){if(GEL[p.id]){delete GEL[p.id];gelSave();p.updated=Date.now()}P[p.id]=p;dirty.add(p.id)}if(gNeu.length){GER.push(...gNeu);gerSave()}lsSave();flush();home();
+  $('dY').onclick=async()=>{d.hidden=true;for(const p of [...neu,...upd]){if(GEL[p.id]){delete GEL[p.id];gelSave();p.updated=Date.now()}P[p.id]=p;dirty.add(p.id)}if(gNeu.length){const jetzt=Date.now();GER.push(...gNeu.map(g=>({...g,ge:jetzt})));gNeu.forEach(g=>delete GGEL[g.id]);gerSave()}lsSave();flush();home();
     const fo=j&&j.fotos&&typeof j.fotos==='object'?j.fotos:{};let nf=0,ff=0;for(const p of [...neu,...upd])for(const id of photoIds(p)){if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,60}$/.test(id))continue;const dd=fo[id];if(!jpgOk(dd))continue;try{await imgPut(id,dd);nf++}catch(e){ff++}}
     hsay(`${neu.length+upd.length} Protokolle importiert${nf?`, ${nf} Fotos`:''}${gNeu.length?`, ${gNeu.length} Messgeräte`:''}.${ff?` ${ff} Fotos konnten nicht gespeichert werden.`:''}`,!!ff,!ff)};
 }
@@ -943,18 +952,21 @@ const syApp={
   datensaetze(){const o={};
     for(const p of Object.values(P))o['protokolle/'+p.id+'.json']={t:syStempel(p),daten:p};
     for(const id in GEL)if(!P[id])o['protokolle/'+id+'.json']={t:+GEL[id]||0,daten:{id,geloescht:+GEL[id]||0}};
-    const gt=+localStorage.getItem(LS+'-ger-t')||0;if(gt||GER.length)o['geraete.json']={t:gt,daten:{geraete:GER,geaendert:gt}};
+    const gt=+localStorage.getItem(LS+'-ger-t')||0;if(gt||GER.length||Object.keys(GGEL).length)o['geraete.json']={t:gt,daten:{geraete:GER,geloescht:GGEL,geaendert:gt}};
     return o},
   lies(rel,d){if(!d||typeof d!=='object')return null;
-    if(rel==='geraete.json'){if(!Array.isArray(d.geraete))return null;return {t:+d.geaendert||0,daten:{geraete:d.geraete.filter(gerOk).map(gerClean),geaendert:+d.geaendert||0}}}
+    if(rel==='geraete.json'){if(!Array.isArray(d.geraete))return null;return {t:+d.geaendert||0,daten:{geraete:d.geraete.filter(gerOk).map(gerClean),geloescht:gelClean(d.geloescht),geaendert:+d.geaendert||0}}}
     const id=rel.slice(11,-5);if(d.id!==id)return null;
     if(+d.geloescht>0&&!d.v)return {t:+d.geloescht,daten:{id,geloescht:+d.geloescht}};
     const p=syValid(d);return p?{t:syStempel(p),daten:p}:null},
   uebernimm(rel,d){
-    if(rel==='geraete.json'){GER=d.geraete;try{localStorage.setItem(LS+'-ger',JSON.stringify(GER));localStorage.setItem(LS+'-ger-t',String(d.geaendert))}catch(e){}return true}
+    if(rel==='geraete.json'){GER=d.geraete;GGEL=d.geloescht||{};try{localStorage.setItem(LS+'-ger',JSON.stringify(GER));localStorage.setItem(LS+'-ger-gel',JSON.stringify(GGEL));localStorage.setItem(LS+'-ger-t',String(d.geaendert))}catch(e){}return true}
     const id=d.id;if(cur&&cur.id===id)return false; // wird gerade bearbeitet – beim nächsten Abgleich
     if(d.geloescht){if(P[id]){photoIds(P[id]).forEach(imgDel);delete P[id];dirty.add(id)}GEL[id]=d.geloescht;gelSave();return true}
     if(GEL[id]){delete GEL[id];gelSave()}P[id]=d;dirty.add(id);return true},
+  // Messgeräte: beide Listen vereinen (neuere Fassung je Gerät gewinnt, Löschvermerke gelten), statt eine Liste ganz zu verwerfen
+  zusammen(rel,l,f){if(rel!=='geraete.json')return null;const m=gerVereine({geraete:l.geraete||[],geloescht:l.geloescht||{},geaendert:l.geaendert},f),s=gerSig(m);
+    return {daten:m,t:m.geaendert,lokal:s!==gerSig({geraete:l.geraete||[],geloescht:l.geloescht||{}}),fern:s!==gerSig(f)}},
   fotoIds(){const a=[];for(const p of Object.values(P)){try{a.push(...photoIds(p))}catch(e){}}return a.filter(x=>typeof x==='string')},
   foto:id=>imgGet(id),
   hatFoto:async id=>jpgOk(await imgGet(id)),
@@ -1570,6 +1582,19 @@ async function bulkPdf(mode){
   y.onclick=async()=>{d.hidden=true;SEL=null;renderList();await saveFile(blob,nm,`${ok.length} Protokolle gespeichert: ${nm}`)};
 }
 
+/* Vor dem Öffnen kurz abgleichen, damit nicht auf einer veralteten Fassung weitergeschrieben wird
+   (höchstens 4 Sekunden warten; offline oder eben erst abgeglichen → sofort öffnen) */
+let VOR=false;
+async function vorOeffnen(id,fn){
+  const z=+localStorage.getItem(SYK+'-zuletzt')||0;
+  if(!SY||!navigator.onLine||Date.now()-z<30000){fn(id);return}
+  if(VOR)return;VOR=true;hsay('Hole den neuesten Stand vom Server …');
+  const warte=async()=>{if(!SYL)await syJetzt();while(SYL)await new Promise(r=>setTimeout(r,150))};
+  try{await Promise.race([warte(),new Promise(r=>setTimeout(r,4000))])}finally{VOR=false}
+  if(cur||$('view').className!=='home')return; // inzwischen woanders hin gewechselt
+  if(!P[id]||P[id].deleted){home();hsay('Dieses Protokoll wurde inzwischen auf einem anderen Gerät gelöscht.',true);return}
+  const m=$('hmsg');if(m)m.hidden=true;fn(id)}
+
 /* ---------- events & init ---------- */
 $('prevB').onclick=()=>{if(recEd)recDone();else go(-1)};
 $('nextB').onclick=()=>{if(recEd){recNext();return}if(idx>=visible().length){if(part)hub(cur.id);else pdfStart(cur,$('pmsg'))}else go(1)};
@@ -1577,10 +1602,10 @@ $('homeBtn').onclick=()=>{if(recEd){recDone();}back()};
 $('ovBtn').onclick=overview;
 $('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||cur)return;
   if(b.id==='newB')pickKat();
-  else if(b.dataset.o)open(b.dataset.o);
-  else if(b.dataset.s)show(b.dataset.s);
+  else if(b.dataset.o)vorOeffnen(b.dataset.o,id=>open(id));
+  else if(b.dataset.s)vorOeffnen(b.dataset.s,id=>show(id));
   else if(b.dataset.c)newProt(null,P[b.dataset.c]);
-  else if(b.dataset.pdf)pdfStart(P[b.dataset.pdf],$('hmsg'));
+  else if(b.dataset.pdf)vorOeffnen(b.dataset.pdf,id=>pdfStart(P[id],$('hmsg')));
   else if(b.dataset.d){const p=P[b.dataset.d];p.deleted=Date.now();dirty.add(p.id);lsSave();flush();home();const m=$('hmsg');m.hidden=false;m.className='msg';m.innerHTML=`„${esc(pname(p))}“ liegt im Papierkorb (30 Tage). <button class="lnk" id="undoB" style="min-height:36px">Rückgängig</button>`;$('undoB').onclick=()=>{delete p.deleted;p.updated=Date.now();dirty.add(p.id);lsSave();flush();home()}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(SY&&SYT)syJetzt()}else if(SY)syPlan(500)});
 (async()=>{await lsLoad();gerLoad();await tplInfo();home();if(SY)syPlan(300);
