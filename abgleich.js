@@ -5,6 +5,7 @@
      <ordner>/zaehler/<id>.json      ein Zählerstand – oder ein Löschvermerk {id, geloescht}
      <ordner>/fotos/<id>.jpg         ein Foto (einmal hochgeladen, danach unverändert)
      <ordner>/geraete.json           die Messgeräte-Liste
+     <ordner>/fotos-unbenutzt.json   Fotos, die kein Datensatz mehr verwendet, mit Zeitpunkt – gelöscht erst nach 30 Tagen
    Zusammenführen pro Datensatz: die jüngste Änderung gewinnt; endgültig gelöschte Protokolle
    bleiben über den Löschvermerk gelöscht und kommen nicht von anderen Geräten zurück. */
 (function(g){
@@ -77,6 +78,7 @@ function gitea(e,f){
 }
 
 const PROT=/^(protokolle|zaehler)\/([A-Za-z0-9_.~:@+-]{1,100})\.json$/,FOTO=/^fotos\/([A-Za-z0-9_-]{1,60})\.jpg$/;
+const FOTO_FRIST=30*864e5; // unbenutzte Fotos so lange auf dem Server behalten
 const PAKET=2e6; // höchstens so viele Zeichen Base64 pro Commit
 
 /** Teilt Dateien in Pakete, damit keine einzelne Anfrage zu groß wird */
@@ -143,9 +145,17 @@ async function abgleichen(e,sp,app,melde){
       // (gerade hochgeladene zählen mit) – sonst könnten Fotos einer unbekannten Fassung gelöscht werden.
       let fotosWeg=0;const hochRel=new Set(hoch.map(h=>h.rel));
       const allesBekannt=Object.keys(fern).every(rel=>hochRel.has(rel)||(stand[rel]&&stand[rel].sha===fern[rel]&&(!lokal[rel]||!PROT.test(rel)||lokal[rel].t>=stand[rel].t)));
-      if(!offen&&!fehlerhaft&&allesBekannt){const gebraucht=new Set(app.fotoIds()),weg=Object.keys(fotosFern).filter(id=>!gebraucht.has(id));
+      // Unbenutzte Fotos werden erst nach einer Frist gelöscht (Standard 30 Tage): bis dahin stehen sie mit dem Zeitpunkt,
+      // seit dem sie unbenutzt sind, in <ordner>/fotos-unbenutzt.json. Wird ein Foto wieder verwendet, fällt es dort heraus.
+      if(!offen&&!fehlerhaft&&allesBekannt){const gebraucht=new Set(app.fotoIds()),mPfad=vor+'fotos-unbenutzt.json',mSha=baum[mPfad];
+        let merk={};if(mSha){try{const j=JSON.parse(vonB64(await sp.blob(mSha)));if(j&&j.seit&&typeof j.seit==='object')merk=j.seit}catch(_){}}
+        const frist=e.fotoFrist>=0?+e.fotoFrist:FOTO_FRIST,jetzt=Date.now(),neuM={},weg=[];
+        for(const id of Object.keys(fotosFern))if(!gebraucht.has(id)){const t=+merk[id]>0?+merk[id]:jetzt;if(jetzt-t>=frist)weg.push(id);else neuM[id]=t}
         for(let i=0;i<weg.length;i+=100){const teil=weg.slice(i,i+100);
-          try{await sp.schreibe(teil.map(id=>({path:vor+'fotos/'+id+'.jpg',sha:fotosFern[id],loeschen:true})),'Messprotokolle: Fotos gelöschter Protokolle entfernt');fotosWeg+=teil.length}
+          try{await sp.schreibe(teil.map(id=>({path:vor+'fotos/'+id+'.jpg',sha:fotosFern[id],loeschen:true})),'Messprotokolle: unbenutzte Fotos nach Frist entfernt');fotosWeg+=teil.length}
+          catch(x){if(!(x instanceof KonfliktFehler))throw x;teil.forEach(id=>neuM[id]=+merk[id]||jetzt)}}
+        if(JSON.stringify(neuM)!==JSON.stringify(merk)&&(mSha||Object.keys(neuM).length)){
+          try{await sp.schreibe([{path:mPfad,content:b64(JSON.stringify({seit:neuM})),sha:mSha}],'Messprotokolle: unbenutzte Fotos vorgemerkt')}
           catch(x){if(!(x instanceof KonfliktFehler))throw x}}}
       return {geholt,hochgeladen:hoch.length,fotosHoch:fotoHoch.length,fotosGeholt:fehlend.length,fotosWeg,fehlerhaft};
     }catch(x){
