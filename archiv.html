@@ -265,7 +265,9 @@ function filledV(s,v){
   if(s.type==='photos')return Array.isArray(v)&&v.length>0;
   if(s.type==='ioGroup'||s.type==='multi')return !!(v&&typeof v==='object'&&Object.values(v).some(x=>String(x??'').trim()));
   return !!(v&&String(v).trim());}
-const prog=p=>{const vs=stepsOf(p);return vs.length?vs.filter(s=>filledV(s,p.v[s.id])).length/vs.length:0};
+/* „Fertig“-Haken der App: bewusst leer gelassene Punkte zählen als erledigt */
+const doneV=(p,s)=>filledV(s,p.v[s.id])||!!(p.ok&&p.ok[s.id]);
+const prog=p=>{const vs=stepsOf(p);return vs.length?vs.filter(s=>doneV(p,s)).length/vs.length:0};
 const pname=p=>{for(const k of tp(p).title)if(p.v[k]&&String(p.v[k]).trim())return first(p.v[k]);return 'Ohne Namen'};
 const recs=(p,id)=>(Array.isArray(p.v[id])?p.v[id]:[]).filter(recFilled);
 const optL=(p,id)=>{const s=tp(p).steps.find(x=>x.id===id),v=p.v[id];if(!s||!s.opts||v==null)return [];const a=Array.isArray(v)?v:[v];return s.opts.filter(o=>a.includes(o.v)).map(o=>o.l)};
@@ -314,7 +316,9 @@ function validProt(x){
   if(typeof x.id!=='string'||!x.id||x.id.length>100)return null;
   const kat=x.kat==null?'blitz':x.kat;if(!TPL[kat])return null;
   if(!x.v||typeof x.v!=='object'||Array.isArray(x.v))return null;
-  return {id:x.id,kat,created:+x.created||+x.updated||0,updated:+x.updated||0,v:x.v};
+  const p={id:x.id,kat,created:+x.created||+x.updated||0,updated:+x.updated||0,v:x.v};
+  if(x.ok&&typeof x.ok==='object'&&!Array.isArray(x.ok))p.ok=x.ok;
+  return p;
 }
 async function ingest(name,lm,size,text){
   let j;try{j=JSON.parse(text)}catch(e){j=null}
@@ -617,7 +621,7 @@ function detail(id){
   const p=P[id];if(!p){location.hash='';return}
   const T=tp(p),r=rowOf(p),n=isN(p),vs=stepsOf(p);
   const pos=VIS.indexOf(id),prev=pos>0?VIS[pos-1]:null,next=pos>=0&&pos<VIS.length-1?VIS[pos+1]:null;
-  const filled=vs.filter(s=>filledV(s,p.v[s.id])).length,fnd=findings(p),e=ERG[r.erg];
+  const filled=vs.filter(s=>doneV(p,s)).length,fnd=findings(p),e=ERG[r.erg];
   const mess=n?[recs(p,'kreise').length,'Stromkreise']:[(p.v.t_ra||[]).filter(x=>x.v).length+(p.v.t_r||[]).filter(x=>x.v).length,'Messwerte'];
   GAL=[];
   const photoStep=T.steps.filter(s=>s.type==='photos');
