@@ -68,6 +68,10 @@ Auf der Startseite führt **Zählerstände** zu einer eigenen Liste. Jeder Stand
 - Jeder Kollege hat seine eigenen Protokolle. Weitergeben geht über Export/Import (enthält Protokolle, Zählerstände, Fotos und Messgeräte – keine Vordrucke).
 - Gelöschte Protokolle liegen 30 Tage im **Papierkorb** (Link unten auf der Startseite) und lassen sich wiederherstellen.
 
+## Frühere Stände auf diesem Gerät
+
+Bevor ein Protokoll ersetzt wird (Übernahme vom Abgleich, Import einer Sicherung, Wiederherstellung) und beim Öffnen zum Bearbeiten merkt sich die App den bisherigen Stand – die letzten 15 je Protokoll, gleiche Stände nur einmal. In der Ansicht eines Protokolls zeigt **„Frühere Stände auf diesem Gerät“** sie an; jeder lässt sich wiederherstellen. Das funktioniert auch ohne Netz und ohne Abgleich.
+
 ## Protokolle am PC ansehen (Archiv)
 
 Zur App gehört eine zweite Seite für den Windows-PC: **`archiv.html`**. Sie zeigt alle exportierten Protokolle als Tabelle (sortierbar, mit Suche und Filtern) und jedes Protokoll in einer großen Detailansicht mit Mängeln, Fotos, Stromkreis-Tabelle mit Grenzwertbewertung und Unterschriften. Das Archiv **liest nur** – geändert wird weiterhin am Handy.
@@ -107,7 +111,8 @@ Gut zu wissen:
 - Abgeglichen wird beim Öffnen, kurz nach jeder Änderung, alle 5 Minuten und sobald wieder Netz da ist. Das Wolken-Symbol oben zeigt den Stand; Antippen gleicht sofort ab.
 - Wurde dasselbe Protokoll auf zwei Geräten geändert, gilt die zuletzt gemachte Änderung. Endgültig gelöschte Protokolle kommen nicht von anderen Geräten zurück.
 - Ein Protokoll, das gerade offen ist, wird erst nach dem Schließen vom Server aktualisiert.
-- Fotos, die kein Protokoll mehr verwendet (z. B. nach endgültigem Löschen), entfernt der Abgleich auch vom Server. In der Versionsgeschichte des Repositorys bleiben ältere Stände aber erhalten.
+- Fotos, die kein Protokoll mehr verwendet (z. B. nach endgültigem Löschen), merkt der Abgleich in `<ordner>/fotos-unbenutzt.json` vor und entfernt sie erst nach 30 Tagen vom Server. Wird ein Foto in der Zeit wieder verwendet, bleibt es. In der Versionsgeschichte des Repositorys bleiben ältere Stände ohnehin erhalten.
+- **Ältere Fassungen vom Server:** In der Ansicht eines Protokolls listet dieser Knopf alle unterschiedlichen Stände aus der Versionsgeschichte (mit Anzahl der Punkte und Fotos), zeigt, welche Punkte abweichen, und stellt einen Stand samt Fotos wieder her.
 - Vordrucke werden nicht abgeglichen. Das Token bleibt nur im Browser und ist nicht in der Sicherung enthalten. Exportieren als zusätzliche Sicherung bleibt sinnvoll.
 
 ## An Kollegen weitergeben
