@@ -832,13 +832,17 @@ async function tplLoad(kat,f,msgEl){
   const T=TPL[kat],say=(t,e)=>{if(!msgEl)return;msgEl.hidden=false;msgEl.textContent=t;msgEl.className='msg'+(e?' err':'')};
   if(!IDB){say('Speicher auf diesem Gerät nicht verfügbar.',true);return false}
   try{say('Vordruck wird geprüft …');const L=await lib();const buf=await f.arrayBuffer();
-    let d;try{d=await L.PDFDocument.load(buf,{ignoreEncryption:true})}catch(e){say('Die Datei ist keine lesbare PDF.',true);return false}
+    let d;try{d=await L.PDFDocument.load(buf,{ignoreEncryption:true,updateMetadata:false})}catch(e){say('Die Datei ist keine lesbare PDF.',true);return false}
     const err=TCHK[kat].ok(d);if(err){say(err+' Bitte den richtigen Vordruck wählen.',true);return false}
+    if(pdfVonApp(d)){say('Das ist ein schon ausgefülltes Protokoll aus dieser App, kein leerer Vordruck – seine Einträge und Unterschriften würden in jedem neuen PDF mit erscheinen. Bitte den leeren Vordruck wählen.',true);return false}
     d.getPages().forEach(pg=>pg.node.delete(L.PDFName.of('Annots')));d.catalog.delete(L.PDFName.of('AcroForm'));
     const clean=await d.save();
     await new Promise((ok,no)=>{const tx=IDB.transaction('tpl','readwrite');tx.objectStore('tpl').put({k:T.file,b:clean.buffer.slice(clean.byteOffset,clean.byteOffset+clean.byteLength),name:f.name,at:Date.now()});tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error)});
     delete tplBytes[T.file];await tplInfo();say('Vordruck „'+T.name+'“ gespeichert.');return true}
   catch(e){say('Vordruck konnte nicht gespeichert werden: '+(e&&e.message||e),true);return false}}
+/* von der App erzeugte PDFs: Creator „Messprotokolle-App“ (ab 12/2026), ältere tragen den pdf-lib-Standard (PDFDocument.create) */
+const PDF_CREATOR='Messprotokolle-App';
+const pdfVonApp=d=>{let c='';try{c=d.getCreator()||''}catch(e){}return c===PDF_CREATOR||/^pdf-lib\b/.test(c)};
 const tplOk=k=>!!TINFO[TPL[k].file];
 const tplRow=k=>{const t=TPL[k],ok=tplOk(k);return `<div class="tpr${ok?' ok':''}"><span class="tpi">${ic(ok?'ok':'alert')}</span><span class="tps"><b>${esc(t.name)}</b><span class="sm">${ok?esc(TINFO[t.file].name)+' · geladen am '+esc(new Date(TINFO[t.file].at).toLocaleDateString('de-DE')):'Fehlt – '+esc(TCHK[k].hint)}</span></span><label class="b fl tpb${ok?'':' p'}">${ic(ok?'redo':'up')}${ok?'Ersetzen':'Laden'}<input type="file" accept="application/pdf,.pdf" data-tk="${k}" aria-label="Vordruck ${esc(t.name)} ${ok?'ersetzen':'laden'}"></label></div>`};
 const tplRows=()=>Object.keys(TPL).map(tplRow).join('');
@@ -1405,7 +1409,7 @@ async function buildPdf(p,parts){
   {
     const L=await lib(),T=tp(p);
     if(!tplBytes[T.file]){const b=await tplGet(T.file);if(!b){const e=new Error('Vordruck „'+T.name+'“ fehlt');e.tplMissing=T;throw e}tplBytes[T.file]=b}
-    const src=await L.PDFDocument.load(tplBytes[T.file].slice(0)),out=await L.PDFDocument.create();
+    const src=await L.PDFDocument.load(tplBytes[T.file].slice(0)),out=await L.PDFDocument.create();out.setCreator(PDF_CREATOR);
     const font=await out.embedFont(L.StandardFonts.Helvetica),ink=L.rgb(.04,.09,.42),W=(t,fs)=>font.widthOfTextAtSize(t,fs);
     const defs=T.pages||src.getPages().map((_,i)=>({src:i}));
     const OP=[];
@@ -1555,7 +1559,7 @@ async function bulkPdf(mode){
   let blob,nm;
   if(mode==='zip'){const used=new Set();const files=ok.map(x=>{let n=x.nm,k=2;while(used.has(n))n=x.nm.replace(/\.pdf$/,'_'+(k++)+'.pdf');used.add(n);return [n,x.bytes]});
     blob=zipStore(files,'application/zip');nm='Messprotokolle_'+today()+'_'+ok.length+'_PDFs.zip'}
-  else{const L=await lib(),out=await L.PDFDocument.create();for(const x of ok){const s=await L.PDFDocument.load(x.bytes);const pg=await out.copyPages(s,s.getPageIndices());pg.forEach(q=>out.addPage(q))}
+  else{const L=await lib(),out=await L.PDFDocument.create();out.setCreator(PDF_CREATOR);for(const x of ok){const s=await L.PDFDocument.load(x.bytes);const pg=await out.copyPages(s,s.getPageIndices());pg.forEach(q=>out.addPage(q))}
     blob=new Blob([await out.save()],{type:'application/pdf'});nm='Messprotokolle_Sammel-PDF_'+today()+'_'+ok.length+'.pdf'}
   const y=$('dY');y.disabled=false;y.textContent=mode==='zip'?'ZIP speichern':'PDF speichern';
   y.onclick=async()=>{d.hidden=true;SEL=null;renderList();await saveFile(blob,nm,`${ok.length} Protokolle gespeichert: ${nm}`)};
