@@ -1313,11 +1313,12 @@ function show(id){
   ${zAbschnitt(p)}
   <label class="srt" style="margin:14px 0 0;min-height:44px"><input type="checkbox" id="hE" style="width:22px;height:22px;accent-color:var(--acc)"${hideE?' checked':''}><span style="color:var(--ink)">Nur ausgefüllte Punkte zeigen</span></label>
   <p class="msg" id="smsg" hidden></p>
-  ${h}${h?'</div>':'<p class="sm">Noch nichts ausgefüllt.</p>'}${zAbschnitt(p)?'':'<button class="lnk" id="zAdd">+ Zählerstand zu diesem Protokoll erfassen</button>'}<p class="sm" style="margin-top:18px">Tippe auf einen Punkt, um ihn zu bearbeiten.</p>`;
+  ${h}${h?'</div>':'<p class="sm">Noch nichts ausgefüllt.</p>'}${zAbschnitt(p)?'':'<button class="lnk" id="zAdd">+ Zählerstand zu diesem Protokoll erfassen</button>'}<p class="sm" style="margin-top:18px">Tippe auf einen Punkt, um ihn zu bearbeiten.</p>${SY?`<button class="lnk" id="faB">${ic('cloud')} Ältere Fassungen vom Server …</button>`:''}`;
   window.scrollTo(0,0);
   $('bkB').onclick=()=>T.parts?hub(p.id):home();$('hE').onchange=e=>{hideE=e.target.checked;const y=scrollY;show(p.id);scrollTo(0,y)};
   $('edB').onclick=()=>open(p.id);
   $('pdB').onclick=()=>pdfStart(p,$('smsg'));
+  if($('faB'))$('faB').onclick=()=>fassungDlg(p.id);
   $('view').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>open(p.id,+b.dataset.j,b.dataset.pt||undefined));
   $('view').querySelectorAll('[data-zo]').forEach(b=>b.onclick=()=>zEdit(b.dataset.zo,null,()=>show(p.id)));
   $('zAdd').onclick=()=>zEdit(null,{prot:p.id},()=>show(p.id));
@@ -1810,6 +1811,44 @@ async function bulkPdf(mode){
     blob=new Blob([await out.save()],{type:'application/pdf'});nm='Messprotokolle_Sammel-PDF_'+today()+'_'+ok.length+'.pdf'}
   const y=$('dY');y.disabled=false;y.textContent=mode==='zip'?'ZIP speichern':'PDF speichern';
   y.onclick=async()=>{d.hidden=true;SEL=null;renderList();await saveFile(blob,nm,`${ok.length} Protokolle gespeichert: ${nm}`)};
+}
+
+/* Ältere Fassungen eines Protokolls aus dem Git-Verlauf des Gitea-Servers holen und wiederherstellen (samt Fotos).
+   Der jetzige Stand bleibt im Verlauf erhalten – die Wiederherstellung lässt sich also selbst wieder rückgängig machen. */
+async function fassungDlg(id){
+  if(!SY)return;const d=$('dlg'),e=SY,sp=Abgleich.gitea(e),vor=Abgleich.ordnerVon(e)+'/',pfad=vor+'protokolle/'+id+'.json';
+  const zeit=t=>new Date(t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'});
+  const rahmen=(inhalt,fuss)=>{d.innerHTML=`<div><div class="dhx"><span class="gico">${ic('cloud')}</span><div><p class="t1">Ältere Fassungen</p><p class="t2">${esc(pname(P[id]||{v:{}}))}</p></div></div>${inhalt}<div class="g" style="margin-top:10px">${fuss||'<button class="b" id="dN">Schließen</button>'}</div></div>`;d.hidden=false;if($('dN'))$('dN').onclick=()=>d.hidden=true};
+  const zahlen=p=>{const vs=stepsOf(p);return {f:vs.filter(s=>filledV(s,p.v[s.id])).length,n:vs.length,fo:photoIds(p).length}};
+  rahmen('<p class="sm">Lade den Verlauf vom Server …</p>');
+  let liste;try{liste=await sp.verlauf(pfad)}catch(x){rahmen(`<p class="msg err">${esc(x&&x.message||String(x))}</p>`);return}
+  // Gleiche Inhalte nur einmal zeigen (jeder Abgleich ist ein eigener Eintrag) – dafür die Fassungen nacheinander laden
+  const fassungen=[],gesehen=new Set();
+  const zeigeListe=()=>{const jetzt=P[id]?zahlen(P[id]):null;
+    rahmen(fassungen.length?`<p class="sm" style="margin:0 0 8px">Jetzt auf diesem Gerät: ${jetzt?`${jetzt.f} von ${jetzt.n} Punkten, ${jetzt.fo} Fotos`:'–'}. Tippe eine Fassung an, um sie anzusehen.</p>
+      <div class="ilst">${fassungen.map((f,i)=>`<button class="iln" data-fa="${i}" style="width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;color:inherit;font:inherit;cursor:pointer"><span>${esc(zeit(f.p.updated||f.zeit))}<small>${f.z.f} von ${f.z.n} Punkten · ${f.z.fo} Foto${f.z.fo===1?'':'s'}${f.p.v.maengel?' · Mängel':''}</small></span><span class="st${jetzt&&(f.z.fo>jetzt.fo||f.z.f>jetzt.f)?' warn':''}">${jetzt&&(f.z.fo>jetzt.fo||f.z.f>jetzt.f)?'mehr als jetzt':'ansehen'}</span></button>`).join('')}</div>`
+      :'<p class="sm">Auf dem Server gibt es zu diesem Protokoll noch keine Fassungen.</p>');
+    d.querySelectorAll('[data-fa]').forEach(b=>b.onclick=()=>zeigeFassung(fassungen[+b.dataset.fa]))};
+  const geladen=[];
+  for(let i=0;i<liste.length;i+=6){rahmen(`<p class="sm">Lade Fassungen ${i}/${liste.length} …</p>`);
+    geladen.push(...await Promise.all(liste.slice(i,i+6).map(async c=>{try{const b=await sp.dateiAm(pfad,c.sha);return b?validProt(JSON.parse(Abgleich.vonB64(b))):null}catch(_){return null}})))}
+  liste.forEach((c,i)=>{const p=geladen[i];if(!p||p.id!==id)return;const sig=JSON.stringify([p.v,p.ok||{}]);if(gesehen.has(sig))return;gesehen.add(sig);fassungen.push({...c,p,z:zahlen(p)})});
+  zeigeListe();
+  async function zeigeFassung(f){const p=f.p,vs=stepsOf(p),jetzt=P[id];
+    const anders=jetzt?vs.filter(s=>JSON.stringify(p.v[s.id]??null)!==JSON.stringify(jetzt.v[s.id]??null)):[];
+    rahmen(`<p class="sm" style="margin:0 0 8px">Stand vom ${esc(zeit(p.updated||f.zeit))}: ${f.z.f} von ${f.z.n} Punkten, ${f.z.fo} Fotos.</p>
+      ${anders.length?`<p class="sm" style="margin:0 0 6px"><b>${anders.length} Punkt${anders.length>1?'e weichen':' weicht'} vom jetzigen Stand ab:</b></p><div class="ilst">${anders.slice(0,8).map(s=>`<div class="iln"><span>${esc(s.title)}<small>${filledV(s,p.v[s.id])?'in dieser Fassung ausgefüllt':'in dieser Fassung leer'}</small></span></div>`).join('')}${anders.length>8?`<div class="iln more">+ ${anders.length-8} weitere</div>`:''}</div>`:'<p class="sm">Inhaltlich gleich wie der jetzige Stand.</p>'}
+      <p class="sm">Der jetzige Stand bleibt im Verlauf auf dem Server erhalten und kann hier später ebenso zurückgeholt werden.</p><p class="msg" id="faM" hidden></p>`,
+      '<button class="b" id="faZ">Zurück</button><button class="b p" id="faY">Diese Fassung wiederherstellen</button>');
+    $('faZ').onclick=zeigeListe;
+    $('faY').onclick=async()=>{const m=$('faM'),y=$('faY');y.disabled=true;m.hidden=false;m.className='msg';
+      try{const ids=photoIds(p).filter(x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(x));let fehlt=0;
+        for(let i=0;i<ids.length;i++){if(jpgOk(await imgGet(ids[i])))continue;m.textContent=`Fotos laden ${i+1}/${ids.length} …`;
+          const b=await sp.dateiAm(vor+'fotos/'+ids[i]+'.jpg',f.sha);const dd=b&&'data:image/jpeg;base64,'+String(b).replace(/\s/g,'');if(jpgOk(dd))await imgPut(ids[i],dd);else fehlt++}
+        const neu=JSON.parse(JSON.stringify(p));neu.updated=Date.now();delete neu.deleted;
+        if(GEL[id]){delete GEL[id];gelSave()}P[id]=neu;dirty.add(id);lsSave();await saving;d.hidden=true;show(id);
+        const sm=$('smsg');if(sm){sm.hidden=false;sm.className='msg'+(fehlt?' err':'');sm.textContent=`Fassung vom ${zeit(p.updated||f.zeit)} wiederhergestellt${fehlt?` – ${fehlt} Foto${fehlt>1?'s':''} fehlten auch auf dem Server`:''}. Sie wird beim nächsten Abgleich hochgeladen.`}}
+      catch(x){m.className='msg err';m.textContent=x&&x.message||String(x);y.disabled=false}}}
 }
 
 /* Vor dem Öffnen kurz abgleichen, damit nicht auf einer veralteten Fassung weitergeschrieben wird

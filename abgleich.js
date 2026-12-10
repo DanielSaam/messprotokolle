@@ -58,6 +58,15 @@ function gitea(e,f){
     },
     /** Inhalt einer Datei als Base64 */
     async blob(sha){const r=await anfrage('/git/blobs/'+encodeURIComponent(sha));if(!r.ok)return fehler(r);return (await r.json()).content||''},
+    /** Frühere Fassungen einer Datei aus dem Git-Verlauf: [{sha, zeit}] – neueste zuerst */
+    async verlauf(pfad,seite){
+      const r=await anfrage('/commits?path='+encodeURIComponent(pfad)+'&limit=50&page='+(seite||1)+'&stat=false&verification=false&files=false');
+      if(r.status===404)return [];if(!r.ok)return fehler(r);
+      return ((await r.json())||[]).map(c=>({sha:c.sha,zeit:Date.parse(c.created||(c.commit&&c.commit.committer&&c.commit.committer.date)||'')||0}))},
+    /** Inhalt einer Datei in einer bestimmten Fassung als Base64, null wenn es sie dort nicht gibt */
+    async dateiAm(pfad,ref){
+      const r=await anfrage('/contents/'+pfad.split('/').map(encodeURIComponent).join('/')+'?ref='+encodeURIComponent(ref));
+      if(r.status===404)return null;if(!r.ok)return fehler(r);const j=await r.json();return j&&j.type==='file'?j.content||'':null},
     /** [{path, content (Base64), sha?, loeschen?}] → Pfad → neue SHA. Ohne sha wird angelegt, sonst nur überschrieben bzw. gelöscht, wenn die Fassung noch stimmt. */
     async schreibe(dateien,nachricht){
       const r=await anfrage('/contents','POST',{message:nachricht,files:dateien.map(d=>d.loeschen?{operation:'delete',path:d.path,sha:d.sha}:{operation:d.sha?'update':'create',path:d.path,content:d.content,...(d.sha?{sha:d.sha}:{})})});
