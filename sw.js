@@ -1,5 +1,5 @@
 // Offline-Speicher der App. Bei jedem neuen Paket ändert sich VERSION.
-const VERSION='mp-20261208-2100';
+const VERSION='mp-20261210-0700';
 const FILES=['./','index.html','abgleich.js','pdf-lib.min.js','pdfjs/pdf.min.js','pdfjs/pdf.worker.min.js','manifest.webmanifest','icon-192.png','icon-512.png','archiv.html','archiv.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
