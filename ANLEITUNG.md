@@ -61,6 +61,10 @@ Fehlt ein Vordruck, kann man trotzdem Protokolle ausfüllen – erst beim PDF-Er
 
 Auf der Startseite führt **Zählerstände** zu einer eigenen Liste. Jeder Stand wird einzeln erfasst: Datum, Ort, Anlage, Zählerstand (mit Einheit), optional Zählernummer, Foto und Bemerkung. Über **Mit Protokoll verknüpfen** lässt sich ein Stand einem Protokoll zuordnen (z. B. der Messung, bei der abgelesen wurde) – dann steht er auch in der Ansicht des Protokolls. Gibt es zum selben Zähler (gleiche Zählernummer, sonst gleicher Ort und gleiche Anlage) einen früheren Stand, zeigt die App die Differenz. Alle Stände lassen sich als Excel-Tabelle exportieren. Zählerstände sind in Export/Import, im Gitea-Abgleich (`<ordner>/zaehler/`) und im Archiv enthalten.
 
+## GPS-Standort
+
+Beim Zählerstand und im Protokoll (Blitzschutz: Frage „1.2 Straße, PLZ, Ort“, Niederspannung: „Ort“ unter Örtlichkeit) gibt es den Knopf **Aktuellen Standort (GPS) speichern**. Die App wartet ein paar Sekunden auf eine möglichst genaue Position und speichert Breite, Länge, Genauigkeit und Uhrzeit. **Auf Karte zeigen** öffnet die Stelle in Google Maps (auf dem Handy in der Karten-App) – praktisch, um den Verteiler beim nächsten Mal wiederzufinden. Beim ersten Mal fragt der Browser, ob die App den Standort verwenden darf. Der Standort erscheint nicht im PDF, ist aber in Export/Import, im Gitea-Abgleich, in der Excel-Tabelle der Zählerstände und im Archiv enthalten. Ein mit einem Protokoll verknüpfter Zählerstand übernimmt dessen Standort, wenn er noch keinen eigenen hat.
+
 ## Wichtig zu den Daten
 
 - Die Protokolle liegen **nur auf dem jeweiligen Handy** (im Browser-Speicher der App).

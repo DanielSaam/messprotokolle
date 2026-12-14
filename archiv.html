@@ -572,6 +572,9 @@ function zDiff(z){let v=null;const k=zSchl(z);for(const x of zAlle())if(x.id!==z
   return {t:`${d>=0?'+':'−'}${zFmt(Math.abs(d))}${z.einheit?' '+z.einheit:''}`,seit:v.datum}}
 const zProt=z=>z.prot&&P[z.prot]?P[z.prot]:null;
 let ZQ='';
+/* GPS-Standort aus der App ({lat,lon,acc,t}) als Link zur Karte */
+const geoA=g=>{if(!g||typeof g!=='object')return '';const la=+g.lat,lo=+g.lon;if(g.lat==null||g.lon==null||!isFinite(la)||!isFinite(lo)||Math.abs(la)>90||Math.abs(lo)>180)return '';
+  return `<a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">${esc(la.toFixed(6)+', '+lo.toFixed(6))}</a>${isFinite(+g.acc)&&g.acc!=null?` <span class="t2">± ${Math.round(+g.acc)} m</span>`:''}`};
 function zTabs(a){const n=zAlle().length;if(!n&&a==='p')return '';
   return `<div class="seg vt" role="tablist"><button data-tab="p" class="${a==='p'?'on':''}" role="tab" aria-selected="${a==='p'}">Protokolle</button><button data-tab="z" class="${a==='z'?'on':''}" role="tab" aria-selected="${a==='z'}">Zählerstände (${n})</button></div>`}
 function bindTabs(){document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.tab==='z'?'#z':''})}
@@ -579,7 +582,7 @@ function zListe(){
   const all=zAlle(),terms=norm(ZQ).split(/\s+/).filter(Boolean);
   const arr=all.filter(z=>{if(!terms.length)return true;const p=zProt(z);return terms.every(t=>norm([fmtD(z.datum),z.ort,z.anlage,z.nr,z.stand,z.notiz,p?pname(p):''].join(' ')).includes(t))})
     .sort((a,b)=>String(b.datum).localeCompare(String(a.datum))||b.created-a.created);
-  const body=arr.map(z=>{const p=zProt(z),d=zDiff(z);return `<tr class="zr"><td class="nw">${esc(fmtD(z.datum))||'<span class="t2">—</span>'}</td><td>${esc(first(z.ort))}</td><td><div class="t1">${esc(first(z.anlage))}</div></td><td>${esc(z.nr)}</td>
+  const body=arr.map(z=>{const p=zProt(z),d=zDiff(z);return `<tr class="zr"><td class="nw">${esc(fmtD(z.datum))||'<span class="t2">—</span>'}</td><td>${esc(first(z.ort))}${geoA(z.geo)?`<div class="t2">GPS ${geoA(z.geo)}</div>`:''}</td><td><div class="t1">${esc(first(z.anlage))}</div></td><td>${esc(z.nr)}</td>
     <td class="n nw"><b>${esc(zStandTxt(z))}</b></td><td class="n nw">${d?`${esc(d.t)}<div class="t2">seit ${esc(fmtD(d.seit))}</div>`:'<span class="t2">–</span>'}</td>
     <td>${z.foto?`<button class="zfb" data-zfoto="${esc(z.foto)}" data-cap="${esc(zStandTxt(z)+' · '+fmtD(z.datum))}" aria-label="Foto anzeigen"><img data-img="${esc(z.foto)}" alt=""></button>`:'<span class="t2">–</span>'}</td>
     <td>${p?`<a href="#p=${encodeURIComponent(p.id)}">${esc(pname(p))}</a><div class="t2">${esc(TPL[p.kat||'blitz'].name)}</div>`:'<span class="t2">–</span>'}</td><td>${esc(z.notiz)}</td></tr>`}).join('');
@@ -686,7 +689,7 @@ function detail(id){
     ${bH?`<section class="card"><h2>${ic('table')}Messwerte</h2>${bH}</section>`:''}
     <section class="card"><h2>${ic('list')}Alle Prüfpunkte<label class="chk" style="margin-left:auto;font-weight:400;font-size:13px"><input type="checkbox" id="shE"${SHOWE?' checked':''}>Leere Punkte zeigen</label></h2>${secs||'<p class="t2">Noch nichts ausgefüllt.</p>'}</section>
   </div>
-  <aside class="aside"><section class="card"><h2>${ic('info')}Kenndaten</h2><dl class="kv">${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></section>
+  <aside class="aside"><section class="card"><h2>${ic('info')}Kenndaten</h2><dl class="kv">${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${geoA(p.v.gps)?`<dt>GPS-Standort</dt><dd>${geoA(p.v.gps)}</dd>`:''}</dl></section>
     ${zKarte(p.id)}
     ${sigs.length?`<section class="card"><h2>Unterschriften</h2><div class="sigs">${sigs.map(s=>`<figure><img src="${p.v[s.id]}" alt="${esc(s.title)}"><figcaption>${esc(s.title)}</figcaption></figure>`).join('')}</div></section>`:''}
     <section class="card"><h2>Herkunft</h2><dl class="kv"><dt>Angelegt</dt><dd>${esc(fmtTs(p.created))}</dd><dt>Bearbeitet</dt><dd>${esc(fmtTs(p.updated))}</dd>${p._src==='gitea'?`<dt>Quelle</dt><dd>Gitea${GIT?' · '+esc(gitHost())+' · '+esc(GIT.repo):''}</dd>`:''}${src?`<dt>Aus Datei</dt><dd>${esc(src.name)}</dd><dt>Exportiert</dt><dd>${esc(fmtTs(src.exported))}</dd>`:''}</dl></section>
