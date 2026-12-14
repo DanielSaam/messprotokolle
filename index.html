@@ -497,6 +497,9 @@ h1{letter-spacing:-.02em}
 .zin{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
 #zVh{margin:6px 0 0;min-height:1em}
 .zh{font-size:15px;margin:22px 0 8px}
+.geob{width:100%;gap:8px}.geob svg{width:20px;height:20px}.geo{background:var(--bg);box-shadow:var(--sh);border-radius:var(--r);padding:12px 14px;display:grid;gap:2px}.geo .loc{margin:0}.geoa{display:flex;flex-wrap:wrap;gap:4px 18px}.geoa .lnk{min-height:40px;padding:0;display:inline-flex;align-items:center}.geow{color:var(--bad)}
+.geoz{display:flex;align-items:center;gap:6px;margin:4px 0 0;font-size:14px}.geoz svg{width:16px;height:16px;flex:none;color:var(--acc)}.geoz a{color:var(--acc)}.geoz .sm{margin:0}
+.stepgeo{margin-top:6px}
 .zpk{background:var(--bg);box-shadow:var(--sh);border-radius:var(--r);padding:12px 14px;display:grid;gap:2px}.zpk b{font-size:17px;overflow-wrap:anywhere}
 .zpa{display:flex;gap:18px;flex-wrap:wrap}.zpb{width:100%;min-height:52px}
 .zbt{margin-top:22px;display:grid;grid-template-columns:1fr 2fr;gap:10px}.zb .kt,.zpk .kt{justify-self:start}
@@ -533,7 +536,7 @@ const ready=k=>!!(TPL[k].steps&&TPL[k].steps.length);
 const LS='mp-blitz-v1';
 const maxT=s=>s.pdf.rows.length*(s.pdf.cols||COLS).length;
 const $=id=>document.getElementById(id);
-const ICP={plus:'<path d="M12 5v14M5 12h14"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dup:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',clip:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7"/>',redo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',up:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',pen:'<path d="M16 3l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M5 21V4h12l-2.5 4L17 12H5"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',cloud:'<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8.5 4.5 4.5 0 0 1 17.5 19z"/>',meter:'<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7.5" y="7" width="9" height="4" rx="1"/><path d="M9 15h.01M12 15h.01M15 15h.01"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'};
+const ICP={plus:'<path d="M12 5v14M5 12h14"/>',gps:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dup:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',clip:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7"/>',redo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',up:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',pen:'<path d="M16 3l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M5 21V4h12l-2.5 4L17 12H5"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',cloud:'<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8.5 4.5 4.5 0 0 1 17.5 19z"/>',meter:'<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7.5" y="7" width="9" height="4" rx="1"/><path d="M9 15h.01M12 15h.01M15 15h.01"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P={};
@@ -606,6 +609,42 @@ const recs=(p,id)=>(p.v[id]||[]).filter(recFilled);
 const anlOrt=p=>String(((p.kat||'blitz')==='nsp'?p.v.ort:p.v.adr)||'').split('\n')[0].trim();
 const locH=p=>{const o=anlOrt(p);return o?`<span class="loc">${ic('pin')}<span>${esc(o)}</span></span>`:''};
 const metaT=p=>[p.v.platz,fmtD(p.v.datum)].filter(Boolean).join(' · ');
+/* ---------- GPS-Standort (Geolocation-API) ----------
+   Format {lat,lon,acc,t}: Grad mit 6 Nachkommastellen (~10 cm), Genauigkeit in m, Zeitpunkt.
+   Protokolle: p.v.gps (gehört zum Ort/zur Anlage, kein eigener Prüfpunkt, nicht im PDF), Zählerstände: z.geo. */
+const geoClean=g=>{if(!g||typeof g!=='object')return null;const la=+g.lat,lo=+g.lon;if(!isFinite(la)||!isFinite(lo)||Math.abs(la)>90||Math.abs(lo)>180||g.lat===''||g.lon==='')return null;
+  const o={lat:Math.round(la*1e6)/1e6,lon:Math.round(lo*1e6)/1e6};if(g.acc!=null&&isFinite(+g.acc)&&+g.acc>=0)o.acc=Math.round(+g.acc);if(+g.t>0)o.t=+g.t;return o};
+const geoTxt=g=>g.lat.toFixed(6)+', '+g.lon.toFixed(6);
+const geoUrl=g=>`https://www.google.com/maps/search/?api=1&query=${g.lat},${g.lon}`;
+const geoInfo=g=>[g.acc!=null?'Genauigkeit ± '+g.acc+' m':'',g.t?'erfasst '+new Date(g.t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):''].filter(Boolean).join(' · ');
+const gpsAt=p=>(p.kat||'blitz')==='nsp'?'ort':'adr'; // bei dieser Frage steht der Knopf
+const geoZeile=g=>{g=geoClean(g);return g?`<p class="geoz">${ic('pin')}<a href="${esc(geoUrl(g))}" target="_blank" rel="noopener">GPS ${esc(geoTxt(g))}</a>${g.acc!=null?`<span class="sm">± ${g.acc} m</span>`:''}</p>`:''};
+/* Standort bestimmen: einige Sekunden auf eine genaue Position warten (GPS braucht oft etwas), sonst die beste nehmen */
+function geoHol(stand){return new Promise((ok,no)=>{
+  const G=navigator.geolocation;if(!G||!window.isSecureContext){no('Dieses Gerät bzw. dieser Browser kann hier keinen Standort bestimmen.');return}
+  let best=null,id=null,fertig=false;
+  const ende=e=>{if(fertig)return;fertig=true;if(id!=null)G.clearWatch(id);clearTimeout(tm);
+    if(best)ok(best);else no(e&&e.code===1?'Kein Zugriff auf den Standort. Bitte in den Einstellungen des Browsers bzw. Telefons den Standort für diese App erlauben.'
+      :e&&e.code===2?'Der Standort ist gerade nicht verfügbar. Ist die Ortung (GPS) am Gerät eingeschaltet?':'Der Standort konnte nicht rechtzeitig bestimmt werden. Am besten am Fenster oder draußen noch einmal versuchen.')};
+  const tm=setTimeout(()=>ende({code:3}),15000);
+  try{id=G.watchPosition(pos=>{const g=geoClean({lat:pos.coords.latitude,lon:pos.coords.longitude,acc:pos.coords.accuracy,t:Date.now()});if(!g)return;
+      if(!best||(g.acc??1e9)<=(best.acc??1e9))best=g;if(stand)stand(best);if((best.acc??1e9)<=20)ende()},
+    e=>{if(e.code===1||!best&&e.code!==3)ende(e)},{enableHighAccuracy:true,maximumAge:0,timeout:15000})}catch(e){ende({code:2})}})}
+/* Feld zum Erfassen: hol() liefert den gespeicherten Standort, setz(g|null) speichert */
+function geoFeld(el,hol,setz){
+  const zeig=(lauf,fehler)=>{const g=geoClean(hol());
+    el.innerHTML=(g?`<div class="geo"><span class="loc">${ic('pin')}<span>${esc(geoTxt(g))}</span></span><span class="sm">${esc(geoInfo(g))}</span>
+      ${g.acc!=null&&g.acc>100?'<span class="sm geow">Recht ungenau – am besten draußen noch einmal bestimmen.</span>':''}
+      <div class="geoa"><a class="lnk" href="${esc(geoUrl(g))}" target="_blank" rel="noopener">Auf Karte zeigen</a><button class="lnk" data-geo="neu"${lauf?' disabled':''}>Neu bestimmen</button><button class="lnk" data-geo="weg"${lauf?' disabled':''}>Entfernen</button></div></div>`
+      :`<button class="b geob" data-geo="neu"${lauf?' disabled':''}>${ic('gps')}${lauf?'<span class="geol">Standort wird bestimmt …</span>':'Aktuellen Standort (GPS) speichern'}</button>`)
+      +(lauf&&g?'<p class="sm geol">Standort wird bestimmt …</p>':'')+(fehler?`<p class="msg err">${esc(fehler)}</p>`:'')};
+  el.onclick=async e=>{const b=e.target.closest('[data-geo]');if(!b||b.disabled)return;
+    if(b.dataset.geo==='weg'){setz(null);zeig();return}
+    zeig(true);
+    try{const g=await geoHol(x=>{const l=el.querySelector('.geol');if(l&&x.acc!=null)l.textContent='Standort wird bestimmt … (± '+x.acc+' m)'});
+      if(!el.isConnected)return;setz(g);zeig()}
+    catch(m){if(el.isConnected)zeig(false,String(m))}};
+  zeig()}
 const live=()=>Object.values(P).filter(p=>!p.deleted),trashed=()=>Object.values(P).filter(p=>p.deleted);
 const sigOk=v=>/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v||'');
 
@@ -856,10 +895,12 @@ function zValid(x){
   if(!x||typeof x!=='object'||Array.isArray(x))return null;
   if(typeof x.id!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(x.id))return null;
   const s=(k,n)=>String(x[k]??'').slice(0,n);
-  return {id:x.id,created:+x.created||+x.updated||Date.now(),updated:+x.updated||Date.now(),datum:/^\d{4}-\d\d-\d\d$/.test(x.datum||'')?x.datum:'',
+  const z={id:x.id,created:+x.created||+x.updated||Date.now(),updated:+x.updated||Date.now(),datum:/^\d{4}-\d\d-\d\d$/.test(x.datum||'')?x.datum:'',
     ort:s('ort',200),anlage:s('anlage',200),nr:s('nr',80),stand:s('stand',40),einheit:s('einheit',12),notiz:s('notiz',2000),
     foto:typeof x.foto==='string'&&/^[A-Za-z0-9_-]{1,60}$/.test(x.foto)?x.foto:'',
     prot:typeof x.prot==='string'&&/^[A-Za-z0-9_.~:@+-]{1,100}$/.test(x.prot)?x.prot:''};
+  const g=geoClean(x.geo);if(g)z.geo=g;
+  return z;
 }
 function zLoad(){Z={};try{const o=JSON.parse(localStorage.getItem(ZK)||'{}');if(o&&typeof o==='object')for(const k in o){const z=zValid(o[k]);if(z)Z[z.id]=z}}catch(e){}
   try{ZGEL=gelClean(JSON.parse(localStorage.getItem(ZGK)||'{}'))}catch(e){ZGEL={}}}
@@ -881,7 +922,7 @@ const zDelta=(z,v)=>{const a=zZahl(z.stand),b=zZahl(v.stand);if(a==null||b==null
 function zDiff(z){const v=zVorher(z),d=v&&zDelta(z,v);return d?`${d} seit ${fmtD(v.datum)||'dem letzten Stand'}`:''}
 const zProt=z=>z.prot&&P[z.prot]&&!P[z.prot].deleted?P[z.prot]:null;
 const zSort=(a,b)=>String(b.datum||'').localeCompare(String(a.datum||''))||b.created-a.created;
-function zKarte(z){const p=zProt(z),d=zDiff(z),meta=[z.nr&&'Zähler-Nr. '+z.nr,d].filter(Boolean).join(' · ');
+function zKarte(z){const p=zProt(z),d=zDiff(z),meta=[z.nr&&'Zähler-Nr. '+z.nr,d,z.geo&&'mit GPS-Standort'].filter(Boolean).join(' · ');
   return `<div class="it zc"><button class="hd" data-ze="${esc(z.id)}" aria-label="${esc(zTitel(z))} bearbeiten"><span class="zb"><span class="kt">${esc(fmtD(z.datum)||'ohne Datum')}</span><span class="nm">${esc(zTitel(z))}<span class="go" aria-hidden="true">›</span></span>
     ${z.ort&&z.anlage?`<span class="loc">${ic('pin')}<span>${esc(String(z.ort).split('\n')[0])}</span></span>`:''}<span class="zv">${esc(zStandTxt(z))}</span>${meta?`<p>${esc(meta)}</p>`:''}
     ${p?`<span class="zp">${ic('link')}<span>${esc(tp(p).name)}: ${esc(pname(p))}</span></span>`:z.prot?'<span class="zp off">verknüpftes Protokoll nicht mehr vorhanden</span>':''}</span>
@@ -929,6 +970,7 @@ function zEdit(id,pre,zurueck){
    <div><label class="lbl" for="z_nr">Zählernummer <span class="sm">(optional)</span></label><input class="in" id="z_nr" list="zNrn" autocomplete="off" enterkeyhint="next" value="${esc(z.nr)}"></div></div>
    <label class="lbl" for="z_ort">Ort</label><input class="in" id="z_ort" list="zOrte" autocomplete="off" enterkeyhint="next" placeholder="z. B. Musterstraße 1, Musterstadt" value="${esc(z.ort)}">
    <label class="lbl" for="z_anlage">Anlage</label><input class="in" id="z_anlage" list="zAnl" autocomplete="off" enterkeyhint="next" placeholder="z. B. Hauptverteilung, PV-Anlage" value="${esc(z.anlage)}">
+   <h2 class="zh">GPS-Standort <span class="sm">(optional)</span></h2><div id="zGeo"></div>
    <label class="lbl" for="z_stand">Zählerstand</label>
    <div class="zst2"><input class="in zin" id="z_stand" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0" value="${esc(z.stand)}">
     <select class="in" id="z_ein" aria-label="Einheit">${[...new Set([...ZEIN,z.einheit].filter(Boolean)),''].map(e=>`<option value="${esc(e)}"${e===z.einheit?' selected':''}>${e?esc(e):'ohne'}</option>`).join('')}</select></div>
@@ -956,8 +998,9 @@ function zEdit(id,pre,zurueck){
       $('zPw').onclick=waehle;$('zPx').onclick=()=>{z.prot='';protBox()}}
     else b.innerHTML=`${z.prot?'<p class="sm">Das bisher verknüpfte Protokoll gibt es nicht mehr.</p>':''}<button class="b zpb" id="zPw"${live().length?'':' disabled'}>${ic('link')}Mit Protokoll verknüpfen</button>${live().length?'':'<p class="sm">Noch keine Protokolle vorhanden.</p>'}`,
       $('zPw').onclick=waehle};
-  const waehle=()=>{lies();zProtWahl(z,p=>{z.prot=p.id;zAusProt(z,p);['ort','anlage'].forEach(k=>$('z_'+k).value=z[k]);protBox();vh()})};
-  fotoBox();protBox();vh();
+  const geoBox=()=>geoFeld($('zGeo'),()=>z.geo,g=>{if(g)z.geo=g;else delete z.geo});
+  const waehle=()=>{lies();zProtWahl(z,p=>{z.prot=p.id;zAusProt(z,p);['ort','anlage'].forEach(k=>$('z_'+k).value=z[k]);protBox();geoBox();vh()})};
+  fotoBox();protBox();vh();geoBox();
   ['z_datum','z_nr','z_ort','z_anlage'].forEach(k=>$(k).addEventListener('change',vh));$('z_stand').addEventListener('input',vh);$('z_ein').onchange=vh;
   const reihe=['z_nr','z_ort','z_anlage','z_stand'];reihe.forEach((k,i)=>$(k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(reihe[i+1])$(reihe[i+1]).focus();else e.target.blur()}});
   if(!ex)setTimeout(()=>{const e=$(z.ort||z.anlage?'z_stand':'z_ort');if(e&&document.activeElement===document.body)e.focus()},60);
@@ -965,7 +1008,7 @@ function zEdit(id,pre,zurueck){
   $('bkB').onclick=$('zAb').onclick=weg;
   if($('zDel'))$('zDel').onclick=()=>zLoeschen(z.id,()=>{ZED=null;neueFotos.forEach(imgDel);zurueck()});
   $('zOk').onclick=()=>{lies();const err=$('zErr');
-    const f=!z.stand?'Bitte den Zählerstand eintragen.':zZahl(z.stand)==null?'Der Zählerstand muss eine Zahl sein (z. B. 12345,6).':!z.ort&&!z.anlage&&!zProt(z)?'Bitte Ort oder Anlage angeben.':'';
+    const f=!z.stand?'Bitte den Zählerstand eintragen.':zZahl(z.stand)==null?'Der Zählerstand muss eine Zahl sein (z. B. 12345,6).':!z.ort&&!z.anlage&&!zProt(z)&&!z.geo?'Bitte Ort oder Anlage angeben.':'';
     if(f){err.hidden=false;err.textContent=f;$(!z.stand||zZahl(z.stand)==null?'z_stand':'z_ort').focus();return}
     // Fotos, die nicht mehr gebraucht werden (ersetzt oder entfernt), erst beim Speichern löschen
     [...neueFotos,...(ex&&ex.foto?[ex.foto]:[])].filter(x=>x&&x!==z.foto).forEach(imgDel);
@@ -973,8 +1016,8 @@ function zEdit(id,pre,zurueck){
     if(!zSave()){err.hidden=false;err.textContent='Speichern auf dem Gerät fehlgeschlagen.';return}
     zurueck()};
 }
-/* Ort und Anlage aus dem Protokoll übernehmen, sofern noch leer */
-function zAusProt(z,p){if(!z.ort)z.ort=anlOrt(p);if(!z.anlage){const n=pname(p);if(n!=='Ohne Namen')z.anlage=n}}
+/* Ort, Anlage und GPS-Standort aus dem Protokoll übernehmen, sofern noch leer */
+function zAusProt(z,p){if(!z.ort)z.ort=anlOrt(p);if(!z.anlage){const n=pname(p);if(n!=='Ohne Namen')z.anlage=n}if(!z.geo){const g=geoClean(p.v.gps);if(g)z.geo=g}}
 /* Protokoll aussuchen: gleiches Datum und passender Ort zuerst */
 function zProtWahl(z,cb){
   const d=$('dlg'),zo=norm(z.ort).trim(),za=norm(z.anlage).trim();
@@ -995,10 +1038,10 @@ function zAbschnitt(p){const l=zList().filter(z=>z.prot===p.id).sort(zSort);if(!
   <button class="lnk" id="zAdd">+ Zählerstand zu diesem Protokoll erfassen</button></div>`}
 /* Excel-Tabelle aller Zählerstände */
 async function zExcel(){const arr=zList().sort((a,b)=>String(a.datum||'').localeCompare(String(b.datum||''))||a.created-b.created);if(!arr.length)return;
-  const H=['Datum','Ort','Anlage','Zählernummer','Zählerstand','Einheit','Verbrauch seit letztem Stand','Letzter Stand am','Foto','Verknüpftes Protokoll','Bemerkung','Erfasst'];
+  const H=['Datum','Ort','Anlage','Zählernummer','Zählerstand','Einheit','Verbrauch seit letztem Stand','Letzter Stand am','Foto','Verknüpftes Protokoll','Bemerkung','Erfasst','GPS-Standort','Karte'];
   const rows=arr.map(z=>{const v=zVorher(z),a=zZahl(z.stand),b=v?zZahl(v.stand):null,p=zProt(z),dt=xlDate(z.datum);
-    return [dt==null?'':{n:dt,s:2},z.ort,z.anlage,z.nr,a==null?z.stand:a,z.einheit,a!=null&&b!=null?Math.round((a-b)*1000)/1000:'',v?fmtD(v.datum):'',z.foto?'ja':'',p?tp(p).name+': '+pname(p):'',z.notiz,{n:xlTs(z.created),s:4}]});
-  const nm='Zaehlerstaende_'+today()+'.xlsx';await saveFile(xlsx(H,rows,[11,28,26,16,14,8,18,14,6,34,30,16],'Zählerstände'),nm,`${arr.length} Zählerstände exportiert: ${nm}`)}
+    return [dt==null?'':{n:dt,s:2},z.ort,z.anlage,z.nr,a==null?z.stand:a,z.einheit,a!=null&&b!=null?Math.round((a-b)*1000)/1000:'',v?fmtD(v.datum):'',z.foto?'ja':'',p?tp(p).name+': '+pname(p):'',z.notiz,{n:xlTs(z.created),s:4},z.geo?geoTxt(z.geo):'',z.geo?geoUrl(z.geo):'']});
+  const nm='Zaehlerstaende_'+today()+'.xlsx';await saveFile(xlsx(H,rows,[11,28,26,16,14,8,18,14,6,34,30,16,24,40],'Zählerstände'),nm,`${arr.length} Zählerstände exportiert: ${nm}`)}
 
 /* ---------- Fotos ---------- */
 const jpgOk=d=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d||'');
@@ -1266,7 +1309,7 @@ function hub(id){
   cur=P[id];part=null;recEd=null;bars(false);const p=cur,T=tp(p);
   $('view').className='hub';
   $('view').innerHTML=`<div class="top"><button class="b" id="bkB">← Liste</button><span style="flex:1"></span><button class="b p2" id="shB">Anzeigen</button><button class="b y" id="pdB">PDF</button></div>
-  <p class="cnt">${esc(T.name)} · Projekt</p><h1>${esc(pname(p))}</h1><p class="hint">${esc([p.v.platz,p.v.ort,fmtD(p.v.datum)].filter(Boolean).join(' · ')||'Wähle aus, was du ausfüllen möchtest.')}</p>
+  <p class="cnt">${esc(T.name)} · Projekt</p><h1>${esc(pname(p))}</h1><p class="hint">${esc([p.v.platz,p.v.ort,fmtD(p.v.datum)].filter(Boolean).join(' · ')||'Wähle aus, was du ausfüllen möchtest.')}</p>${geoZeile(p.v.gps)}
   <div class="parts">${T.parts.map((x,i)=>{const f=x.id==='ort'||T.steps.some(s=>s.part===x.id&&s.type==='records')?null:prog(p,x.id);
     return `<button class="pc" data-pt="${esc(x.id)}"><span class="pn">${i+1}</span><span class="pb"><b>${esc(x.name)}</b><span class="sm">${esc(x.desc)}</span><span class="pi">${esc(x.id==='ort'?Math.round(prog(p,'ort')*100)+' % ausgefüllt':partInfo(p,x))}</span>${partExtra(p,x)?`<span class="px">${esc(partExtra(p,x))}</span>`:''}</span><span class="go">›</span></button>`}).join('')}</div>
   <p class="msg" id="smsg" hidden></p><p class="sync" id="syncL">${esc(syncTxt())}</p>`;
@@ -1308,7 +1351,7 @@ function show(id){
     h+=`<button class="rw${wide?' full':''}" data-j="${pi}" data-pt="${esc(s.part||'')}"><span class="l">${esc(s.title)}</span>${!filledV(s,p.v[s.id])&&erl(p,s)?'<span class="v e">— <span class="tag off">✓ bewusst leer</span></span>':fmtVal(s,p.v[s.id])}</button>`});
   $('view').innerHTML=`<div class="top"><button class="b" id="bkB">← ${T.parts?'Projekt':'Liste'}</button><span style="flex:1"></span><button class="b p2" id="edB">Bearbeiten</button><button class="b y" id="pdB">PDF</button></div>
   <p class="cnt">${esc([T.name,p.v.platz,p.v.adr||p.v.ort].filter(Boolean).join(' · '))}</p><h1>${esc(pname(p))}</h1>
-  <p class="hint">${p.v.datum?'Prüfung am '+esc(fmtD(p.v.datum))+' · ':''}zuletzt bearbeitet ${esc(new Date(p.updated).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</p>
+  <p class="hint">${p.v.datum?'Prüfung am '+esc(fmtD(p.v.datum))+' · ':''}zuletzt bearbeitet ${esc(new Date(p.updated).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</p>${geoZeile(p.v.gps)}
   <div class="kpi"><div><b>${Math.round(f/vs.length*100)}%</b><span>${f} von ${vs.length} Punkten</span></div><div class="${no?'bad':''}"><b>${no}</b><span>${T.parts?'n.i.O. / Nein':'„Nein“ bei Prüfpunkten'}</span></div><div><b>${k3[0]}</b><span>${k3[1]}</span></div></div>
   ${T.parts?`<p class="sm" style="margin:8px 0 0">${recs(p,'maengel').length} Mängel erfasst</p>`:''}
   ${zAbschnitt(p)}
@@ -1357,8 +1400,10 @@ function render(){
   else if(t==='ioGroup'){const o=v||{};h+=`<div class="ioh"><button class="b" id="allOk">Alle i.O.</button><button class="b" id="allClr">Leeren</button></div><div class="iol">${s.items.map(it=>`<div class="ior${o[it.id]?'':' off'}${o[it.id]==='n'?' nio':''}"><span class="iot">${it.r?`<input class="in sm2" data-t="${esc(it.id)}" placeholder="Sonstiges (optional) …" value="${esc(o[it.id+'_t'])}">`:esc(it.l)}</span><span class="iob"><button class="pill${o[it.id]==='i'?' on':''}" data-io="${esc(it.id)}" data-w="i">i.O.</button><button class="pill no${o[it.id]==='n'?' on':''}" data-io="${esc(it.id)}" data-w="n">n.i.O.</button></span>${tp(cur).steps.some(x=>x.id==='maengel')?`<button class="mg" data-mg="${esc(it.id)}">+ Als Mangel übernehmen</button>`:''}</div>`).join('')}</div>`}
   else if(t==='records')h+=recList(s);
   else if(t==='photos'){const a=v||[];h+=`<div class="phl">${a.map((x,k)=>`<div class="phr"><button class="thb" data-phv="${esc(x.id)}" aria-label="Foto ${k+1} ansehen"><img alt="" data-ph="${esc(x.id)}"></button><div class="phc"><div class="phn"><b>Foto ${k+1}</b><button class="phd" data-pdel="${k}" aria-label="Foto ${k+1} löschen">${ic('trash')}</button></div><input class="in sm2" data-cap="${k}" placeholder="Beschriftung (optional)" aria-label="Beschriftung Foto ${k+1}" enterkeyhint="done" value="${esc(x.cap)}"></div></div>`).join('')||`<div class="phe">${ic('cam')}<b>Noch keine Fotos</b><span>Aufnehmen oder aus der Galerie wählen – mit Beschriftung im PDF-Anhang.</span></div>`}</div>${photoBtns()}<p class="msg" id="phM" hidden></p>`}
+  if(s.id===gpsAt(cur))h+=`<div class="stepgeo"><h2 class="zh">GPS-Standort <span class="sm">(optional, nicht im PDF)</span></h2><div id="geoP"></div></div>`;
   if(!filledV(s,v))h+=erlBox(s);
   $('view').innerHTML=h;bind(s);bindErl(s);window.scrollTo(0,0);
+  if($('geoP')){const p=cur;geoFeld($('geoP'),()=>p.v.gps,g=>{if(cur!==p)return;if(g)p.v.gps=g;else delete p.v.gps;touch()})}
 }
 const erlBox=s=>`<label class="erl"><input type="checkbox" id="erlC"${erl(cur,s)?' checked':''}><span><b>Fertig – bewusst leer gelassen</b><span class="sm">Zählt dann als erledigt. Im PDF bleibt das Feld leer.</span></span></label>`;
 function erlSet(s,on){cur.ok=cur.ok||{};if(on)cur.ok[s.id]=1;else delete cur.ok[s.id];if(!Object.keys(cur.ok).length)delete cur.ok;touch()}
