@@ -3,6 +3,7 @@
    Ablage im Repository, unterhalb des gewählten Ordners (Standard „messprotokolle“):
      <ordner>/protokolle/<id>.json   ein Protokoll – oder ein Löschvermerk {id, geloescht}
      <ordner>/zaehler/<id>.json      ein Zählerstand – oder ein Löschvermerk {id, geloescht}
+     <ordner>/anlagen/<id>.json      ein Eintrag im Anlagenkatalog – oder ein Löschvermerk {id, geloescht}
      <ordner>/fotos/<id>.jpg         ein Foto (einmal hochgeladen, danach unverändert)
      <ordner>/geraete.json           die Messgeräte-Liste
      <ordner>/fotos-unbenutzt.json   Fotos, die kein Datensatz mehr verwendet, mit Zeitpunkt – gelöscht erst nach 30 Tagen
@@ -77,7 +78,7 @@ function gitea(e,f){
   };
 }
 
-const PROT=/^(protokolle|zaehler)\/([A-Za-z0-9_.~:@+-]{1,100})\.json$/,FOTO=/^fotos\/([A-Za-z0-9_-]{1,60})\.jpg$/;
+const PROT=/^(protokolle|zaehler|anlagen)\/([A-Za-z0-9_.~:@+-]{1,100})\.json$/,FOTO=/^fotos\/([A-Za-z0-9_-]{1,60})\.jpg$/;
 const FOTO_FRIST=30*864e5; // unbenutzte Fotos so lange auf dem Server behalten
 const PAKET=2e6; // höchstens so viele Zeichen Base64 pro Commit
 

@@ -61,6 +61,16 @@ Fehlt ein Vordruck, kann man trotzdem Protokolle ausfüllen – erst beim PDF-Er
 
 Auf der Startseite führt **Zählerstände** zu einer eigenen Liste. Jeder Stand wird einzeln erfasst: Datum, Ort, Anlage, Zählerstand (mit Einheit), optional Zählernummer, Foto und Bemerkung. Über **Mit Protokoll verknüpfen** lässt sich ein Stand einem Protokoll zuordnen (z. B. der Messung, bei der abgelesen wurde) – dann steht er auch in der Ansicht des Protokolls. Gibt es zum selben Zähler (gleiche Zählernummer, sonst gleicher Ort und gleiche Anlage) einen früheren Stand, zeigt die App die Differenz. Alle Stände lassen sich als Excel-Tabelle exportieren. Zählerstände sind in Export/Import, im Gitea-Abgleich (`<ordner>/zaehler/`) und im Archiv enthalten.
 
+## Anlagenkatalog
+
+Auf der Startseite führt **Anlagenkatalog** zu einer Liste fester Angaben je Anlage: Anlage, Ort, Kennzeichen/Techn. Platz, GPS-Standort und **Besonderheiten** (z. B. Zugang, Schlüssel, Ansprechpartner, Gefahren). Zusätzlich merkt sich ein Eintrag Vordruck-Angaben, die zur Anlage gehören (Blitzschutz: Prüfungsnachweis der …, Nutzung, Bauart, Dach, Werkstoff, Ableitungen, Erdung, Dokumentation, Normen, Schutzklasse; Niederspannung: Auftraggeber, VNB, Netzspannung, Netz), sobald er aus einem Protokoll aufgenommen wurde.
+
+- **Neues Protokoll:** Nach der Wahl der Protokollart lässt sich eine Anlage aus dem Katalog wählen – die Angaben stehen dann gleich im Protokoll. Oder „Ohne Katalog – leeres Protokoll“.
+- **Im Protokoll** (an der Ortsfrage und in der Ansicht): **Aus Katalog übernehmen** oder **In Katalog aufnehmen**. Steht im Protokoll schon etwas anderes, fragt die App, ob alles oder nur leere Felder gefüllt werden sollen. Ist ein Protokoll verknüpft, zeigt es die Besonderheiten der Anlage an; „Katalog aus Protokoll aktualisieren“ übernimmt geänderte Angaben zurück in den Katalog.
+- Aus einem Katalogeintrag startet **Neues Protokoll für diese Anlage** direkt ein Protokoll; dort stehen auch alle Protokolle zu dieser Anlage.
+
+Der Katalog ist in Export/Import und im Gitea-Abgleich (`<ordner>/anlagen/`) enthalten, erscheint aber nicht im PDF.
+
 ## GPS-Standort
 
 Beim Zählerstand und im Protokoll (Blitzschutz: Frage „1.2 Straße, PLZ, Ort“, Niederspannung: „Ort“ unter Örtlichkeit) gibt es den Knopf **Aktuellen Standort (GPS) speichern**. Die App wartet ein paar Sekunden auf eine möglichst genaue Position und speichert Breite, Länge, Genauigkeit und Uhrzeit. **Auf Karte zeigen** öffnet die Stelle in Google Maps (auf dem Handy in der Karten-App) – praktisch, um den Verteiler beim nächsten Mal wiederzufinden. Beim ersten Mal fragt der Browser, ob die App den Standort verwenden darf. Der Standort erscheint nicht im PDF, ist aber in Export/Import, im Gitea-Abgleich, in der Excel-Tabelle der Zählerstände und im Archiv enthalten. Ein mit einem Protokoll verknüpfter Zählerstand übernimmt dessen Standort, wenn er noch keinen eigenen hat.
@@ -69,7 +79,7 @@ Beim Zählerstand und im Protokoll (Blitzschutz: Frage „1.2 Straße, PLZ, Ort�
 
 - Die Protokolle liegen **nur auf dem jeweiligen Handy** (im Browser-Speicher der App).
 - **Browserdaten löschen oder App deinstallieren löscht die Protokolle.** Deshalb regelmäßig **Exportieren** und die Datei z. B. in OneDrive ablegen. Die App zeigt unten an, wie viele Protokolle seit dem letzten Export geändert wurden.
-- Jeder Kollege hat seine eigenen Protokolle. Weitergeben geht über Export/Import (enthält Protokolle, Zählerstände, Fotos und Messgeräte – keine Vordrucke).
+- Jeder Kollege hat seine eigenen Protokolle. Weitergeben geht über Export/Import (enthält Protokolle, Zählerstände, Anlagenkatalog, Fotos und Messgeräte – keine Vordrucke).
 - Gelöschte Protokolle liegen 30 Tage im **Papierkorb** (Link unten auf der Startseite) und lassen sich wiederherstellen.
 
 ## Frühere Stände auf diesem Gerät
@@ -101,7 +111,7 @@ Gut zu wissen:
 
 ## Abgleich über eigenen Gitea-Server (optional)
 
-Wer einen eigenen Gitea-Server hat, kann Protokolle, Zählerstände, Fotos und Messgeräte automatisch zwischen seinen Geräten abgleichen (z. B. Handy und Tablet). Jede Person trägt ihren **eigenen** Server und ihr **eigenes** Repository ein – in der App ist nichts fest eingestellt. Ohne Einrichtung bleibt alles wie bisher nur auf dem Gerät.
+Wer einen eigenen Gitea-Server hat, kann Protokolle, Zählerstände, Anlagenkatalog, Fotos und Messgeräte automatisch zwischen seinen Geräten abgleichen (z. B. Handy und Tablet). Jede Person trägt ihren **eigenen** Server und ihr **eigenes** Repository ein – in der App ist nichts fest eingestellt. Ohne Einrichtung bleibt alles wie bisher nur auf dem Gerät.
 
 1. In Gitea ein **privates** Repository anlegen (oder ein vorhandenes nehmen, z. B. das von „Arbeitstag“ – die Protokolle landen in einem eigenen Ordner).
 2. Gitea → Profilbild → **Einstellungen → Anwendungen → Token generieren**, Berechtigung **repository: Lesen und Schreiben**.
