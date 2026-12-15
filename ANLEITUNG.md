@@ -69,7 +69,7 @@ Auf der Startseite führt **Anlagenkatalog** zu einer Liste fester Angaben je An
 - **Im Protokoll** (an der Ortsfrage und in der Ansicht): **Aus Katalog übernehmen** oder **In Katalog aufnehmen**. Steht im Protokoll schon etwas anderes, fragt die App, ob alles oder nur leere Felder gefüllt werden sollen. Ist ein Protokoll verknüpft, zeigt es die Besonderheiten der Anlage an; „Katalog aus Protokoll aktualisieren“ übernimmt geänderte Angaben zurück in den Katalog.
 - Aus einem Katalogeintrag startet **Neues Protokoll für diese Anlage** direkt ein Protokoll; dort stehen auch alle Protokolle zu dieser Anlage.
 
-Der Katalog ist in Export/Import und im Gitea-Abgleich (`<ordner>/anlagen/`) enthalten, erscheint aber nicht im PDF.
+Der Katalog ist in Export/Import, im Gitea-Abgleich (`<ordner>/anlagen/`) und im PC-Archiv (Reiter „Anlagenkatalog“, verknüpfte Protokolle zeigen die Anlage mit Besonderheiten) enthalten, erscheint aber nicht im PDF.
 
 ## GPS-Standort
 

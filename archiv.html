@@ -201,7 +201,7 @@ table.mx{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric
 .gdlg .msg{margin:12px 0 0}.gdlg .msg.err,.gerr{color:var(--bad,#c42b1c)}
 .vt{margin-bottom:14px}.vt button{padding:8px 16px}
 .zfb{border:0;padding:0;background:none;cursor:zoom-in}.zfb img{width:56px;height:56px;object-fit:cover;border-radius:8px;display:block;background:var(--card)}
-table.zt th{padding:10px 12px}table.zt th.n{text-align:right}
+table.zt th{padding:10px 12px}.pre{white-space:pre-wrap}table.at td{vertical-align:top;min-width:120px}table.zt th.n{text-align:right}
 </style>
 </head>
 <body>
@@ -295,16 +295,18 @@ function chkRec(r){const o={};if(!r)return o;
   return o}
 
 /* ---------- Speicher des Archivs (nur auf diesem PC) ---------- */
-let IDB=null,P={},Z={},FILES={},DIR=null,LATEST=0;
+let IDB=null,P={},Z={},A={},FILES={},DIR=null,LATEST=0;
 const IMGC=new Map();
 const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-function idbOpen(){return new Promise((ok,no)=>{const r=indexedDB.open('messarchiv',2);
-  r.onupgradeneeded=()=>{const d=r.result,neu=(n,o)=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};neu('kv');neu('files',{keyPath:'name'});neu('p',{keyPath:'id'});neu('img');neu('z',{keyPath:'id'})};
-  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function idbOpen(){return new Promise((ok,no)=>{const r=indexedDB.open('messarchiv',3);
+  r.onupgradeneeded=()=>{const d=r.result,neu=(n,o)=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,o)};neu('kv');neu('files',{keyPath:'name'});neu('p',{keyPath:'id'});neu('img');neu('z',{keyPath:'id'});neu('a',{keyPath:'id'})};
+  // neuere Fassung in einem anderen Tab: dieser Tab gibt die Datenbank frei und lädt neu
+  r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();location.reload()};ok(d)};r.onerror=()=>no(r.error);
+  r.onblocked=()=>{const m=document.getElementById('msg');if(m){m.hidden=false;m.className='msg err';m.textContent='Das Archiv ist noch in einem anderen Tab mit älterer Fassung offen – bitte diesen Tab schließen.'}}})}
 const os=(n,m)=>IDB.transaction(n,m).objectStore(n);
 async function loadAll(){
-  const [ps,fs,zs]=await Promise.all([rq(os('p').getAll()),rq(os('files').getAll()),rq(os('z').getAll())]);
-  P={};ps.forEach(p=>P[p.id]=p);Z={};zs.forEach(z=>Z[z.id]=z);FILES={};fs.forEach(f=>FILES[f.name]=f);
+  const [ps,fs,zs,as]=await Promise.all([rq(os('p').getAll()),rq(os('files').getAll()),rq(os('z').getAll()),rq(os('a').getAll())]);
+  P={};ps.forEach(p=>P[p.id]=p);Z={};zs.forEach(z=>Z[z.id]=z);A={};as.forEach(a=>A[a.id]=a);FILES={};fs.forEach(f=>FILES[f.name]=f);
   DIR=await rq(os('kv').get('dir'))||null;GFOTO=await rq(os('kv').get('gfoto'))||{};calcLatest();
 }
 function calcLatest(){LATEST=Math.max(0,...Object.values(FILES).filter(f=>f.n>0).map(f=>f.exported||0))}
@@ -335,10 +337,15 @@ async function ingest(name,lm,size,text){
     const old=Z[z.id],seen=Math.max(old?old._seen||0:0,exported);
     if(!old||z.updated>old.updated){Z[z.id]={...z,_src:name,_seen:seen,...(old&&old._git?{_git:1,_weg:0}:{})};old?meta.upd++:meta.neu++;zput.push(Z[z.id])}
     else if(seen!==old._seen){old._seen=seen;zput.push(old)}}
-  if(!arr&&zput.length)meta.err='';
+  // Anlagenkatalog (seit Dezember 2026 in der Sicherung)
+  const aput=[];if(j&&Array.isArray(j.anlagen))for(const x of j.anlagen){const a=validA(x);if(!a)continue;meta.n++;
+    const old=A[a.id],seen=Math.max(old?old._seen||0:0,exported);
+    if(!old||a.updated>old.updated){A[a.id]={...a,_src:name,_seen:seen,...(old&&old._git?{_git:1,_weg:0}:{})};old?meta.upd++:meta.neu++;aput.push(A[a.id])}
+    else if(seen!==old._seen){old._seen=seen;aput.push(old)}}
+  if(!arr&&(zput.length||aput.length))meta.err='';
   const fotos=j&&j.fotos&&typeof j.fotos==='object'?Object.entries(j.fotos).filter(([k,d])=>jpgOk(d)):[];
-  await new Promise((ok,no)=>{const tx=IDB.transaction(['p','files','img','z'],'readwrite');
-    put.forEach(p=>tx.objectStore('p').put(p));zput.forEach(z=>tx.objectStore('z').put(z));fotos.forEach(([k,d])=>{tx.objectStore('img').put(d,k);IMGC.delete(k)});tx.objectStore('files').put(meta);
+  await new Promise((ok,no)=>{const tx=IDB.transaction(['p','files','img','z','a'],'readwrite');
+    put.forEach(p=>tx.objectStore('p').put(p));zput.forEach(z=>tx.objectStore('z').put(z));aput.forEach(a=>tx.objectStore('a').put(a));fotos.forEach(([k,d])=>{tx.objectStore('img').put(d,k);IMGC.delete(k)});tx.objectStore('files').put(meta);
     tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error)});
   FILES[name]=meta;calcLatest();return meta;
 }
@@ -386,11 +393,17 @@ async function gitRead(){
     const alt=await rq(os('kv').get('gsha'))||{},neu={},fotos={},todo=[];
     for(const path in baum){if(!path.startsWith(vor))continue;const rel=path.slice(vor.length);
       let m=/^fotos\/([A-Za-z0-9_-]{1,60})\.jpg$/.exec(rel);if(m){fotos[m[1]]=baum[path];continue}
-      m=/^(?:protokolle|zaehler)\/(.{1,100})\.json$/.exec(rel);if(!m)continue;neu[rel]=baum[path];if(alt[rel]!==baum[path])todo.push([rel,m[1],baum[path]])}
-    const put=[],zput=[];
+      m=/^(?:protokolle|zaehler|anlagen)\/(.{1,100})\.json$/.exec(rel);if(!m)continue;neu[rel]=baum[path];if(alt[rel]!==baum[path])todo.push([rel,m[1],baum[path]])}
+    const put=[],zput=[],aput=[];
     for(let i=0;i<todo.length;i++){const [rel,id,sha]=todo[i];if(i%10===0)say(`Gitea wird gelesen … ${i} von ${todo.length} Protokollen`);
       let j=null;try{j=JSON.parse(Abgleich.vonB64(await sp.blob(sha)))}catch(e){j=null}
       if(!j||j.id!==id){bad++;delete neu[rel];continue}
+      if(rel.startsWith('anlagen/')){const old=A[id];
+        if(+j.geloescht>0&&j.anlage===undefined&&j.ort===undefined){if(old&&!old._weg){old._git=1;old._weg=+j.geloescht;aput.push(old)}continue}
+        const a=validA(j);if(!a){bad++;delete neu[rel];continue}
+        if(!old||a.updated>=(old.updated||0)){A[id]={...a,_src:'gitea',_seen:old?old._seen||0:0,_git:1,_weg:0};aput.push(A[id])}
+        else if(!old._git){old._git=1;old._weg=0;aput.push(old)}
+        continue}
       if(rel.startsWith('zaehler/')){const old=Z[id];
         if(+j.geloescht>0&&j.stand===undefined){if(old&&!old._weg){old._git=1;old._weg=+j.geloescht;zput.push(old)}continue}
         const z=validZ(j);if(!z){bad++;delete neu[rel];continue}
@@ -404,7 +417,7 @@ async function gitRead(){
       if(!old||p.updated>=(old.updated||0)){if(weg&&!(old&&old._weg))nDel++;else if(!old)nNew++;else if(p.updated>(old.updated||0))nUpd++;
         P[id]={...p,_src:'gitea',_seen:old?old._seen||0:0,_git:1,_weg:weg};put.push(P[id])}
       else if(!old._git){old._git=1;old._weg=0;put.push(old)}}
-    await new Promise((ok,no)=>{const tx=IDB.transaction(['p','kv','z'],'readwrite');put.forEach(p=>tx.objectStore('p').put(p));zput.forEach(z=>tx.objectStore('z').put(z));
+    await new Promise((ok,no)=>{const tx=IDB.transaction(['p','kv','z','a'],'readwrite');put.forEach(p=>tx.objectStore('p').put(p));zput.forEach(z=>tx.objectStore('z').put(z));aput.forEach(a=>tx.objectStore('a').put(a));
       tx.objectStore('kv').put(neu,'gsha');tx.objectStore('kv').put(fotos,'gfoto');tx.oncomplete=ok;tx.onerror=tx.onabort=()=>no(tx.error)});
     GFOTO=fotos;gitT=Date.now();gitErr='';
     gitMsg=(nNew||nUpd||nDel?[nNew&&`${nNew} neu`,nUpd&&`${nUpd} aktualisiert`,nDel&&`${nDel} gelöscht`].filter(Boolean).join(', '):'Keine Änderungen')+(bad?` · ${bad} Datei${bad>1?'en':''} nicht lesbar`:'');
@@ -536,9 +549,9 @@ function banner(){
 function bindBanner(){if($('permB'))$('permB').onclick=()=>scan(false)}
 function foot(){return `<div class="foot"><span>Nur lesen – Änderungen macht man in der Handy-App${GIT?'':' und exportiert neu'}.</span><span>Die Daten liegen nur auf diesem PC (im Browser).</span><button class="lnk" id="clrB">Archiv leeren …</button></div>`}
 function bindFoot(){if($('clrB'))$('clrB').onclick=async()=>{
-  if(!confirm('Alle eingelesenen Protokolle, Zählerstände und Fotos aus dem Archiv auf diesem PC entfernen?\n\nDie Sicherungsdateien im Ordner und die Daten in Gitea bleiben erhalten und können jederzeit neu eingelesen werden.'))return;
-  await new Promise(ok=>{const tx=IDB.transaction(['p','files','img','kv','z'],'readwrite');['p','files','img','z'].forEach(n=>tx.objectStore(n).clear());tx.objectStore('kv').delete('gsha');tx.oncomplete=ok;tx.onerror=ok});
-  P={};Z={};FILES={};IMGC.clear();LATEST=0;lastScan=null;scanMsg='';head();route()}}
+  if(!confirm('Alle eingelesenen Protokolle, Zählerstände, Anlagen und Fotos aus dem Archiv auf diesem PC entfernen?\n\nDie Sicherungsdateien im Ordner und die Daten in Gitea bleiben erhalten und können jederzeit neu eingelesen werden.'))return;
+  await new Promise(ok=>{const tx=IDB.transaction(['p','files','img','kv','z','a'],'readwrite');['p','files','img','z','a'].forEach(n=>tx.objectStore(n).clear());tx.objectStore('kv').delete('gsha');tx.oncomplete=ok;tx.onerror=ok});
+  P={};Z={};A={};FILES={};IMGC.clear();LATEST=0;lastScan=null;scanMsg='';head();route()}}
 
 function emptyState(){
   const st=PERM;
@@ -558,7 +571,7 @@ function emptyState(){
 /* ---------- Zählerstände (aus der Sicherung bzw. Gitea zaehler/<id>.json) ---------- */
 function validZ(x){if(!x||typeof x!=='object'||Array.isArray(x)||typeof x.id!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(x.id))return null;
   const t=k=>String(x[k]??'');return {id:x.id,created:+x.created||+x.updated||0,updated:+x.updated||0,datum:/^\d{4}-\d\d-\d\d$/.test(x.datum||'')?x.datum:'',
-    ort:t('ort'),anlage:t('anlage'),nr:t('nr'),stand:t('stand'),einheit:t('einheit'),notiz:t('notiz'),foto:/^[A-Za-z0-9_-]{1,60}$/.test(x.foto||'')?x.foto:'',prot:t('prot')}}
+    ort:t('ort'),anlage:t('anlage'),nr:t('nr'),stand:t('stand'),einheit:t('einheit'),notiz:t('notiz'),foto:/^[A-Za-z0-9_-]{1,60}$/.test(x.foto||'')?x.foto:'',prot:t('prot'),...(x.geo&&typeof x.geo==='object'?{geo:x.geo}:{})}}
 const zWeg=z=>z._git?!!z._weg:!!(LATEST&&(z._seen||0)<LATEST);
 const zAlle=()=>Object.values(Z).filter(z=>!zWeg(z));
 const zZahl=s=>{let t=String(s||'').replace(/[\s ']/g,'');if(!/^-?\d/.test(t))return null;
@@ -575,9 +588,9 @@ let ZQ='';
 /* GPS-Standort aus der App ({lat,lon,acc,t}) als Link zur Karte */
 const geoA=g=>{if(!g||typeof g!=='object')return '';const la=+g.lat,lo=+g.lon;if(g.lat==null||g.lon==null||!isFinite(la)||!isFinite(lo)||Math.abs(la)>90||Math.abs(lo)>180)return '';
   return `<a href="https://www.google.com/maps/search/?api=1&query=${la},${lo}" target="_blank" rel="noopener">${esc(la.toFixed(6)+', '+lo.toFixed(6))}</a>${isFinite(+g.acc)&&g.acc!=null?` <span class="t2">± ${Math.round(+g.acc)} m</span>`:''}`};
-function zTabs(a){const n=zAlle().length;if(!n&&a==='p')return '';
-  return `<div class="seg vt" role="tablist"><button data-tab="p" class="${a==='p'?'on':''}" role="tab" aria-selected="${a==='p'}">Protokolle</button><button data-tab="z" class="${a==='z'?'on':''}" role="tab" aria-selected="${a==='z'}">Zählerstände (${n})</button></div>`}
-function bindTabs(){document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.tab==='z'?'#z':''})}
+function zTabs(a){const n=zAlle().length,na=aAlle().length;if(!n&&!na&&a==='p')return '';const t=(k,l)=>`<button data-tab="${k}" class="${a===k?'on':''}" role="tab" aria-selected="${a===k}">${l}</button>`;
+  return `<div class="seg vt" role="tablist">${t('p','Protokolle')}${n||a==='z'?t('z',`Zählerstände (${n})`):''}${na||a==='a'?t('a',`Anlagenkatalog (${na})`):''}</div>`}
+function bindTabs(){document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const k=b.dataset.tab;location.hash=k==='p'?'':'#'+k})}
 function zListe(){
   const all=zAlle(),terms=norm(ZQ).split(/\s+/).filter(Boolean);
   const arr=all.filter(z=>{if(!terms.length)return true;const p=zProt(z);return terms.every(t=>norm([fmtD(z.datum),z.ort,z.anlage,z.nr,z.stand,z.notiz,p?pname(p):''].join(' ')).includes(t))})
@@ -597,6 +610,38 @@ function zListe(){
 }
 function zKarte(pid){const l=zAlle().filter(z=>z.prot===pid).sort((a,b)=>String(a.datum).localeCompare(String(b.datum)));if(!l.length)return '';
   return `<section class="card"><h2>Zählerstände<span class="t2">${l.length}</span></h2><dl class="kv">${l.map(z=>`<dt>${esc(fmtD(z.datum))}</dt><dd><b>${esc(zStandTxt(z))}</b>${z.foto?` <button class="lnk" data-zfoto="${esc(z.foto)}" data-cap="${esc(zStandTxt(z))}">Foto</button>`:''}<div class="t2">${esc([first(z.anlage)||first(z.ort),z.nr&&'Nr. '+z.nr].filter(Boolean).join(' · '))}</div></dd>`).join('')}</dl></section>`}
+
+/* ---------- Anlagenkatalog (aus der Sicherung bzw. Gitea anlagen/<id>.json) ---------- */
+function validA(x){if(!x||typeof x!=='object'||Array.isArray(x)||typeof x.id!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(x.id))return null;
+  const t=k=>String(x[k]??'');const a={id:x.id,created:+x.created||+x.updated||0,updated:+x.updated||0,ort:t('ort'),anlage:t('anlage'),kennz:t('kennz'),besond:t('besond')};
+  if(x.geo&&typeof x.geo==='object')a.geo=x.geo;if(x.fx&&typeof x.fx==='object'&&!Array.isArray(x.fx))a.fx=x.fx;return a}
+const aWeg=a=>a._git?!!a._weg:!!(LATEST&&(a._seen||0)<LATEST);
+const aAlle=()=>Object.values(A).filter(a=>!aWeg(a));
+const aTitel=a=>first(a.anlage)||first(a.ort)||'Anlage ohne Namen';
+const aProts=a=>Object.values(P).filter(p=>p.v&&p.v.anl===a.id&&!(p._git?p._weg:p.deleted)).sort((x,y)=>String(y.v.datum||'').localeCompare(String(x.v.datum||'')));
+/* Weitere Vordruck-Angaben je Protokollart: Titel und Auswahl-Beschriftung aus den Vordruck-Schritten */
+function aFx(a){const out=[];for(const k in (a.fx||{})){const T=TPL[k],o=a.fx[k];if(!T||!o||typeof o!=='object')continue;
+  for(const f in o){const s=(T.steps||[]).find(x=>x.id===f),v=o[f],l=x=>{const op=s&&s.opts&&s.opts.find(y=>y.v===x);return op?op.l:String(x)};
+    out.push([T.name,s?String(s.title).replace(/^[\d.]+\s+/,''):f,Array.isArray(v)?v.map(l).join(', '):l(v)])}}return out}
+let AQ='';
+function aListe(){
+  const all=aAlle(),terms=norm(AQ).split(/\s+/).filter(Boolean);
+  const arr=all.filter(a=>!terms.length||terms.every(t=>norm([a.anlage,a.ort,a.kennz,a.besond,...aFx(a).map(x=>x[2])].join(' ')).includes(t)))
+    .sort((a,b)=>aTitel(a).localeCompare(aTitel(b),'de',{numeric:true}));
+  const body=arr.map(a=>{const ps=aProts(a),fx=aFx(a);return `<tr class="zr"><td><div class="t1">${esc(aTitel(a))}</div>${a.kennz?`<div class="t2">${esc(a.kennz)}</div>`:''}</td><td>${esc(a.anlage?a.ort:'')}${geoA(a.geo)?`<div class="t2">GPS ${geoA(a.geo)}</div>`:''}</td>
+    <td class="pre">${a.besond?esc(a.besond):'<span class="t2">–</span>'}</td>
+    <td>${fx.length?fx.map(x=>`<div><span class="t2">${esc(x[1])}:</span> ${esc(x[2])}</div>`).join(''):'<span class="t2">–</span>'}</td>
+    <td>${ps.length?ps.slice(0,8).map(p=>`<div><a href="#p=${encodeURIComponent(p.id)}">${esc(fmtD(p.v.datum)||pname(p))}</a> <span class="t2">${esc(TPL[p.kat||'blitz'].name)}</span></div>`).join('')+(ps.length>8?`<div class="t2">+ ${ps.length-8} weitere</div>`:''):'<span class="t2">–</span>'}</td></tr>`}).join('');
+  $('view').innerHTML=`${banner()}<p class="msg" id="msg" hidden></p>${zTabs('a')}
+  <div class="tools"><input class="srch" id="aq" type="search" placeholder="Suchen: Anlage, Ort, Kennzeichen, Besonderheiten …" value="${esc(AQ)}" aria-label="Anlagen durchsuchen"><span class="cnt">${arr.length} von ${all.length}</span></div>
+  <div class="tw"><table class="list zt at"><thead><tr><th>Anlage</th><th>Ort</th><th>Besonderheiten</th><th>Weitere Angaben</th><th>Protokolle</th></tr></thead>
+  <tbody>${body||'<tr><td colspan="5" class="none">Keine Anlagen für diese Auswahl.</td></tr>'}</tbody></table></div>${foot()}`;
+  bindBanner();bindFoot();bindTabs();
+  const q=$('aq');q.oninput=()=>{AQ=q.value;const pos=q.selectionStart;aListe();const n=$('aq');n.focus();n.setSelectionRange(pos,pos)};
+}
+/* Karte in der Detailansicht eines Protokolls */
+function aKarte(p){const a=p.v&&typeof p.v.anl==='string'?A[p.v.anl]:null;if(!a||aWeg(a))return '';
+  return `<section class="card"><h2>Anlagenkatalog</h2><dl class="kv"><dt>Anlage</dt><dd><a href="#a">${esc(aTitel(a))}</a>${a.kennz?`<div class="t2">${esc(a.kennz)}</div>`:''}</dd>${a.anlage&&a.ort?`<dt>Ort</dt><dd>${esc(a.ort)}</dd>`:''}${geoA(a.geo)?`<dt>GPS</dt><dd>${geoA(a.geo)}</dd>`:''}${a.besond?`<dt>Besonderheiten</dt><dd class="pre">${esc(a.besond)}</dd>`:''}</dl></section>`}
 
 /* ---------- Detailansicht ---------- */
 let SHOWE=store.get('showE',false),GAL=[];
@@ -690,7 +735,7 @@ function detail(id){
     <section class="card"><h2>${ic('list')}Alle Prüfpunkte<label class="chk" style="margin-left:auto;font-weight:400;font-size:13px"><input type="checkbox" id="shE"${SHOWE?' checked':''}>Leere Punkte zeigen</label></h2>${secs||'<p class="t2">Noch nichts ausgefüllt.</p>'}</section>
   </div>
   <aside class="aside"><section class="card"><h2>${ic('info')}Kenndaten</h2><dl class="kv">${kv.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}${geoA(p.v.gps)?`<dt>GPS-Standort</dt><dd>${geoA(p.v.gps)}</dd>`:''}</dl></section>
-    ${zKarte(p.id)}
+    ${aKarte(p)}${zKarte(p.id)}
     ${sigs.length?`<section class="card"><h2>Unterschriften</h2><div class="sigs">${sigs.map(s=>`<figure><img src="${p.v[s.id]}" alt="${esc(s.title)}"><figcaption>${esc(s.title)}</figcaption></figure>`).join('')}</div></section>`:''}
     <section class="card"><h2>Herkunft</h2><dl class="kv"><dt>Angelegt</dt><dd>${esc(fmtTs(p.created))}</dd><dt>Bearbeitet</dt><dd>${esc(fmtTs(p.updated))}</dd>${p._src==='gitea'?`<dt>Quelle</dt><dd>Gitea${GIT?' · '+esc(gitHost())+' · '+esc(GIT.repo):''}</dd>`:''}${src?`<dt>Aus Datei</dt><dd>${esc(src.name)}</dd><dt>Exportiert</dt><dd>${esc(fmtTs(src.exported))}</dd>`:''}</dl></section>
   </aside></div>${foot()}`;
@@ -726,6 +771,7 @@ let PERM='none';
 async function route(){
   closeLb();PERM=await dirState();
   if(location.hash==='#z'){detailKeys=null;zListe();return}
+  if(location.hash==='#a'){detailKeys=null;aListe();return}
   const m=/^#p=(.+)$/.exec(location.hash);
   if(m&&P[decodeURIComponent(m[1])]){if(!VIS.length){ROWS=Object.values(P).map(rowOf);VIS=filtered().sort((a,b)=>cmp('datum')(b,a)).map(r=>r.id)}detail(decodeURIComponent(m[1]))}
   else{detailKeys=null;list()}
