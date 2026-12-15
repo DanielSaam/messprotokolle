@@ -485,7 +485,7 @@ h1{letter-spacing:-.02em}
 .sya summary{cursor:pointer;color:var(--acc);font-weight:600}
 .sya pre{font-size:12px;background:var(--card);padding:8px 10px;border-radius:10px;overflow:auto;color:var(--ink)}
 /* Zählerstände */
-.qa{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qa{grid-template-columns:repeat(2,minmax(0,1fr))}@media(min-width:720px){.qa{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .qa .b{position:relative}
 @media(max-width:560px){.qa .b{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:10px 12px;min-height:74px}.qa .b .wn{position:absolute;top:8px;right:10px}}
 .zc .hd{display:flex;gap:12px;align-items:flex-start}
@@ -500,6 +500,14 @@ h1{letter-spacing:-.02em}
 .geob{width:100%;gap:8px}.geob svg{width:20px;height:20px}.geo{background:var(--bg);box-shadow:var(--sh);border-radius:var(--r);padding:12px 14px;display:grid;gap:2px}.geo .loc{margin:0}.geoa{display:flex;flex-wrap:wrap;gap:4px 18px}.geoa .lnk{min-height:40px;padding:0;display:inline-flex;align-items:center}.geow{color:var(--bad)}
 .geoz{display:flex;align-items:center;gap:6px;margin:4px 0 0;font-size:14px}.geoz svg{width:16px;height:16px;flex:none;color:var(--acc)}.geoz a{color:var(--acc)}.geoz .sm{margin:0}
 .stepgeo{margin-top:6px}
+.akb .zpa{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:2px}.akb .zpa .lnk{min-height:36px}
+.stepanl{margin-top:18px}.asec:empty{display:none}.asec{margin-top:14px}
+.akb{background:var(--bg);box-shadow:var(--sh);border-radius:var(--r);padding:12px 14px;display:grid;gap:6px}.akb>b{font-size:17px;overflow-wrap:anywhere}.akb .kt{justify-self:start;display:inline-flex;align-items:center;gap:6px}.akb .kt svg{width:15px;height:15px}.akb .g{margin-top:4px}.akb .sm{margin:0}
+.abes{border-left:3px solid light-dark(#a35200,#ffb86b);padding:4px 0 4px 10px;display:grid;gap:2px}.abes span{white-space:pre-wrap;overflow-wrap:anywhere}
+.abk{display:block;margin-top:6px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}.ac2 .geoz{padding:0 16px}
+.afx{background:var(--bg);box-shadow:var(--sh);border-radius:var(--r);padding:10px 14px;display:grid;gap:6px;margin-bottom:10px}.afx .kt{justify-self:start}.afx>div{display:grid}.afx>div .sm{margin:0}.afx .lnk{justify-self:start}
+.aul{display:grid;gap:10px;margin:8px 0 14px;max-height:45vh;overflow:auto}.aul>div{display:grid;gap:1px}.aul .sm{margin:0;overflow-wrap:anywhere}
+.g3{display:grid;gap:8px}
 .zpk{background:var(--bg);box-shadow:var(--sh);border-radius:var(--r);padding:12px 14px;display:grid;gap:2px}.zpk b{font-size:17px;overflow-wrap:anywhere}
 .zpa{display:flex;gap:18px;flex-wrap:wrap}.zpb{width:100%;min-height:52px}
 .zbt{margin-top:22px;display:grid;grid-template-columns:1fr 2fr;gap:10px}.zb .kt,.zpk .kt{justify-self:start}
@@ -536,7 +544,7 @@ const ready=k=>!!(TPL[k].steps&&TPL[k].steps.length);
 const LS='mp-blitz-v1';
 const maxT=s=>s.pdf.rows.length*(s.pdf.cols||COLS).length;
 const $=id=>document.getElementById(id);
-const ICP={plus:'<path d="M12 5v14M5 12h14"/>',gps:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dup:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',clip:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7"/>',redo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',up:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',pen:'<path d="M16 3l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M5 21V4h12l-2.5 4L17 12H5"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',cloud:'<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8.5 4.5 4.5 0 0 1 17.5 19z"/>',meter:'<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7.5" y="7" width="9" height="4" rx="1"/><path d="M9 15h.01M12 15h.01M15 15h.01"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'};
+const ICP={book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5a2.5 2.5 0 0 0 0 5H19"/><path d="M8 7h7M8 11h5"/>',plus:'<path d="M12 5v14M5 12h14"/>',gps:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',plug:'<path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/>',gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a10 10 0 1 1 17.4 0"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>',file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',dup:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3M14.5 11.5v6M11.5 14.5h6"/>',zap:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17.5v.01"/>',check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',zoom:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M11 8v6M8 11h6"/>',clip:'<rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4V2h6v2M9 11h6M9 15h4"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',img:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5L5 20"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7"/>',redo:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',up:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',pen:'<path d="M16 3l5 5L9 20H4v-5z"/><path d="M13 6l5 5"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',flag:'<path d="M5 21V4h12l-2.5 4L17 12H5"/>',list:'<path d="M9 6h12M9 12h12M9 18h12"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',cloud:'<path d="M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 8.5 4.5 4.5 0 0 1 17.5 19z"/>',meter:'<rect x="4" y="3" width="16" height="18" rx="2"/><rect x="7.5" y="7" width="9" height="4" rx="1"/><path d="M9 15h.01M12 15h.01M15 15h.01"/>',link:'<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P={};
@@ -673,7 +681,7 @@ function home(){
   purgeTrash();const n=live().length,nT=trashed().length;
   $('view').innerHTML=`<div class="hero"><img src="icon-192.png" alt=""><div><h1>Messprotokolle</h1><p>Schritt für Schritt durch den Vordruck – am Ende das fertige PDF.</p></div><button class="syS" id="syS" hidden></button></div>
   <button class="b p newB" id="newB">${ic('plus')}Neues Protokoll</button>
-  <div class="qa"><button class="b" id="gerB">${ic('gauge')}<span>Messgeräte${GER.length?` (${GER.length})`:''}</span>${GER.some(g=>{const k=kalSt(g);return k&&k.l!=='ok'})?'<b class="wn" title="Kalibrierung prüfen">⚠</b>':''}</button><button class="b" id="ovxB"${live().length?'':' disabled'}>${ic('table')}<span>Tabellen&shy;übersicht</span></button><button class="b" id="zB">${ic('meter')}<span>Zähler&shy;stände${zList().length?` (${zList().length})`:''}</span></button></div>
+  <div class="qa"><button class="b" id="gerB">${ic('gauge')}<span>Messgeräte${GER.length?` (${GER.length})`:''}</span>${GER.some(g=>{const k=kalSt(g);return k&&k.l!=='ok'})?'<b class="wn" title="Kalibrierung prüfen">⚠</b>':''}</button><button class="b" id="ovxB"${live().length?'':' disabled'}>${ic('table')}<span>Tabellen&shy;übersicht</span></button><button class="b" id="zB">${ic('meter')}<span>Zähler&shy;stände${zList().length?` (${zList().length})`:''}</span></button><button class="b" id="aB">${ic('book')}<span>Anlagen&shy;katalog${aList().length?` (${aList().length})`:''}</span></button></div>
   ${Object.keys(TPL).every(tplOk)?'':tplCard(true)}
   ${n?`<div class="lh"><h2>Meine Protokolle</h2><span class="sm">${n}</span></div><div class="tools"><input class="in srch" id="q" type="search" placeholder="Suchen: Anlage, Ort, Platz, Datum …" autocomplete="off" enterkeyhint="search" aria-label="Protokolle durchsuchen" value="${esc(Q)}">
   <div class="chipsF" id="katF">${[['all','Alle'],...Object.entries(TPL).map(([k,t])=>[k,t.name])].map(([k,l])=>{const c=k==='all'?n:live().filter(p=>(p.kat||'blitz')===k).length;return `<button class="cf${KAT===k?' on':''}" data-k="${k}">${esc(l)} <small>${c}</small></button>`}).join('')}</div>
@@ -681,15 +689,15 @@ function home(){
   <div class="list" id="list"></div>
   <p class="msg" id="hmsg" hidden></p>
   ${Object.keys(TPL).every(tplOk)?tplCard():''}
-  <div class="bk bkc"><div class="bkh"><span class="gico">${ic('shield')}</span><div><h3>Datensicherung</h3><p class="sm">Alle Protokolle, Zählerstände, Fotos und Messgeräte als Datei – z. B. für OneDrive oder per Mail. Mit „Importieren“ holst du sie zurück oder auf ein anderes Gerät.</p></div></div>
+  <div class="bk bkc"><div class="bkh"><span class="gico">${ic('shield')}</span><div><h3>Datensicherung</h3><p class="sm">Alle Protokolle, Zählerstände, Anlagen, Fotos und Messgeräte als Datei – z. B. für OneDrive oder per Mail. Mit „Importieren“ holst du sie zurück oder auf ein anderes Gerät.</p></div></div>
   <p class="bks" id="bkL"></p>
-  <div class="ioh"><button class="b p2" id="expB"${n||GER.length||zList().length?'':' disabled'}>${ic('down')}Exportieren</button><label class="b fl" for="impF">${ic('up')}Importieren<input type="file" id="impF" accept=".json,application/json,text/plain,*/*"></label></div>
+  <div class="ioh"><button class="b p2" id="expB"${n||GER.length||zList().length||aList().length?'':' disabled'}>${ic('down')}Exportieren</button><label class="b fl" for="impF">${ic('up')}Importieren<input type="file" id="impF" accept=".json,application/json,text/plain,*/*"></label></div>
   <button class="lnk" id="pasteB">Datei lässt sich nicht öffnen? Inhalt einfügen</button></div>
   ${syKarte()}
   ${nT?`<button class="lnk" id="trB">Papierkorb (${nT})</button>`:''}
   <p class="sync" id="syncL">${esc(syncTxt())}</p>`;
   bkSet();bindTplInputs($('tplC'),$('tplM'),home);$('expB').onclick=()=>exportAll();$('impF').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importFile(f);e.target.value=''};$('pasteB').onclick=pasteDlg;
-  $('gerB').onclick=geraete;$('ovxB').onclick=overviewDlg;$('zB').onclick=zaehler;if($('trB'))$('trB').onclick=trash;$('syE').onclick=syDlg;syZeige();
+  $('gerB').onclick=geraete;$('ovxB').onclick=overviewDlg;$('zB').onclick=zaehler;$('aB').onclick=anlagen;if($('trB'))$('trB').onclick=trash;$('syE').onclick=syDlg;syZeige();
   if(n){$('katF').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;KAT=b.dataset.k;try{localStorage.setItem(LS+'-kat',KAT)}catch(_){}$('katF').querySelectorAll('.cf').forEach(x=>x.classList.toggle('on',x===b));renderList()};$('q').oninput=e=>{Q=e.target.value;renderList()};$('srt').onchange=e=>{SORT=e.target.value;try{localStorage.setItem(LS+'-sort',SORT)}catch(_){}renderList()}}
   renderList();
 }
@@ -712,14 +720,15 @@ function renderList(){
   selBar();
 }
 
-function pickKat(){
+function pickKat(cb){
   const d=$('dlg');d.innerHTML=`<div><p style="font-weight:800;font-size:20px;margin-bottom:6px">Neues Protokoll</p><p class="sm" style="margin:0 0 14px">Welches Protokoll möchtest du erstellen?</p>
   <div class="opts">${Object.entries(TPL).map(([k,t])=>`<button class="op kat" data-nk="${k}"${ready(k)?'':' disabled'}><span class="ki">${ic(k==='blitz'?'bolt':'plug')}</span><span><b>${esc(t.name)}</b><br><span class="sm">${esc(ready(k)?t.full:t.full+' – Vorlage folgt')}</span></span></button>`).join('')}</div>
   <button class="b" id="dN" style="width:100%;margin-top:12px">Abbrechen</button></div>`;
   d.hidden=false;$('dN').onclick=()=>d.hidden=true;
-  d.querySelectorAll('[data-nk]').forEach(b=>b.onclick=()=>{d.hidden=true;newProt(b.dataset.nk)});
+  d.querySelectorAll('[data-nk]').forEach(b=>b.onclick=()=>{d.hidden=true;const k=b.dataset.nk;
+    if(cb)cb(k);else if(aList().length)aWahl('Anlage aus dem Katalog?','Ort, Anlage, GPS-Standort und weitere Angaben werden gleich eingetragen.',a=>newProt(k,null,a),['Ohne Katalog – leeres Protokoll',()=>newProt(k)]);else newProt(k)});
 }
-function newProt(kat,copyFrom){
+function newProt(kat,copyFrom,anl){
   const id='p-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   if(copyFrom)kat=copyFrom.kat||'blitz';
   const T=TPL[kat],last=live().filter(p=>(p.kat||'blitz')===kat).sort((a,b)=>b.updated-a.updated)[0];
@@ -727,6 +736,7 @@ function newProt(kat,copyFrom){
   if(copyFrom){v=JSON.parse(JSON.stringify(copyFrom.v));for(const k of ['datum','sig1','sig2','witt','boden','vdat','maengel'])delete v[k];for(const s of T.steps)if(s.type==='photos')delete v[s.id];
     for(const s of T.steps)if(s.type==='records'&&Array.isArray(v[s.id]))v[s.id]=v[s.id].map(r=>{const o={...r};s.fields.forEach(f=>{if(f.meas)delete o[f.k]});return o});}
   else if(last){for(const s of T.steps)if(s.remember&&last.v[s.id])v[s.id]=JSON.parse(JSON.stringify(last.v[s.id]));}
+  if(anl){Object.assign(v,aWerte(anl,kat));if(anl.geo)v.gps={...anl.geo};v.anl=anl.id}
   v.datum=today();
   P[id]={id,kat,created:Date.now(),updated:Date.now(),step:0,v};
   cur=P[id];part=null;idx=0;touch();open(id,0);
@@ -1050,6 +1060,169 @@ async function zExcel(){const arr=zList().sort((a,b)=>String(a.datum||'').locale
     return [dt==null?'':{n:dt,s:2},z.ort,z.anlage,z.nr,a==null?z.stand:a,z.einheit,a!=null&&b!=null?Math.round((a-b)*1000)/1000:'',v?fmtD(v.datum):'',z.foto?'ja':'',p?tp(p).name+': '+pname(p):'',z.notiz,{n:xlTs(z.created),s:4},z.geo?geoTxt(z.geo):'',z.geo?geoUrl(z.geo):'']});
   const nm='Zaehlerstaende_'+today()+'.xlsx';await saveFile(xlsx(H,rows,[11,28,26,16,14,8,18,14,6,34,30,16,24,40],'Zählerstände'),nm,`${arr.length} Zählerstände exportiert: ${nm}`)}
 
+/* ---------- Anlagenkatalog ---------- */
+/* Feste Angaben je Anlage zum Wiederverwenden: Ort, Anlage, Kennzeichen, GPS-Standort, Besonderheiten.
+   Gespeichert in localStorage (AK, Löschvermerke AGK), Abgleich je Eintrag als anlagen/<id>.json.
+   Ein Protokoll merkt sich seinen Katalogeintrag in p.v.anl (kein Prüfpunkt, nicht im PDF).
+   fx: weitere Vordruck-Angaben je Protokollart (nur Felder aus AFX), werden beim Übernehmen mit eingetragen. */
+const AK=LS+'-a',AGK=LS+'-a-gel';
+const AFX={blitz:['der','nutz','bauart','dach','werk','anzahl','erd','erd_and','doku','norm','klasse'],nsp:['ag','vnb','uN','netz']};
+const AFLD={blitz:{ort:'adr',anlage:'geb',kennz:'platz'},nsp:{ort:'ort',anlage:'geb',kennz:'platz'}}; // Katalogfeld → Protokollfeld
+let A={},AGEL={},AED=null,AQ='';
+const aWert=v=>typeof v==='number'&&isFinite(v)?String(v):typeof v==='string'?(v.trim()?v.slice(0,2000):null):Array.isArray(v)&&v.length&&v.length<=20&&v.every(y=>typeof y==='string')?v.map(y=>y.slice(0,200)):null;
+function aValid(x){
+  if(!x||typeof x!=='object'||Array.isArray(x))return null;
+  if(typeof x.id!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(x.id))return null;
+  const s=(k,n)=>String(x[k]??'').slice(0,n);
+  const a={id:x.id,created:+x.created||+x.updated||Date.now(),updated:+x.updated||Date.now(),ort:s('ort',300),anlage:s('anlage',200),kennz:s('kennz',120),besond:s('besond',4000)};
+  const g=geoClean(x.geo);if(g)a.geo=g;
+  if(x.fx&&typeof x.fx==='object'){const fx={};for(const k in AFX){const o=x.fx[k];if(!o||typeof o!=='object')continue;const r={};for(const f of AFX[k]){const v=aWert(o[f]);if(v!=null)r[f]=v}if(Object.keys(r).length)fx[k]=r}
+    if(Object.keys(fx).length)a.fx=fx}
+  return a}
+function aLoad(){A={};try{const o=JSON.parse(localStorage.getItem(AK)||'{}');if(o&&typeof o==='object')for(const k in o){const a=aValid(o[k]);if(a)A[a.id]=a}}catch(e){}
+  try{AGEL=gelClean(JSON.parse(localStorage.getItem(AGK)||'{}'))}catch(e){AGEL={}}}
+function aStore(){try{localStorage.setItem(AK,JSON.stringify(A));localStorage.setItem(AGK,JSON.stringify(AGEL))}catch(e){storeErr();return false}return true}
+function aSave(){const ok=aStore();if(!SYQ)syPlan();return ok}
+const aList=()=>Object.values(A);
+const aZeile1=t=>String(t||'').split('\n')[0].trim();
+const aTitel=a=>aZeile1(a.anlage)||aZeile1(a.ort)||'Anlage ohne Namen';
+const aSort=(a,b)=>aTitel(a).localeCompare(aTitel(b),'de',{numeric:true})||aZeile1(a.ort).localeCompare(aZeile1(b.ort),'de',{numeric:true});
+const aProts=a=>live().filter(p=>p.v.anl===a.id).sort((x,y)=>String(y.v.datum||'').localeCompare(String(x.v.datum||''))||y.updated-x.updated);
+const aVon=p=>p&&typeof p.v.anl==='string'&&A[p.v.anl]?A[p.v.anl]:null;
+const aHay=a=>norm([a.anlage,a.ort,a.kennz,a.besond,...Object.values(a.fx||{}).flatMap(o=>Object.values(o).flat())].join(' '));
+/* Anzeige eines Zusatzfelds (Auswahl → Beschriftung statt Kürzel) */
+function aFxTxt(kat,id,v){const s=(TPL[kat]&&TPL[kat].steps||[]).find(x=>x.id===id),l=x=>{const o=s&&s.opts&&s.opts.find(o=>o.v===x);return o?o.l:x};
+  return {t:s?String(s.title).replace(/^[\d.]+\s+/,''):id,v:Array.isArray(v)?v.map(l).join(', '):l(v)}}
+/* Angaben aus einem Protokoll für den Katalog */
+function aAusProt(p){const k=p.kat||'blitz',m=AFLD[k]||AFLD.blitz,t=x=>typeof x==='string'?x.trim():'';
+  const o={ort:t(p.v[m.ort]),anlage:t(p.v[m.anlage]),kennz:t(p.v[m.kennz])},g=geoClean(p.v.gps);if(g)o.geo=g;
+  const r={};for(const f of AFX[k]||[]){const v=aWert(p.v[f]);if(v!=null)r[f]=typeof v==='string'?v.trim():v}
+  if(Object.keys(r).length)o.fx={[k]:r};return o}
+/* Werte, die ein Katalogeintrag in ein Protokoll dieser Art einträgt: {Protokollfeld: Wert} */
+function aWerte(a,kat){const m=AFLD[kat]||AFLD.blitz,o={};for(const k of ['ort','anlage','kennz'])if(String(a[k]||'').trim())o[m[k]]=a[k];
+  const f=a.fx&&a.fx[kat];if(f)for(const x in f)o[x]=JSON.parse(JSON.stringify(f[x]));return o}
+const aLeer=x=>x==null||(typeof x==='string'&&!x.trim())||(Array.isArray(x)&&!x.length);
+/* Ähnlicher Eintrag im Katalog (gleiche Anlage und gleicher Ort, oder gleiches Kennzeichen) */
+function aFinde(o){const n=x=>norm(aZeile1(x)).replace(/\s+/g,' ');
+  return aList().find(a=>(n(o.kennz)&&n(a.kennz)===n(o.kennz)&&(!n(o.ort)||!n(a.ort)||n(a.ort)===n(o.ort)))||(n(o.anlage)&&n(a.anlage)===n(o.anlage)&&n(a.ort)===n(o.ort)))||null}
+/* Katalogeintrag in ein Protokoll übernehmen. Weicht etwas Ausgefülltes ab, wird gefragt. */
+function aInsProt(a,p,fertig){
+  const kat=p.kat||'blitz',w=aWerte(a,kat),T=tp(p),titel=id=>{const s=T.steps.find(s=>s.id===id);return s?String(s.title).replace(/^[\d.]+\s+/,''):id};
+  const txt=(id,v)=>aFxTxt(kat,id,v).v;
+  const anders=Object.keys(w).filter(k=>!aLeer(p.v[k])&&JSON.stringify(p.v[k])!==JSON.stringify(w[k]));
+  const tu=alles=>{verMerk(p,'vor Übernahme aus dem Anlagenkatalog');
+    for(const k in w)if(alles||aLeer(p.v[k]))p.v[k]=w[k];
+    if(a.geo&&!geoClean(p.v.gps))p.v.gps={...a.geo};p.v.anl=a.id;
+    p.updated=Date.now();dirty.add(p.id);lsSave();flush();fertig()};
+  if(!anders.length){tu(true);return}
+  const d=$('dlg');d.innerHTML=`<div><p class="dh">Aus dem Anlagenkatalog übernehmen</p><p class="dsub">Im Protokoll steht schon etwas anderes:</p>
+   <div class="aul">${anders.map(k=>`<div><b>${esc(titel(k))}</b><span class="sm">Protokoll: ${esc(txt(k,p.v[k]))}</span><span class="sm">Katalog: ${esc(txt(k,w[k]))}</span></div>`).join('')}</div>
+   <div class="g3"><button class="b p" id="aAll">Alles aus dem Katalog übernehmen</button><button class="b" id="aLeer">Nur leere Felder füllen</button><button class="b" id="dN">Abbrechen</button></div></div>`;
+  d.hidden=false;$('dN').onclick=()=>d.hidden=true;$('aAll').onclick=()=>{d.hidden=true;tu(true)};$('aLeer').onclick=()=>{d.hidden=true;tu(false)}}
+/* Eintrag aussuchen. ohne: Knopf „ohne Katalog weiter“ (beim neuen Protokoll) */
+function aWahl(titel,unter,cb,ohne,vor){
+  const d=$('dlg'),alle=aList().sort(aSort),ra=vor?(a=>(vor(a)?1:0)):(()=>0);alle.sort((x,y)=>ra(y)-ra(x));
+  d.innerHTML=`<div class="zpd"><p class="dh">${esc(titel)}</p><p class="dsub">${esc(unter)}</p>
+   ${ohne?`<button class="b" id="aOhne" style="width:100%;margin-bottom:10px">${esc(ohne[0])}</button>`:''}
+   <input class="in srch" id="apq" type="search" placeholder="Suchen: Anlage, Ort, Kennzeichen …" autocomplete="off" aria-label="Anlagen durchsuchen">
+   <div class="zpl" id="apl"></div><button class="b" id="dN" style="width:100%;margin-top:12px">Abbrechen</button></div>`;
+  d.hidden=false;$('dN').onclick=()=>d.hidden=true;if(ohne)$('aOhne').onclick=()=>{d.hidden=true;ohne[1]()};
+  const zeig=()=>{const t=norm($('apq').value).split(/\s+/).filter(Boolean),arr=alle.filter(a=>{if(!t.length)return true;const h=aHay(a);return t.every(x=>h.includes(x))});
+    $('apl').innerHTML=arr.slice(0,80).map(a=>`<button class="rc" data-ap="${esc(a.id)}"><span class="rt">${esc(aTitel(a))}</span><small>${esc([a.anlage&&aZeile1(a.ort),a.kennz,a.geo&&'GPS',a.besond&&'Besonderheiten'].filter(Boolean).join(' · '))}</small></button>`).join('')||'<p class="sm">Keine Anlage gefunden.</p>'};
+  $('apq').oninput=zeig;zeig();
+  $('apl').onclick=e=>{const b=e.target.closest('[data-ap]');if(!b)return;d.hidden=true;cb(A[b.dataset.ap])}}
+/* Kasten im Protokoll (Fragebogen und Ansicht): verknüpfte Anlage mit Besonderheiten – oder übernehmen/aufnehmen */
+function aKasten(el,p,neu){if(!el)return;const a=aVon(p);
+  if(a){const fx=a.fx&&a.fx[p.kat||'blitz'];
+    el.innerHTML=`<div class="akb"><span class="kt">${ic('book')}Anlagenkatalog</span><b>${esc(aTitel(a))}</b>${a.anlage&&a.ort?`<span class="sm">${esc(aZeile1(a.ort))}</span>`:''}
+      ${a.besond?`<div class="abes"><b>Besonderheiten</b><span>${esc(a.besond)}</span></div>`:''}
+      <div class="zpa"><button class="lnk" data-ak="auf">Eintrag ansehen</button><button class="lnk" data-ak="ein">Erneut übernehmen</button><button class="lnk" data-ak="akt">Katalog aus Protokoll aktualisieren</button><button class="lnk" data-ak="los">Lösen</button></div></div>`}
+  else el.innerHTML=`<div class="akb"><span class="kt">${ic('book')}Anlagenkatalog</span>${p.v.anl?'<span class="sm">Der verknüpfte Katalogeintrag wurde gelöscht.</span>':''}
+      <div class="g"><button class="b" data-ak="imp"${aList().length?'':' disabled'}>${ic('down')}Aus Katalog übernehmen</button><button class="b" data-ak="neu">${ic('plus')}In Katalog aufnehmen</button></div>
+      ${aList().length?'':'<p class="sm">Der Katalog ist noch leer.</p>'}</div>`;
+  el.onclick=e=>{const b=e.target.closest('[data-ak]');if(!b||b.disabled)return;const w=b.dataset.ak;
+    if(w==='imp'){const o=aAusProt(p);aWahl('Aus dem Anlagenkatalog','Ort, Anlage, Kennzeichen, GPS-Standort und weitere Angaben werden ins Protokoll eingetragen.',x=>aInsProt(x,p,neu),null,x=>aFinde(o)===x)}
+    else if(w==='ein')aInsProt(a,p,neu);
+    else if(w==='los'){delete p.v.anl;p.updated=Date.now();dirty.add(p.id);lsSave();flush();neu()}
+    else if(w==='auf')aEdit(a.id,null,neu);
+    else if(w==='akt'){const o=aAusProt(p),pre={};for(const k of ['ort','anlage','kennz'])if(o[k])pre[k]=o[k];if(o.geo)pre.geo=o.geo;if(o.fx)pre.fx={...(a.fx||{}),...o.fx};aEdit(a.id,pre,neu)}
+    else if(w==='neu'){const o=aAusProt(p);aEdit(null,o,neu,x=>{p.v.anl=x.id;p.updated=Date.now();dirty.add(p.id);lsSave();flush()},p)}}}
+function aKarte(a){const n=aProts(a).length,meta=[a.kennz,n?n+' Protokoll'+(n>1?'e':''):'',a.fx&&'weitere Angaben'].filter(Boolean).join(' · ');
+  return `<div class="it ac2"><button class="hd" data-ae="${esc(a.id)}" aria-label="${esc(aTitel(a))} bearbeiten"><span class="nm">${esc(aTitel(a))}<span class="go" aria-hidden="true">›</span></span>
+    ${a.anlage&&a.ort?`<span class="loc">${ic('pin')}<span>${esc(aZeile1(a.ort))}</span></span>`:''}${meta?`<p>${esc(meta)}</p>`:''}
+    ${a.besond?`<span class="abk">${esc(a.besond.length>160?a.besond.slice(0,157)+' …':a.besond)}</span>`:''}</button>
+    ${geoZeile(a.geo)}
+    <div class="acts"><button class="ac" data-ae="${esc(a.id)}">${ic('edit')}<span>Bearbeiten</span></button><button class="ac pr" data-an="${esc(a.id)}">${ic('plus')}<span>Neues Protokoll</span></button><button class="ac del" data-ad="${esc(a.id)}" aria-label="Löschen" title="Löschen">${ic('trash')}</button></div></div>`}
+function anlagen(){
+  cur=null;part=null;recEd=null;AED=null;bars(false);$('view').className='akat';
+  const n=aList().length;
+  $('view').innerHTML=`<div class="pgh"><button class="bkb" id="bkB" aria-label="Zurück zur Startseite">‹</button><h1>Anlagenkatalog</h1></div>
+  <p class="hint">Ort, Anlage, GPS-Standort und Besonderheiten einmal festhalten – und beim nächsten Protokoll einfach übernehmen.</p>
+  <button class="b p gadd" id="aNew">${ic('plus')}Anlage anlegen</button>
+  ${n?`<div class="tools"><input class="in srch" id="aq" type="search" placeholder="Suchen: Anlage, Ort, Kennzeichen, Besonderheiten …" autocomplete="off" enterkeyhint="search" aria-label="Anlagen durchsuchen" value="${esc(AQ)}"></div>`:''}
+  <div class="list" id="al"></div>
+  <p class="msg" id="hmsg" hidden></p>`;
+  window.scrollTo(0,0);
+  $('bkB').onclick=home;$('aNew').onclick=()=>aEdit(null);
+  if($('aq'))$('aq').oninput=e=>{AQ=e.target.value;aRender()};
+  $('al').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.ae)aEdit(b.dataset.ae);
+    else if(b.dataset.an)aNeuProt(A[b.dataset.an]);
+    else if(b.dataset.ad)aLoeschen(b.dataset.ad,anlagen)};
+  aRender()}
+function aRender(){const l=$('al');if(!l)return;
+  const all=aList(),terms=norm(AQ).split(/\s+/).filter(Boolean);
+  const arr=all.filter(a=>{if(!terms.length)return true;const h=aHay(a);return terms.every(t=>h.includes(t))}).sort(aSort);
+  l.innerHTML=(terms.length?`<p class="sm">${arr.length} von ${all.length} Anlagen</p>`:'')+(arr.length?arr.map(aKarte).join(''):all.length?'<p class="sm">Keine Anlage passt zur Suche.</p>':`<div class="empty">${ic('book')}<b>Noch keine Anlagen</b>Lege eine Anlage an – oder nimm sie beim Ausfüllen eines Protokolls in den Katalog auf.</div>`)}
+function aLoeschen(id,danach){const a=A[id];if(!a)return;const n=aProts(a).length;
+  confirmDlg(`„${aTitel(a)}“ aus dem Anlagenkatalog löschen?${n?` Die ${n} Protokoll${n>1?'e':''} dazu bleiben erhalten.`:''}`,'Löschen',()=>{delete A[id];AGEL[id]=Date.now();aSave();danach()})}
+/* Neues Protokoll für eine Anlage: Art wählen, Angaben übernehmen */
+function aNeuProt(a){if(!a)return;pickKat(k=>newProt(k,null,a))}
+/* Anlegen und Bearbeiten. pre: Vorbelegung, zurueck: wohin danach, gespeichert(a): nach dem Speichern, ausP: Protokoll, aus dem pre stammt */
+function aEdit(id,pre,zurueck,gespeichert,ausP){
+  zurueck=zurueck||anlagen;
+  const ex=A[id],a=ex?{...ex,...(pre||{})}:{id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),created:Date.now(),ort:'',anlage:'',kennz:'',besond:'',...(pre||{})};
+  cur=null;part=null;recEd=null;AED=a.id;bars(false);$('view').className='aed';
+  const opts=x=>[...new Set(x.map(aZeile1).filter(Boolean))].slice(0,200).map(x=>`<option value="${esc(x)}">`).join('');
+  const orte=opts([...aList().map(x=>x.ort),...live().map(anlOrt)]),anl=opts([...aList().map(x=>x.anlage),...live().map(p=>p.v.geb)]);
+  const gleich=!ex&&aFinde(a);
+  $('view').innerHTML=`<div class="pgh"><button class="bkb" id="bkB" aria-label="Zurück">‹</button><h1>${ex?'Anlage':'Neue Anlage'}</h1></div>
+  ${gleich?`<div class="msg" style="margin:0 0 12px">Im Katalog gibt es schon „${esc(aTitel(gleich))}“${gleich.ort&&gleich.anlage?' ('+esc(aZeile1(gleich.ort))+')':''}.${ausP?' <button class="lnk" id="aGl">Stattdessen damit verknüpfen</button>':''}</div>`:''}
+  <div class="zf">
+   <label class="lbl" for="a_anlage">Anlage</label><input class="in" id="a_anlage" list="aAnl" autocomplete="off" enterkeyhint="next" placeholder="z. B. Stellwerk, Umspannwerk, Bahnsteig 2" value="${esc(a.anlage)}">
+   <label class="lbl" for="a_ort">Ort</label><input class="in" id="a_ort" list="aOrte" autocomplete="off" enterkeyhint="next" placeholder="z. B. Musterstraße 1, Musterstadt" value="${esc(a.ort)}">
+   <label class="lbl" for="a_kennz">Kennzeichen / Techn. Platz <span class="sm">(optional)</span></label><input class="in" id="a_kennz" autocomplete="off" enterkeyhint="next" value="${esc(a.kennz)}">
+   <h2 class="zh">GPS-Standort <span class="sm">(optional)</span></h2><div id="aGeo"></div>
+   <label class="lbl" for="a_besond">Besonderheiten <span class="sm">(optional)</span></label><textarea class="in" id="a_besond" style="min-height:120px" placeholder="z. B. Zugang, Schlüssel, Ansprechpartner, Gefahren, Abschaltungen …">${esc(a.besond)}</textarea>
+   <div id="aFx"></div>
+   <datalist id="aOrte">${orte}</datalist><datalist id="aAnl">${anl}</datalist>
+   ${ex?`<div id="aPr"></div>`:''}
+   <p class="derr" id="aErr" hidden></p>
+   <div class="g zbt"><button class="b" id="aAb">Abbrechen</button><button class="b p" id="aOk">Speichern</button></div>
+   ${ex?`<button class="b" id="aNP" style="width:100%;margin-top:10px">${ic('plus')}Neues Protokoll für diese Anlage</button><button class="lnk" id="aDel" style="color:var(--bad);margin-top:10px">Anlage aus dem Katalog löschen</button>`:''}</div>`;
+  window.scrollTo(0,0);
+  const lies=()=>{['anlage','ort','kennz','besond'].forEach(k=>a[k]=$('a_'+k).value.trim())};
+  geoFeld($('aGeo'),()=>a.geo,g=>{if(g)a.geo=g;else delete a.geo});
+  const fxBox=()=>{const b=$('aFx'),fx=a.fx||{},ks=Object.keys(fx).filter(k=>TPL[k]&&Object.keys(fx[k]).length);
+    b.innerHTML=ks.length?`<h2 class="zh">Weitere Angaben <span class="sm">(werden ins Protokoll übernommen)</span></h2>${ks.map(k=>`<div class="afx"><span class="kt">${esc(TPL[k].name)}</span>${Object.entries(fx[k]).map(([f,v])=>{const x=aFxTxt(k,f,v);return `<div><span class="sm">${esc(x.t)}</span><span>${esc(x.v)}</span></div>`}).join('')}<button class="lnk" data-fxw="${esc(k)}">Entfernen</button></div>`).join('')}`:'';
+    b.onclick=e=>{const x=e.target.closest('[data-fxw]');if(!x)return;const f={...a.fx};delete f[x.dataset.fxw];if(Object.keys(f).length)a.fx=f;else delete a.fx;fxBox()}};
+  fxBox();
+  if(ex){const l=aProts(a);$('aPr').innerHTML=l.length?`<h2 class="zh">Protokolle zu dieser Anlage</h2><div class="zpl">${l.slice(0,30).map(p=>`<button class="rc" data-ao="${esc(p.id)}"><span class="rt">${esc(tp(p).name)}${p.v.datum?' · '+esc(fmtD(p.v.datum)):''}</span><small>${esc(pname(p))}</small></button>`).join('')}</div>`:'';
+    $('aPr').onclick=e=>{const b=e.target.closest('[data-ao]');if(b){AED=null;show(b.dataset.ao)}}}
+  const reihe=['a_anlage','a_ort','a_kennz'];reihe.forEach((k,i)=>$(k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(reihe[i+1])$(reihe[i+1]).focus();else e.target.blur()}});
+  if(!ex&&!a.anlage)setTimeout(()=>{const e=$('a_anlage');if(e&&document.activeElement===document.body)e.focus()},60);
+  const weg=()=>{AED=null;zurueck()};
+  $('bkB').onclick=$('aAb').onclick=weg;
+  if($('aGl'))$('aGl').onclick=()=>{AED=null;gespeichert&&gespeichert(gleich);zurueck()};
+  if($('aDel'))$('aDel').onclick=()=>aLoeschen(a.id,()=>{AED=null;zurueck()});
+  if($('aNP'))$('aNP').onclick=()=>{lies();const n=aValid(a);if(n&&(n.anlage||n.ort)&&JSON.stringify({...n,updated:0})!==JSON.stringify({...ex,updated:0})){n.updated=Date.now();A[n.id]=n;aSave()}AED=null;aNeuProt(A[a.id])};
+  $('aOk').onclick=()=>{lies();const err=$('aErr');
+    if(!a.anlage&&!a.ort){err.hidden=false;err.textContent='Bitte Anlage oder Ort angeben.';$('a_anlage').focus();return}
+    a.updated=Date.now();const n=aValid(a);A[n.id]=n;delete AGEL[n.id];AED=null;
+    if(!aSave()){err.hidden=false;err.textContent='Speichern auf dem Gerät fehlgeschlagen.';return}
+    if(gespeichert)gespeichert(n);zurueck()};
+}
+
 /* ---------- Fotos ---------- */
 const jpgOk=d=>/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d||'');
 const photoIds=p=>[...(Array.isArray(p.v.maengel)?p.v.maengel:[]).flatMap(m=>m&&Array.isArray(m.fotos)?m.fotos:[]),...tp(p).steps.filter(s=>s.type==='photos').flatMap(s=>Array.isArray(p.v[s.id])?p.v[s.id].map(x=>x&&x.id).filter(Boolean):[])];
@@ -1102,12 +1275,12 @@ function tplMissing(T,msg){const k=Object.keys(TPL).find(x=>TPL[x]===T);msg.hidd
   bindTplInputs(msg,msg.querySelector('p.msg'),()=>{msg.textContent='Vordruck gespeichert – tippe jetzt nochmal auf PDF.';msg.className='msg'})}
 
 /* ---------- Datensicherung ---------- */
-const lastBk=()=>{try{const t=+localStorage.getItem(LS+'-bk')||0,ch=Object.values(P).filter(p=>(p.updated||0)>t).length+zList().filter(z=>z.updated>t).length;return (t?'Letzter Export: '+new Date(t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'Noch kein Export.')+(ch?` ⚠ ${ch} Eintr${ch>1?'äge':'ag'} seit dem letzten Export geändert.`:' Alles gesichert.')}catch(e){return ''}};
-const bkLvl=()=>{try{const t=+localStorage.getItem(LS+'-bk')||0,ch=Object.values(P).filter(p=>(p.updated||0)>t).length+zList().filter(z=>z.updated>t).length;return ch?'warn':t?'ok':''}catch(e){return ''}};
+const lastBk=()=>{try{const t=+localStorage.getItem(LS+'-bk')||0,ch=Object.values(P).filter(p=>(p.updated||0)>t).length+zList().filter(z=>z.updated>t).length+aList().filter(a=>a.updated>t).length;return (t?'Letzter Export: '+new Date(t).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'Noch kein Export.')+(ch?` ⚠ ${ch} Eintr${ch>1?'äge':'ag'} seit dem letzten Export geändert.`:' Alles gesichert.')}catch(e){return ''}};
+const bkLvl=()=>{try{const t=+localStorage.getItem(LS+'-bk')||0,ch=Object.values(P).filter(p=>(p.updated||0)>t).length+zList().filter(z=>z.updated>t).length+aList().filter(a=>a.updated>t).length;return ch?'warn':t?'ok':''}catch(e){return ''}};
 function bkSet(){const l=$('bkL');if(!l)return;const v=bkLvl();l.className='bks'+(v?' '+v:'');l.innerHTML=ic(v==='ok'?'check':v==='warn'?'alert':'shield')+`<span>${esc(lastBk().replace('⚠ ',''))}</span>`}
 function hsay(t,e,ok){const m=$('hmsg');if(!m)return;m.hidden=false;m.textContent=t;m.className='msg'+(e?' err':ok?' ok':'')}
 async function exportAll(){
-  const list=live(),zl=zList();if(!list.length&&!GER.length&&!zl.length)return;
+  const list=live(),zl=zList(),al=aList();if(!list.length&&!GER.length&&!zl.length&&!al.length)return;
   const btn=$('expB');if(btn)btn.disabled=true;
   try{
     hsay('Export wird vorbereitet …');
@@ -1120,11 +1293,11 @@ async function exportAll(){
     // Datei stückweise zusammensetzen statt eines einzigen riesigen Texts (sonst Speicherfehler bei vielen Fotos)
     const head=JSON.stringify({app:'messprotokolle',version:1,exported:new Date().toISOString(),count:list.length}).slice(0,-1);
     const chunks=[head,',"protokolle":['];list.forEach((p,i)=>chunks.push((i?',':'')+JSON.stringify(p)));
-    chunks.push('],"fotos":{');parts.forEach((x,i)=>chunks.push((i?',':'')+x));chunks.push('},"geraete":'+JSON.stringify(GER)+',"zaehler":'+JSON.stringify(zl)+'}');
+    chunks.push('],"fotos":{');parts.forEach((x,i)=>chunks.push((i?',':'')+x));chunks.push('},"geraete":'+JSON.stringify(GER)+',"zaehler":'+JSON.stringify(zl)+',"anlagen":'+JSON.stringify(al)+'}');
     const blob=new Blob(chunks,{type:'application/json'});
     const nm='Messprotokolle_Sicherung_'+today()+'.json',mb=blob.size>1e6?` (${(blob.size/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})} MB)`:'';
     const ok=()=>{try{localStorage.setItem(LS+'-bk',String(Date.now()))}catch(e){}bkSet()};
-    const done=`${list.length} Protokolle${zl.length?`, ${zl.length} Zählerstände`:''}${nFoto.n?` und ${nFoto.n} Fotos`:''} exportiert: ${nm}${mb}`;
+    const done=`${list.length} Protokolle${zl.length?`, ${zl.length} Zählerstände`:''}${al.length?`, ${al.length} Anlagen`:''}${nFoto.n?` und ${nFoto.n} Fotos`:''} exportiert: ${nm}${mb}`;
     if(dl){try{await dl.save({filename:nm,data:blob});ok();hsay(done,false,true)}
       catch(e){const c=e&&e.code;hsay(c==='declined'?'Export abgebrochen.':c==='host_unavailable'?'Die App kann hier keine Dateien speichern. Öffne sie im Browser (Chrome), dann klappt der Export.':c==='rate_limited'?'Bitte kurz warten und erneut tippen.':'Export nicht möglich ('+(c||'Fehler')+').',c!=='declined')}}
     else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);ok();hsay(done,false,true)}
@@ -1172,21 +1345,23 @@ function importText(t,fname){
   const ok=arr.map(validProt).filter(Boolean),bad=arr.length-ok.length;
   const gIn=(j&&Array.isArray(j.geraete)?j.geraete:[]).filter(gerOk).map(gerClean),gNeu=gIn.filter(g=>!GER.some(x=>x.id===g.id||(x.f===g.f&&x.t===g.t&&x.n===g.n)));
   const zIn=(j&&Array.isArray(j.zaehler)?j.zaehler:[]).map(zValid).filter(Boolean),zNeu=zIn.filter(z=>!Z[z.id]||z.updated>Z[z.id].updated);
-  if(!ok.length&&!gNeu.length&&!zNeu.length){hsay('In der Datei wurden keine gültigen Protokolle gefunden.',true);return}
+  const aNeu=(j&&Array.isArray(j.anlagen)?j.anlagen:[]).map(aValid).filter(Boolean).filter(a=>!A[a.id]||a.updated>A[a.id].updated);
+  if(!ok.length&&!gNeu.length&&!zNeu.length&&!aNeu.length){hsay('In der Datei wurden keine gültigen Protokolle gefunden.',true);return}
   const neu=ok.filter(p=>!P[p.id]),upd=ok.filter(p=>P[p.id]&&p.updated>(P[p.id].updated||0)),old=ok.filter(p=>P[p.id]&&p.updated<=(P[p.id].updated||0));
   const exD=j&&j.exported&&!isNaN(new Date(j.exported))?' · vom '+new Date(j.exported).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}):'';
   const rows=[...neu.map(p=>[p,'nw','neu']),...upd.map(p=>[p,'ok','aktualisiert']),...old.map(p=>[p,'','übersprungen'])],MX=6;
   const d=$('dlg');d.innerHTML=`<div><div class="dhx"><span class="gico">${ic('up')}</span><div><p class="t1">Sicherung importieren</p><p class="t2">${esc(f.name+exD)}</p></div></div>
    <div class="isum"><div class="nw${neu.length?'':' z'}"><b>${neu.length}</b><span>neu</span></div><div class="up${upd.length?'':' z'}"><b>${upd.length}</b><span>aktualisiert</span></div><div class="sk${old.length?'':' z'}"><b>${old.length}</b><span>übersprungen</span></div></div>
-   ${gNeu.length||bad||zNeu.length?`<div class="iex">${zNeu.length?`<span class="st nw">${ic('meter')} ${zNeu.length} Zählerst${zNeu.length>1?'ände':'and'}</span>`:''}${gNeu.length?`<span class="st nw">${ic('gauge')} ${gNeu.length} neue${gNeu.length>1?'':'s'} Messgerä${gNeu.length>1?'te':'t'}</span>`:''}${bad?`<span class="st warn">⚠ ${bad} ungültige${bad>1?'':'r'} Eintr${bad>1?'äge':'ag'} ignoriert</span>`:''}</div>`:''}
+   ${gNeu.length||bad||zNeu.length||aNeu.length?`<div class="iex">${aNeu.length?`<span class="st nw">${ic('book')} ${aNeu.length} Anlage${aNeu.length>1?'n':''}</span>`:''}${zNeu.length?`<span class="st nw">${ic('meter')} ${zNeu.length} Zählerst${zNeu.length>1?'ände':'and'}</span>`:''}${gNeu.length?`<span class="st nw">${ic('gauge')} ${gNeu.length} neue${gNeu.length>1?'':'s'} Messgerä${gNeu.length>1?'te':'t'}</span>`:''}${bad?`<span class="st warn">⚠ ${bad} ungültige${bad>1?'':'r'} Eintr${bad>1?'äge':'ag'} ignoriert</span>`:''}</div>`:''}
    ${rows.length?`<div class="ilst">${rows.slice(0,MX).map(([p,c,l])=>`<div class="iln"><span>${esc(pname(p))}<small>${esc([tp(p).name,fmtD(p.v.datum)].filter(Boolean).join(' · '))}</small></span><span class="st${c?' '+c:''}">${l}</span></div>`).join('')}${rows.length>MX?`<div class="iln more">+ ${rows.length-MX} weitere</div>`:''}</div>`:''}
    <p class="inote">Vorhandene Protokolle werden nicht gelöscht. Übersprungen wird, was auf diesem Gerät schon aktueller ist.</p>
-   <div class="g"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY"${neu.length+upd.length+gNeu.length+zNeu.length?'':' disabled'}>Importieren</button></div></div>`;
+   <div class="g"><button class="b" id="dN">Abbrechen</button><button class="b p" id="dY"${neu.length+upd.length+gNeu.length+zNeu.length+aNeu.length?'':' disabled'}>Importieren</button></div></div>`;
   d.hidden=false;$('dN').onclick=()=>d.hidden=true;
   $('dY').onclick=async()=>{d.hidden=true;for(const p of upd)if(P[p.id])verMerk(P[p.id],'vor einem Import');for(const p of [...neu,...upd]){if(GEL[p.id]){delete GEL[p.id];gelSave();p.updated=Date.now()}P[p.id]=p;dirty.add(p.id)}if(gNeu.length){const jetzt=Date.now();GER.push(...gNeu.map(g=>({...g,ge:jetzt})));gNeu.forEach(g=>delete GGEL[g.id]);gerSave()}
-    if(zNeu.length){for(const z of zNeu){if(ZGEL[z.id]){delete ZGEL[z.id];z.updated=Date.now()}Z[z.id]=z}zSave()}lsSave();flush();home();
+    if(zNeu.length){for(const z of zNeu){if(ZGEL[z.id]){delete ZGEL[z.id];z.updated=Date.now()}Z[z.id]=z}zSave()}
+    if(aNeu.length){for(const a of aNeu){if(AGEL[a.id]){delete AGEL[a.id];a.updated=Date.now()}A[a.id]=a}aSave()}lsSave();flush();home();
     const fo=j&&j.fotos&&typeof j.fotos==='object'?j.fotos:{};let nf=0,ff=0;for(const id of [...[...neu,...upd].flatMap(p=>photoIds(p)),...zNeu.map(z=>z.foto).filter(Boolean)]){if(typeof id!=='string'||!/^[A-Za-z0-9_-]{1,60}$/.test(id))continue;const dd=fo[id];if(!jpgOk(dd))continue;try{await imgPut(id,dd);nf++}catch(e){ff++}}
-    hsay(`${[neu.length+upd.length&&`${neu.length+upd.length} Protokolle`,zNeu.length&&`${zNeu.length} Zählerstände`].filter(Boolean).join(', ')||'Nichts'} importiert${nf?`, ${nf} Fotos`:''}${gNeu.length?`, ${gNeu.length} Messgeräte`:''}.${ff?` ${ff} Fotos konnten nicht gespeichert werden.`:''}`,!!ff,!ff)};
+    hsay(`${[neu.length+upd.length&&`${neu.length+upd.length} Protokolle`,zNeu.length&&`${zNeu.length} Zählerstände`,aNeu.length&&`${aNeu.length} Anlagen`].filter(Boolean).join(', ')||'Nichts'} importiert${nf?`, ${nf} Fotos`:''}${gNeu.length?`, ${gNeu.length} Messgeräte`:''}.${ff?` ${ff} Fotos konnten nicht gespeichert werden.`:''}`,!!ff,!ff)};
 }
 
 /* ---------- Abgleich über eigenen Gitea-Server (optional, siehe abgleich.js) ---------- */
@@ -1206,6 +1381,8 @@ const syApp={
     for(const id in GEL)if(!P[id])o['protokolle/'+id+'.json']={t:+GEL[id]||0,daten:{id,geloescht:+GEL[id]||0}};
     for(const z of zList())o['zaehler/'+z.id+'.json']={t:z.updated,daten:z};
     for(const id in ZGEL)if(!Z[id])o['zaehler/'+id+'.json']={t:ZGEL[id],daten:{id,geloescht:ZGEL[id]}};
+    for(const a of aList())o['anlagen/'+a.id+'.json']={t:a.updated,daten:a};
+    for(const id in AGEL)if(!A[id])o['anlagen/'+id+'.json']={t:AGEL[id],daten:{id,geloescht:AGEL[id]}};
     const gt=+localStorage.getItem(LS+'-ger-t')||0;if(gt||GER.length||Object.keys(GGEL).length)o['geraete.json']={t:gt,daten:{geraete:GER,geloescht:GGEL,geaendert:gt}};
     return o},
   lies(rel,d){if(!d||typeof d!=='object')return null;
@@ -1213,6 +1390,9 @@ const syApp={
     if(rel.startsWith('zaehler/')){const id=rel.slice(8,-5);if(d.id!==id)return null;
       if(+d.geloescht>0&&d.stand===undefined)return {t:+d.geloescht,daten:{id,geloescht:+d.geloescht}};
       const z=zValid(d);return z?{t:z.updated,daten:z}:null}
+    if(rel.startsWith('anlagen/')){const id=rel.slice(8,-5);if(d.id!==id)return null;
+      if(+d.geloescht>0&&d.anlage===undefined&&d.ort===undefined)return {t:+d.geloescht,daten:{id,geloescht:+d.geloescht}};
+      const a=aValid(d);return a?{t:a.updated,daten:a}:null}
     const id=rel.slice(11,-5);if(d.id!==id)return null;
     if(+d.geloescht>0&&!d.v)return {t:+d.geloescht,daten:{id,geloescht:+d.geloescht}};
     const p=syValid(d);return p?{t:syStempel(p),daten:p}:null},
@@ -1221,6 +1401,9 @@ const syApp={
     if(rel.startsWith('zaehler/')){const id=d.id;if(ZED===id)return false; // wird gerade bearbeitet
       if(d.geloescht){if(Z[id]){if(Z[id].foto)imgDel(Z[id].foto);delete Z[id]}ZGEL[id]=d.geloescht}else{Z[id]=d;delete ZGEL[id]}
       zStore();return true}
+    if(rel.startsWith('anlagen/')){const id=d.id;if(AED===id)return false; // wird gerade bearbeitet
+      if(d.geloescht){delete A[id];AGEL[id]=d.geloescht}else{A[id]=d;delete AGEL[id]}
+      aStore();return true}
     const id=d.id;if(cur&&cur.id===id)return false; // wird gerade bearbeitet – beim nächsten Abgleich
     if(d.geloescht){if(P[id]){verMerk(P[id],'auf anderem Gerät gelöscht');photoIds(P[id]).forEach(imgDel);delete P[id];dirty.add(id)}GEL[id]=d.geloescht;gelSave();return true}
     if(P[id]&&!verGleich(P[id],d))verMerk(P[id],'vor Übernahme vom Server');
@@ -1267,9 +1450,10 @@ async function syJetzt(){
 // Vom Server Übernommenes anzeigen – nicht mitten in eine Eingabe hinein
 function syNeu(nurFotos){if(cur)return;const v=$('view');if(!v)return;
   if(v.className==='zst'){if(nurFotos)zBilder(v);else zRender();return}
+  if(v.className==='akat'){if(!nurFotos)aRender();return}
   if(nurFotos){bindThumbs(v);return}
   const a=document.activeElement;if(v.className==='home'){if(a&&v.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){if($('list'))renderList()}else home()}}
-function syKarteText(){if(!SY)return 'Protokolle, Zählerstände, Fotos und Messgeräte automatisch mit deinem eigenen Gitea-Server abgleichen – z. B. zwischen Handy und Tablet. Ohne Einrichtung bleibt alles nur auf diesem Gerät.';
+function syKarteText(){if(!SY)return 'Protokolle, Zählerstände, Anlagen, Fotos und Messgeräte automatisch mit deinem eigenen Gitea-Server abgleichen – z. B. zwischen Handy und Tablet. Ohne Einrichtung bleibt alles nur auf diesem Gerät.';
   let host=SY.url;try{host=new URL(SY.url).host}catch(e){}
   const z=+localStorage.getItem(SYK+'-zuletzt')||0;
   return `Abgleich mit <b>${esc(host)}</b> · ${esc(SY.repo)}/${esc(Abgleich.ordnerVon(SY))}<br>${SYZ==='fehler'?`<span class="syErr">${esc(SYF)}</span>`:z?'Zuletzt abgeglichen: '+esc(new Date(z).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})):'Noch nicht abgeglichen.'}`}
@@ -1361,6 +1545,7 @@ function show(id){
   <p class="hint">${p.v.datum?'Prüfung am '+esc(fmtD(p.v.datum))+' · ':''}zuletzt bearbeitet ${esc(new Date(p.updated).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))}</p>${geoZeile(p.v.gps)}
   <div class="kpi"><div><b>${vz.length?Math.round(f/vz.length*100):0}%</b><span>${f} von ${vz.length} Punkten</span></div><div class="${no?'bad':''}"><b>${no}</b><span>${T.parts?'n.i.O. / Nein':'„Nein“ bei Prüfpunkten'}</span></div><div><b>${k3[0]}</b><span>${k3[1]}</span></div></div>
   ${T.parts?`<p class="sm" style="margin:8px 0 0">${recs(p,'maengel').length} Mängel erfasst</p>`:''}
+  <div class="sec asec" id="anlS"></div>
   ${zAbschnitt(p)}
   <label class="srt" style="margin:14px 0 0;min-height:44px"><input type="checkbox" id="hE" style="width:22px;height:22px;accent-color:var(--acc)"${hideE?' checked':''}><span style="color:var(--ink)">Nur ausgefüllte Punkte zeigen</span></label>
   <p class="msg" id="smsg" hidden></p>
@@ -1373,6 +1558,7 @@ function show(id){
   $('view').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>open(p.id,+b.dataset.j,b.dataset.pt||undefined));
   $('view').querySelectorAll('[data-zo]').forEach(b=>b.onclick=()=>zEdit(b.dataset.zo,null,()=>show(p.id)));
   $('zAdd').onclick=()=>zEdit(null,{prot:p.id},()=>show(p.id));
+  aKasten($('anlS'),p,()=>show(p.id));
 }
 
 /* ---------- wizard ---------- */
@@ -1407,9 +1593,10 @@ function render(){
   else if(t==='ioGroup'){const o=v||{};h+=`<div class="ioh"><button class="b" id="allOk">Alle i.O.</button><button class="b" id="allClr">Leeren</button></div><div class="iol">${s.items.map(it=>`<div class="ior${o[it.id]?'':' off'}${o[it.id]==='n'?' nio':''}"><span class="iot">${it.r?`<input class="in sm2" data-t="${esc(it.id)}" placeholder="Sonstiges (optional) …" value="${esc(o[it.id+'_t'])}">`:esc(it.l)}</span><span class="iob"><button class="pill${o[it.id]==='i'?' on':''}" data-io="${esc(it.id)}" data-w="i">i.O.</button><button class="pill no${o[it.id]==='n'?' on':''}" data-io="${esc(it.id)}" data-w="n">n.i.O.</button></span>${tp(cur).steps.some(x=>x.id==='maengel')?`<button class="mg" data-mg="${esc(it.id)}">+ Als Mangel übernehmen</button>`:''}</div>`).join('')}</div>`}
   else if(t==='records')h+=recList(s);
   else if(t==='photos'){const a=v||[];h+=`<div class="phl">${a.map((x,k)=>`<div class="phr"><button class="thb" data-phv="${esc(x.id)}" aria-label="Foto ${k+1} ansehen"><img alt="" data-ph="${esc(x.id)}"></button><div class="phc"><div class="phn"><b>Foto ${k+1}</b><button class="phd" data-pdel="${k}" aria-label="Foto ${k+1} löschen">${ic('trash')}</button></div><input class="in sm2" data-cap="${k}" placeholder="Beschriftung (optional)" aria-label="Beschriftung Foto ${k+1}" enterkeyhint="done" value="${esc(x.cap)}"></div></div>`).join('')||`<div class="phe">${ic('cam')}<b>Noch keine Fotos</b><span>Aufnehmen oder aus der Galerie wählen – mit Beschriftung im PDF-Anhang.</span></div>`}</div>${photoBtns()}<p class="msg" id="phM" hidden></p>`}
-  if(s.id===gpsAt(cur))h+=`<div class="stepgeo"><h2 class="zh">GPS-Standort <span class="sm">(optional, nicht im PDF)</span></h2><div id="geoP"></div></div>`;
+  if(s.id===gpsAt(cur))h+=`<div class="stepanl" id="anlP"></div><div class="stepgeo"><h2 class="zh">GPS-Standort <span class="sm">(optional, nicht im PDF)</span></h2><div id="geoP"></div></div>`;
   if(!filledV(s,v))h+=erlBox(s);
   $('view').innerHTML=h;bind(s);bindErl(s);window.scrollTo(0,0);
+  if($('anlP')){const p=cur,pt=part,i=idx;aKasten($('anlP'),p,()=>{cur=p;part=pt;idx=i;recEd=null;render()})}
   if($('geoP')){const p=cur;geoFeld($('geoP'),()=>p.v.gps,g=>{if(cur!==p)return;if(g)p.v.gps=g;else delete p.v.gps;touch()})}
 }
 const erlBox=s=>`<label class="erl"><input type="checkbox" id="erlC"${erl(cur,s)?' checked':''}><span><b>Fertig – bewusst leer gelassen</b><span class="sm">Zählt dann als erledigt. Im PDF bleibt das Feld leer.</span></span></label>`;
@@ -1950,7 +2137,7 @@ $('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   else if(b.dataset.pdf)vorOeffnen(b.dataset.pdf,id=>pdfStart(P[id],$('hmsg')));
   else if(b.dataset.d){const p=P[b.dataset.d];p.deleted=Date.now();dirty.add(p.id);lsSave();flush();home();const m=$('hmsg');m.hidden=false;m.className='msg';m.innerHTML=`„${esc(pname(p))}“ liegt im Papierkorb (30 Tage). <button class="lnk" id="undoB" style="min-height:36px">Rückgängig</button>`;$('undoB').onclick=()=>{delete p.deleted;p.updated=Date.now();dirty.add(p.id);lsSave();flush();home()}}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(SY&&SYT)syJetzt()}else if(SY)syPlan(500)});
-(async()=>{await lsLoad();gerLoad();zLoad();await tplInfo();home();if(SY)syPlan(300);
+(async()=>{await lsLoad();gerLoad();zLoad();aLoad();await tplInfo();home();if(SY)syPlan(300);
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'){try{const reg=await navigator.serviceWorker.register('sw.js');
     // Hinweis „Neue Version“ – auch wenn sie schon beim letzten Öffnen geladen wurde und seitdem wartet
