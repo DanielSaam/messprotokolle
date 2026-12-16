@@ -548,7 +548,7 @@ const ICP={book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5a2.5 2.5 0 0 0 0 5H19
 const ic=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[n]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let P={};
-let cur=null, idx=0, part=null, recEd=null, db=null, col=null, dl=null;
+let cur=null, idx=0, part=null, recEd=null, db=null, col=null;
 const dirty=new Set(), busy=new Set(); let syncState='lokal';
 
 /* ---------- storage ---------- */
@@ -833,11 +833,27 @@ function overviewDlg(){
     else{const lines=[OVH,...list.map(p=>{const r=ovRow(p).row,c=new Date(p.created||p.updated),u=new Date(p.updated);
         return [fmtD(p.v.datum),c.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),...r.slice(2,17).map(x=>typeof x==='string'?x.replace(/\n/g,' / '):x),String(Math.round(prog(p)*100))+' %',u.toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'})]})];
       blob=new Blob(['﻿'+lines.map(r=>r.map(x=>{const s=String(x??'');return /[";\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(';')).join('\r\n')],{type:'text/csv'})}
-    await saveFile(blob,nm,`${list.length} Protokolle als Tabelle exportiert: ${nm}`)};
+    await saveFile(blob,nm,`${list.length} Protokolle als Tabelle exportiert: ${nm}`,'tabelle')};
 }
-async function saveFile(blob,nm,okMsg){
-  if(dl){try{await dl.save({filename:nm,data:blob});hsay(okMsg)}catch(e){const c=e&&e.code;hsay(c==='declined'?'Export abgebrochen.':c==='host_unavailable'?'Die App kann hier keine Dateien speichern. Öffne sie im Browser (Chrome).':'Export nicht möglich ('+(c||'Fehler')+').',c!=='declined')}}
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();a.remove();hsay(okMsg)}}
+/* ---------- Speichern unter ----------
+   Chrome/Edge (PC und Android) fragen nach Ordner und Dateinamen (File System Access API). Ohne Dialog
+   (Firefox, Safari/iOS) oder wenn er hier nicht erlaubt ist: Download wie bisher.
+   Der Dialog geht nur direkt nach einem Tipp – wer vorher lange rechnet, wählt erst das Ziel (zielWahl) und schreibt dann. */
+const SVT={json:['JSON-Datei','application/json'],csv:['CSV-Tabelle','text/csv'],xlsx:['Excel-Tabelle','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],pdf:['PDF-Dokument','application/pdf'],zip:['ZIP-Archiv','application/zip']};
+const kannSvU=()=>typeof window.showSaveFilePicker==='function';
+/* Ziel wählen: {nm,h} (h = Dateigriff, fehlt beim Download) oder null = abgebrochen; id merkt sich den Ordner je Art */
+async function zielWahl(nm,id){
+  if(!kannSvU())return {nm};
+  const e=nm.split('.').pop().toLowerCase(),t=SVT[e];
+  try{const h=await window.showSaveFilePicker({suggestedName:nm,id:'mp-'+id,...(t?{types:[{description:t[0],accept:{[t[1]]:['.'+e]}}]}:{})});return {nm:h.name,h}}
+  catch(x){if(x&&x.name==='AbortError')return null;console.warn('Speichern unter nicht möglich, lade herunter',x);return {nm}}}
+/* In das Ziel schreiben; true = in gewählte Datei, false = als Download */
+async function zielSchreib(z,blob){
+  if(z.h){const w=await z.h.createWritable();try{await w.write(blob);await w.close()}catch(e){try{await w.abort()}catch(_){}throw e}return true}
+  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=z.nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return false}
+async function saveFile(blob,nm,okMsg,id){
+  try{const z=await zielWahl(nm,id||'export');if(!z){hsay('Export abgebrochen.');return}await zielSchreib(z,blob);hsay(okMsg.replace(nm,z.nm),false,true)}
+  catch(e){hsay('Export nicht möglich: '+((e&&(e.message||e.name))||e),true)}}
 
 /* ---------- Messgeräte ---------- */
 let GER=[];
@@ -1281,6 +1297,9 @@ function bkSet(){const l=$('bkL');if(!l)return;const v=bkLvl();l.className='bks'
 function hsay(t,e,ok){const m=$('hmsg');if(!m)return;m.hidden=false;m.textContent=t;m.className='msg'+(e?' err':ok?' ok':'')}
 async function exportAll(){
   const list=live(),zl=zList(),al=aList();if(!list.length&&!GER.length&&!zl.length&&!al.length)return;
+  // Ziel zuerst wählen: der Dialog geht nur direkt nach dem Tipp, das Einsammeln der Fotos dauert
+  const nm='Messprotokolle_Sicherung_'+today()+'.json';
+  const z=await zielWahl(nm,'sicherung');if(!z){hsay('Export abgebrochen.');return}
   const btn=$('expB');if(btn)btn.disabled=true;
   try{
     hsay('Export wird vorbereitet …');
@@ -1295,12 +1314,10 @@ async function exportAll(){
     const chunks=[head,',"protokolle":['];list.forEach((p,i)=>chunks.push((i?',':'')+JSON.stringify(p)));
     chunks.push('],"fotos":{');parts.forEach((x,i)=>chunks.push((i?',':'')+x));chunks.push('},"geraete":'+JSON.stringify(GER)+',"zaehler":'+JSON.stringify(zl)+',"anlagen":'+JSON.stringify(al)+'}');
     const blob=new Blob(chunks,{type:'application/json'});
-    const nm='Messprotokolle_Sicherung_'+today()+'.json',mb=blob.size>1e6?` (${(blob.size/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})} MB)`:'';
+    const mb=blob.size>1e6?` (${(blob.size/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})} MB)`:'';
     const ok=()=>{try{localStorage.setItem(LS+'-bk',String(Date.now()))}catch(e){}bkSet()};
-    const done=`${list.length} Protokolle${zl.length?`, ${zl.length} Zählerstände`:''}${al.length?`, ${al.length} Anlagen`:''}${nFoto.n?` und ${nFoto.n} Fotos`:''} exportiert: ${nm}${mb}`;
-    if(dl){try{await dl.save({filename:nm,data:blob});ok();hsay(done,false,true)}
-      catch(e){const c=e&&e.code;hsay(c==='declined'?'Export abgebrochen.':c==='host_unavailable'?'Die App kann hier keine Dateien speichern. Öffne sie im Browser (Chrome), dann klappt der Export.':c==='rate_limited'?'Bitte kurz warten und erneut tippen.':'Export nicht möglich ('+(c||'Fehler')+').',c!=='declined')}}
-    else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);ok();hsay(done,false,true)}
+    const done=`${list.length} Protokolle${zl.length?`, ${zl.length} Zählerstände`:''}${al.length?`, ${al.length} Anlagen`:''}${nFoto.n?` und ${nFoto.n} Fotos`:''} exportiert: ${z.nm}${mb}`;
+    hsay('Datei wird gespeichert …');await zielSchreib(z,blob);ok();hsay(done,false,true)
   }catch(e){console.error(e);hsay('Export fehlgeschlagen: '+((e&&(e.message||e.name))||e)+'. Bitte diese Meldung weitergeben.',true)}
   finally{if(btn&&document.contains(btn))btn.disabled=false}
 }
@@ -2006,11 +2023,12 @@ async function buildPdf(p,parts){
 
 async function savePdf(bytes,nm,msg,say){
     const blob=new Blob([bytes],{type:'application/pdf'});
-    if(dl){try{await dl.save({filename:nm,data:blob});say('PDF gespeichert: '+nm)}
-      catch(e){const c=e&&e.code;say(c==='declined'?'Speichern abgebrochen.':c==='host_unavailable'?'Die App kann hier keine Dateien speichern. Öffne das Protokoll im Browser (Chrome), dann klappt der Download.':c==='rate_limited'?'Bitte kurz warten und erneut tippen.':'Speichern nicht möglich ('+(c||'Fehler')+').',c!=='declined')}}
-    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.appendChild(a);a.click();a.remove();say('PDF gespeichert (Downloads): '+nm);
-      try{const file=new File([blob],nm,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){const b=document.createElement('button');b.className='b p';b.style.cssText='width:100%;margin-top:10px';b.textContent='PDF teilen (Mail, Teams …)';
-        b.onclick=()=>navigator.share({files:[file],title:nm}).catch(()=>{});msg.after(b)}}catch(e){}}
+    let z;try{z=await zielWahl(nm,'pdf');if(!z){say('Speichern abgebrochen.');return}
+      if(await zielSchreib(z,blob)){say('PDF gespeichert: '+z.nm);return}}
+    catch(e){say('Speichern nicht möglich: '+((e&&(e.message||e.name))||e),true);return}
+    say('PDF gespeichert (Downloads): '+nm);
+    try{const file=new File([blob],nm,{type:'application/pdf'});if(navigator.canShare&&navigator.canShare({files:[file]})){const b=document.createElement('button');b.className='b p';b.style.cssText='width:100%;margin-top:10px';b.textContent='PDF teilen (Mail, Teams …)';
+        b.onclick=()=>navigator.share({files:[file],title:nm}).catch(()=>{});msg.after(b)}}catch(e){}
 }
 let PDFJS=null;
 async function pdfjs(){if(PDFJS)return PDFJS;const m=await import(new URL('pdfjs/pdf.min.js',location.href).href);m.GlobalWorkerOptions.workerPort=new Worker(new URL('pdfjs/pdf.worker.min.js',location.href).href,{type:'module'});PDFJS=m;return m}
@@ -2053,7 +2071,7 @@ async function bulkPdf(mode){
   else{const L=await lib(),out=await L.PDFDocument.create();out.setCreator(PDF_CREATOR);for(const x of ok){const s=await L.PDFDocument.load(x.bytes);const pg=await out.copyPages(s,s.getPageIndices());pg.forEach(q=>out.addPage(q))}
     blob=new Blob([await out.save()],{type:'application/pdf'});nm='Messprotokolle_Sammel-PDF_'+today()+'_'+ok.length+'.pdf'}
   const y=$('dY');y.disabled=false;y.textContent=mode==='zip'?'ZIP speichern':'PDF speichern';
-  y.onclick=async()=>{d.hidden=true;SEL=null;renderList();await saveFile(blob,nm,`${ok.length} Protokolle gespeichert: ${nm}`)};
+  y.onclick=async()=>{d.hidden=true;SEL=null;renderList();await saveFile(blob,nm,`${ok.length} Protokolle gespeichert: ${nm}`,'pdf')};
 }
 
 /* Ältere Fassungen eines Protokolls aus dem Git-Verlauf des Gitea-Servers holen und wiederherstellen (samt Fotos).
